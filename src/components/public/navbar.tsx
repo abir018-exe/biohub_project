@@ -1,0 +1,202 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, X, Phone, Mail, MapPin, Leaf, ArrowRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+
+const NAV_LINKS = [
+  { name: 'Home', href: '/' },
+  { name: 'About', href: '/about' },
+  { name: 'Courses', href: '/courses' },
+  { name: 'Methodology', href: '/methodology' },
+  { name: 'Features', href: '/features' },
+  { name: 'Contact', href: '/contact' },
+];
+
+const TEACHER_CONTACT = {
+  phone: '877 756 7597',
+  email: 'souravgunin10@gmail.com',
+  address: '123 Education Street, Bio City, State 123456',
+};
+
+export function PublicNavbar() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? 'bg-white/95 backdrop-blur-md border-b border-border/80 shadow-card'
+          : 'bg-background/95 backdrop-blur-sm border-b border-border/50'
+      }`}
+    >
+      <div className="section-container">
+        <div className="flex items-center justify-between h-[76px]">
+          <Link href="/" className="flex items-center gap-3 group" aria-label="BioHub Home">
+            <div className="w-14 h-14 rounded-2xl bg-white border border-border/70 p-0.5 shadow-sm overflow-hidden transition-transform duration-200 group-hover:scale-105 shrink-0">
+              <img
+                src="/images/biohub-logo.jpg?v=2"
+                alt="BioHub Logo"
+                className="w-full h-full object-contain rounded-xl"
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-heading font-extrabold text-xl tracking-tight text-navy leading-none">
+                BioHub
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mt-0.5">
+                Biology LMS
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`px-4 py-2 text-sm font-medium transition-all duration-200 rounded-xl ${
+                    isActive
+                      ? 'text-primary bg-primary-light font-semibold'
+                      : 'text-muted-foreground hover:text-navy hover:bg-primary-light/50'
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="hidden lg:flex items-center gap-3">
+            <Link
+              href="/auth/login"
+              className="px-4 py-2 rounded-xl text-sm font-semibold text-navy hover:text-primary hover:bg-primary-light/60 transition-all duration-200"
+            >
+              Login
+            </Link>
+            <Link href="/auth/register">
+              <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
+                <Leaf className="w-4 h-4 text-lime" />
+                Get Admission
+              </Button>
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2 lg:hidden">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2.5 rounded-xl border border-border bg-white text-navy hover:bg-primary-light/60 transition-colors"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-border bg-white shadow-elevated animate-in">
+          <div className="section-container py-5 space-y-2">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-primary-light text-primary'
+                      : 'text-foreground hover:bg-primary-light/50'
+                  }`}
+                >
+                  <span>{link.name}</span>
+                  <ArrowRight className="w-4 h-4 opacity-50" />
+                </Link>
+              );
+            })}
+
+            <div className="pt-4 mt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/auth/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center px-5 py-3 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light/50 transition-colors"
+              >
+                Login
+              </Link>
+              <Link
+                href="/auth/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover shadow-sm transition-colors"
+              >
+                <Leaf className="w-4 h-4 text-lime" />
+                Get Admission
+              </Link>
+            </div>
+
+            <div className="pt-4 mt-3 border-t border-border space-y-3">
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                <Leaf className="w-3.5 h-3.5 text-primary" />
+                Contact Us
+              </h3>
+              <div className="grid sm:grid-cols-2 gap-2.5 text-sm">
+                <div className="flex items-center gap-2.5 text-foreground">
+                  <div className="w-8 h-8 rounded-lg bg-primary-light flex items-center justify-center shrink-0">
+                    <Phone className="w-3.5 h-3.5 text-primary" />
+                  </div>
+                  <span className="font-medium">{TEACHER_CONTACT.phone}</span>
+                </div>
+                <div className="flex items-center gap-2.5 text-foreground">
+                  <div className="w-8 h-8 rounded-lg bg-primary-light flex items-center justify-center shrink-0">
+                    <Mail className="w-3.5 h-3.5 text-primary" />
+                  </div>
+                  <span className="font-medium truncate">{TEACHER_CONTACT.email}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+export function ContactInfoBar() {
+  return (
+    <div className="bg-navy text-white border-b border-white/10">
+      <div className="section-container">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-xs sm:text-sm">
+          <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2 text-white/90">
+              <Phone className="w-3.5 h-3.5 text-lime shrink-0" />
+              <span className="font-medium">{TEACHER_CONTACT.phone}</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 text-white/90">
+              <Mail className="w-3.5 h-3.5 text-skycyan shrink-0" />
+              <span className="font-medium">{TEACHER_CONTACT.email}</span>
+            </div>
+          </div>
+          <div className="hidden md:flex items-center gap-2 text-white/75">
+            <MapPin className="w-3.5 h-3.5 text-lime shrink-0" />
+            <span>{TEACHER_CONTACT.address}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

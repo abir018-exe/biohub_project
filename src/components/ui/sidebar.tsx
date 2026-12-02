@@ -1,0 +1,304 @@
+'use client';
+
+import * as React from 'react';
+import {
+  User,
+  Users,
+  GraduationCap,
+  Play,
+  FileText,
+  BarChart3,
+  CreditCard,
+  Bell,
+  Calendar,
+  Settings,
+  LogOut,
+  ChevronRight,
+  LayoutDashboard,
+  Upload,
+  ClipboardList,
+  Activity,
+  Menu,
+  X,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+
+interface SidebarItem {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+  items?: SidebarItem[];
+}
+
+const SIDEBAR_ITEMS: SidebarItem[] = [
+  { label: 'Dashboard', href: '/dashboard/admin', icon: LayoutDashboard },
+  { label: 'Students', href: '/dashboard/admin/students', icon: Users },
+  { label: 'Courses', href: '/dashboard/admin/courses', icon: GraduationCap },
+  { label: 'Batches', href: '/dashboard/admin/batches', icon: LayoutDashboard },
+  { label: 'Live Classes', href: '/dashboard/admin/live-classes', icon: Play },
+  { label: 'PPTs', href: '/dashboard/admin/ppts', icon: Upload },
+  { label: 'Notes', href: '/dashboard/admin/notes', icon: FileText },
+  { label: 'Videos', href: '/dashboard/admin/videos', icon: Play },
+  { label: 'Mock Tests', href: '/dashboard/admin/mock-tests', icon: ClipboardList },
+  { label: 'Results', href: '/dashboard/admin/results', icon: BarChart3 },
+  { label: 'Fees', href: '/dashboard/admin/fees', icon: CreditCard },
+  { label: 'Attendance', href: '/dashboard/admin/attendance', icon: Activity },
+  { label: 'Notifications', href: '/dashboard/admin/notifications', icon: Bell },
+  { label: 'Calendar', href: '/dashboard/admin/calendar', icon: Calendar },
+  { label: 'Reports', href: '/dashboard/admin/reports', icon: BarChart3 },
+  { label: 'Settings', href: '/dashboard/admin/settings', icon: Settings },
+];
+
+const STUDENT_SIDEBAR_ITEMS: SidebarItem[] = [
+  { label: 'Dashboard', href: '/dashboard/student', icon: LayoutDashboard },
+  { label: 'My Courses', href: '/dashboard/student/courses', icon: GraduationCap },
+  { label: 'Live Classes', href: '/dashboard/student/live-classes', icon: Play },
+  { label: 'Study Materials', href: '/dashboard/study-materials', icon: FileText },
+  { label: 'PPT Library', href: '/dashboard/student/ppts', icon: Upload },
+  { label: 'Notes Library', href: '/dashboard/student/notes', icon: FileText },
+  { label: 'Video Lectures', href: '/dashboard/student/videos', icon: Play },
+  { label: 'Mock Tests', href: '/dashboard/student/mock-tests', icon: ClipboardList },
+  { label: 'Results', href: '/dashboard/student/results', icon: BarChart3 },
+  { label: 'Fees', href: '/dashboard/student/fees', icon: CreditCard },
+  { label: 'Notifications', href: '/dashboard/student/notifications', icon: Bell },
+  { label: 'Calendar', href: '/dashboard/student/calendar', icon: Calendar },
+  { label: 'Profile', href: '/dashboard/student/profile', icon: User },
+];
+
+const SIDEBAR_WIDTH = 'w-68';
+
+interface SidebarShellProps {
+  items: SidebarItem[];
+  portalTitle: string;
+  portalSubtitle: string;
+  badgeText: string;
+}
+
+function SidebarContent({
+  items,
+  portalTitle,
+  portalSubtitle,
+  badgeText,
+  onNavigate,
+}: SidebarShellProps & { onNavigate?: () => void }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex h-full flex-col bg-navy text-white">
+      <div className="px-5 py-5 border-b border-white/10">
+        <Link href="/" className="flex items-center gap-3 group" onClick={onNavigate}>
+          <div className="h-12 w-12 rounded-2xl bg-white p-0.5 shadow-sm overflow-hidden shrink-0">
+            <img
+              src="/images/biohub-logo.jpg?v=2"
+              alt="BioHub Logo"
+              className="h-full w-full object-contain rounded-xl"
+            />
+          </div>
+          <div>
+            <span className="font-heading font-extrabold text-lg tracking-tight text-white block leading-none">
+              BioHub
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-skycyan">
+              {portalTitle}
+            </span>
+          </div>
+        </Link>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-hide" aria-label={portalTitle}>
+        {items.map((item) => (
+          <SidebarLink key={item.label} item={item} pathname={pathname} onNavigate={onNavigate} />
+        ))}
+      </nav>
+
+      <div className="p-4 border-t border-white/10 mt-auto">
+        <div className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-white/[0.06] border border-white/10">
+          <div className="h-9 w-9 rounded-xl bg-lime flex items-center justify-center text-navy text-xs font-extrabold shrink-0">
+            {badgeText}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-bold text-white truncate">{portalTitle}</div>
+            <div className="text-[11px] text-white/60 truncate">{portalSubtitle}</div>
+          </div>
+          <Link
+            href="/api/auth/signout"
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-2 rounded-lg text-white/70 hover:text-lime hover:bg-white/10 transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResponsiveSidebarShell(props: SidebarShellProps) {
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="w-[264px] flex-shrink-0 h-screen hidden lg:block border-r border-navy/10 shadow-elevated z-20">
+        <SidebarContent {...props} />
+      </aside>
+
+      {/* Mobile Top Bar + Slide-over Drawer */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-border px-4 flex items-center justify-between shadow-card">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="h-11 w-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
+            <img
+              src="/images/biohub-logo.jpg?v=2"
+              alt="BioHub Logo"
+              className="h-full w-full object-contain rounded-lg"
+            />
+          </div>
+          <div>
+            <span className="font-heading font-extrabold text-base text-navy block leading-none">
+              BioHub
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
+              {props.portalTitle}
+            </span>
+          </div>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="p-2.5 rounded-xl border border-border bg-white text-navy hover:bg-primary-light transition-colors"
+          aria-label="Open navigation menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative w-72 max-w-[85vw] h-full shadow-elevated z-10">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="absolute top-4 right-3 z-20 p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
+              aria-label="Close navigation menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <SidebarContent {...props} onNavigate={() => setMobileOpen(false)} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function AdminSidebar() {
+  return (
+    <ResponsiveSidebarShell
+      items={SIDEBAR_ITEMS}
+      portalTitle="Admin Panel"
+      portalSubtitle="BioHub Institute"
+      badgeText="AD"
+    />
+  );
+}
+
+export function StudentSidebar() {
+  return (
+    <ResponsiveSidebarShell
+      items={STUDENT_SIDEBAR_ITEMS}
+      portalTitle="Student Portal"
+      portalSubtitle="BioHub Institute"
+      badgeText="ST"
+    />
+  );
+}
+
+function SidebarLink({
+  item,
+  pathname,
+  onNavigate,
+}: {
+  item: SidebarItem;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
+  const hasChildren = item.items && item.items.length > 0;
+  const isRootDashboard = item.href === '/dashboard/admin' || item.href === '/dashboard/student';
+  const isActive = isRootDashboard
+    ? pathname === item.href
+    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+
+  return (
+    <div>
+      {hasChildren ? (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between group">
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              className={cn(
+                'flex-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
+                isActive
+                  ? 'bg-primary text-white font-semibold shadow-sm'
+                  : 'text-white/70 hover:bg-white/[0.08] hover:text-white'
+              )}
+            >
+              <item.icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-lime' : 'text-white/60')} />
+              <span>{item.label}</span>
+            </Link>
+            <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
+          </div>
+          <div className="ml-8 space-y-0.5">
+            {item.items?.map((sub) => (
+              <Link
+                key={sub.label}
+                href={sub.href}
+                onClick={onNavigate}
+                className={cn(
+                  'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors',
+                  pathname === sub.href
+                    ? 'bg-primary text-white font-semibold'
+                    : 'text-white/65 hover:bg-white/[0.08] hover:text-white'
+                )}
+              >
+                <ChevronRight className="h-3 w-3 shrink-0 text-lime" />
+                {sub.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <Link
+          href={item.href}
+          onClick={onNavigate}
+          className={cn(
+            'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200 group',
+            isActive
+              ? 'bg-primary text-white font-semibold shadow-sm'
+              : 'text-white/75 font-medium hover:bg-white/[0.08] hover:text-white'
+          )}
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <item.icon
+              className={cn(
+                'h-4 w-4 shrink-0 transition-colors',
+                isActive ? 'text-lime' : 'text-white/60 group-hover:text-skycyan'
+              )}
+            />
+            <span className="truncate">{item.label}</span>
+          </span>
+          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-lime shrink-0" />}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export { SIDEBAR_WIDTH };
