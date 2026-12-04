@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hashPassword } from '@/lib/hash';
+import { syncStudentBatchFees } from '@/lib/fees';
 
 async function checkAdmin() {
   const session = await getServerSession(authOptions);
@@ -89,6 +90,10 @@ export async function PATCH(req: Request) {
       }
     }
 
+    if (batchId || isApproved) {
+      await syncStudentBatchFees(studentId);
+    }
+
     return NextResponse.json({ success: true, user: updatedUser });
   } catch (error) {
     console.error('Update student error:', error);
@@ -157,6 +162,7 @@ export async function POST(req: Request) {
           },
         });
       }
+      await syncStudentBatchFees(user.id);
     }
 
     return NextResponse.json({ success: true, user }, { status: 201 });

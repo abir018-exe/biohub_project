@@ -3,77 +3,109 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
+function normalizeIds(feePaymentId?: unknown, feePaymentIds?: unknown): string[] {
+  const ids = Array.isArray(feePaymentIds)
+    ? feePaymentIds.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+    : typeof feePaymentId === 'string' && feePaymentId.trim().length > 0
+      ? [feePaymentId.trim()]
+      : [];
+  return Array.from(new Set(ids));
+}
+
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     const user = session?.user as any;
-    if (!user) {
+    if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { feePaymentId, amount } = await req.json();
+    const body = await req.json();
+    const targetIds = normalizeIds(body.feePaymentId, body.feePaymentIds);
 
-    if (!feePaymentId || !amount) {
-      return NextResponse.json({ message: 'Fee payment ID and amount are required' }, { status: 400 });
+    if (targetIds.length === 0) {
+      return NextResponse.json({ message: 'At least one fee payment ID is required' }, { status: 400 });
     }
 
-    const feeRecord = await prisma.feePayment.findUnique({
-      where: { id: feePaymentId },
+    const feeRecords = await prisma.feePayment.findMany({
+      where: {
+        id: { in: targetIds },
+        userId: user.id,
+      },
+      include: {
+        batch: { include: { course: true } },
+      },
     });
 
-    if (!feeRecord) {
-      return NextResponse.json({ message: 'Fee record not found' }, { status: 404 });
+    if (feeRecords.length !== targetIds.length) {
+      return NextResponse.json({ message: 'One or more fee records were not found' }, { status: 404 });
     }
 
-    const razorpayKey = process.env.RAZORPAY_KEY_ID;
+    if (feeRecords.some((r) => r.status === 'PAID')) {
+      return NextResponse.json({ message: 'Selected fee installment is already paid' }, { status: 400 });
+    }
+
+    // Always compute the payable amount server-side from the database records
+    const totalAmount = feeRecords.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+    if (totalAmount <= 0) {
+      return NextResponse.json({ message: 'Fee amount must be greater than zero' }, { status: 400 });
+    }
+
+    const amountInPaise = Math.round(totalAmount * 100);
+    const razorpayKey = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
     const razorpaySecret = process.env.RAZORPAY_KEY_SECRET;
 
-    // Convert amount to paise (1 INR = 100 paise)
-    const amountInPaise = Math.round(Number(amount) * 100);
-
     if (razorpayKey && razorpaySecret) {
-      try {
-        const authHeader = Buffer.from(`${razorpayKey}:${razorpaySecret}`).toString('base64');
-        const res = await fetch('https://api.razorpay.com/v1/orders', {
-          method: 'POST',
-          headers: {
-            Authorization: `Basic ${authHeader}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            amount: amountInPaise,
-            currency: 'INR',
-            receipt: `rcpt_${feePaymentId.slice(-8)}`,
-            notes: {
-              feePaymentId,
-              userId: user.id,
-            },
-          }),
-        });
+      const authHeader = Buffer.from(`${razorpayKey}:${razorpaySecret}`).toString('base64');
+      const shortId = targetIds[0].slice(-10);
+      const receipt = `rcpt_${shortId}_${Date.now().toString().slice(-8)}`;
+      const batchName = feeRecords[0]?.batch?.name || 'BioHub Course Fee';
 
-        if (res.ok) {
-          const order = await res.json();
-          return NextResponse.json({
-            orderId: order.id,
-            amount: order.amount,
-            currency: order.currency,
-            keyId: razorpayKey,
-            isSimulation: false,
-          });
-        }
-      } catch (err) {
-        console.warn('Razorpay order creation fallback to simulated order:', err);
+      const res = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${authHeader}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountInPaise,
+          currency: 'INR',
+          receipt,
+          notes: {
+            feePaymentIds: targetIds.join(','),
+            userId: user.id,
+            batchName,
+          },
+        }),
+      });
+
+      if (!res.ok) {
+        const errPayload = await res.json().catch(() => ({}));
+        const errMsg = errPayload?.error?.description || 'Razorpay order creation failed';
+        console.error('Razorpay order API error:', errPayload);
+        return NextResponse.json({ message: errMsg }, { status: 502 });
       }
+
+      const order = await res.json();
+      return NextResponse.json({
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId: razorpayKey,
+        isSimulation: false,
+        feePaymentIds: targetIds,
+      });
     }
 
-    // Fallback: Simulated sandbox order for development & testing
-    const simulatedOrderId = `order_bio_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    // Development fallback when Razorpay API keys are not yet configured in .env
+    const simulatedOrderId = `order_sim_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     return NextResponse.json({
       orderId: simulatedOrderId,
       amount: amountInPaise,
       currency: 'INR',
-      keyId: razorpayKey || 'rzp_test_simulated',
+      keyId: 'rzp_test_simulated',
       isSimulation: true,
+      feePaymentIds: targetIds,
     });
   } catch (error) {
     console.error('Create order error:', error);

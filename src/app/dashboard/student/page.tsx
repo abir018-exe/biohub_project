@@ -18,16 +18,22 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
+import { syncStudentBatchFees } from '@/lib/fees';
 
 export default async function StudentDashboardPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
+
+  if (user.id) {
+    await syncStudentBatchFees(user.id);
+  }
 
   // Fetch real data
   const [enrollments, recentNotifications, upcomingTests, feePayments] = await Promise.all([
     prisma.enrollment.findMany({
       where: { userId: user.id, isActive: true },
       include: { batch: true, course: true },
+      orderBy: { enrolledAt: 'desc' },
       take: 3,
     }),
     prisma.notification.findMany({
@@ -42,12 +48,15 @@ export default async function StudentDashboardPage() {
     }),
     prisma.feePayment.findMany({
       where: { userId: user.id },
-      orderBy: { createdAt: 'desc' },
-      take: 3,
+      orderBy: [{ installmentNo: 'asc' }, { dueDate: 'asc' }],
     }),
   ]);
 
-  const pendingBalance = feePayments.reduce((acc, f) => acc + (f.status === 'PAID' ? 0 : Number(f.amount || 0)), 0);
+  const pendingBalance = feePayments.reduce(
+    (acc, f) => acc + (f.status === 'PAID' || f.status === 'REFUNDED' ? 0 : Number(f.amount || 0)),
+    0
+  );
+  const recentFeePayments = feePayments.slice(0, 3);
   const unreadCount = recentNotifications.filter((n) => !n.isRead).length;
 
   return (
@@ -244,16 +253,19 @@ export default async function StudentDashboardPage() {
           </Card>
 
           <Card>
-            <CardHeader className="border-b border-border/60 pb-4">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Fee Payments</CardTitle>
+              <Link href="/dashboard/student/fees" className="text-xs font-semibold text-primary hover:underline">
+                Pay / View all
+              </Link>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="divide-y divide-border/60">
-                {feePayments.map((fee) => (
+                {recentFeePayments.map((fee) => (
                   <div key={fee.id} className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1 gap-3">
                     <div>
                       <div className="font-semibold text-navy text-sm">
-                        Installment {fee.installmentNo}
+                        Installment {fee.installmentNo} • {formatCurrency(Number(fee.amount || 0))}
                       </div>
                       <div className="text-xs text-muted-foreground">{formatDate(fee.dueDate || new Date())}</div>
                     </div>
@@ -262,7 +274,7 @@ export default async function StudentDashboardPage() {
                     </Badge>
                   </div>
                 ))}
-                {feePayments.length === 0 && (
+                {recentFeePayments.length === 0 && (
                   <div className="text-center py-6 text-sm text-muted-foreground">No fee records</div>
                 )}
               </div>
