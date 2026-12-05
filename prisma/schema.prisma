@@ -24,6 +24,7 @@ model User {
   phone         String?
   address       String?
   dateOfBirth   DateTime?
+  guardianName  String?
   guardianPhone String?
 
   academicCategory AcademicCategory?

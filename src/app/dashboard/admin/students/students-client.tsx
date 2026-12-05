@@ -49,6 +49,7 @@ export function StudentsClient({
     name: '',
     email: '',
     phone: '',
+    guardianName: '',
     guardianPhone: '',
     academicCategory: 'CLASS_11',
     preferredMode: 'ONLINE',
@@ -116,6 +117,7 @@ export function StudentsClient({
           name: '',
           email: '',
           phone: '',
+          guardianName: '',
           guardianPhone: '',
           academicCategory: 'CLASS_11',
           preferredMode: 'ONLINE',
@@ -212,14 +214,23 @@ export function StudentsClient({
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="gPhone">Guardian Phone</Label>
+                    <Label htmlFor="gName">Guardian Name</Label>
                     <Input
-                      id="gPhone"
-                      value={formData.guardianPhone}
-                      onChange={(e) => setFormData({ ...formData, guardianPhone: e.target.value })}
-                      placeholder="+91 98765 43211"
+                      id="gName"
+                      value={formData.guardianName}
+                      onChange={(e) => setFormData({ ...formData, guardianName: e.target.value })}
+                      placeholder="Guardian full name"
                     />
                   </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="gPhone">Guardian Phone</Label>
+                  <Input
+                    id="gPhone"
+                    value={formData.guardianPhone}
+                    onChange={(e) => setFormData({ ...formData, guardianPhone: e.target.value })}
+                    placeholder="+91 98765 43211"
+                  />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">

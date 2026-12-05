@@ -19,6 +19,7 @@ const registerSchema = z
     fullName: z.string().min(2, 'Full name is required'),
     email: z.string().email('Invalid email address'),
     phone: z.string().min(10, 'Please enter a valid mobile number'),
+    guardianName: z.string().min(2, "Guardian's name is required"),
     guardianPhone: z.string().min(10, 'Guardian contact is required'),
     dateOfBirth: z.string().min(1, 'Date of birth is required'),
     academicCategory: z.string().min(1, 'Please select an academic category'),
@@ -94,6 +95,7 @@ export default function RegisterPage() {
           name: data.fullName,
           email: data.email,
           phone: data.phone,
+          guardianName: data.guardianName,
           guardianPhone: data.guardianPhone,
           dateOfBirth: data.dateOfBirth,
           academicCategory: data.academicCategory,
@@ -221,6 +223,34 @@ export default function RegisterPage() {
                   {errors.phone && <p className="text-destructive text-xs font-medium">{errors.phone.message}</p>}
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="dateOfBirth">Date of Birth</Label>
+                  <Input
+                    id="dateOfBirth"
+                    type="date"
+                    {...register('dateOfBirth')}
+                    className={errors.dateOfBirth ? 'border-destructive' : ''}
+                  />
+                  {errors.dateOfBirth && (
+                    <p className="text-destructive text-xs font-medium">{errors.dateOfBirth.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="guardianName">Guardian&apos;s Name</Label>
+                  <Input
+                    id="guardianName"
+                    type="text"
+                    placeholder="Enter guardian's full name"
+                    {...register('guardianName')}
+                    className={errors.guardianName ? 'border-destructive' : ''}
+                  />
+                  {errors.guardianName && (
+                    <p className="text-destructive text-xs font-medium">{errors.guardianName.message}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="guardianPhone">Guardian Contact</Label>
                   <Input
                     id="guardianPhone"
@@ -236,18 +266,6 @@ export default function RegisterPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                  <Input
-                    id="dateOfBirth"
-                    type="date"
-                    {...register('dateOfBirth')}
-                    className={errors.dateOfBirth ? 'border-destructive' : ''}
-                  />
-                  {errors.dateOfBirth && (
-                    <p className="text-destructive text-xs font-medium">{errors.dateOfBirth.message}</p>
-                  )}
-                </div>
                 <div className="space-y-2">
                   <Label>Academic Category</Label>
                   <Select onValueChange={(val) => setValue('academicCategory', val as any)}>
@@ -266,9 +284,6 @@ export default function RegisterPage() {
                     <p className="text-destructive text-xs font-medium">{errors.academicCategory.message}</p>
                   )}
                 </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Preferred Learning Mode</Label>
                   <div className="grid grid-cols-2 gap-2.5">

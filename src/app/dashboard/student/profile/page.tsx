@@ -1,22 +1,35 @@
 import { prisma } from '@/lib/db';
 import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
 import { authOptions } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { User, Mail, Phone, MapPin, Clock, GraduationCap } from 'lucide-react';
+import { User, Mail, Phone, MapPin, Clock, GraduationCap, Users } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StudentProfilePage() {
   const session = await getServerSession(authOptions);
-  const user = (session?.user as any) || {};
+  const sessionUser = (session?.user as any) || {};
 
-  await prisma.studentProfile.findUnique({
-    where: { userId: user.id },
-  });
+  if (!sessionUser?.id) {
+    redirect('/auth/login');
+  }
 
-  const enrollment = await prisma.enrollment.findFirst({
-    where: { userId: user.id, isActive: true },
-    include: { batch: true, course: true },
-  });
+  const [dbUser, enrollment] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: sessionUser.id },
+      include: { preferredBatch: true },
+    }),
+    prisma.enrollment.findFirst({
+      where: { userId: sessionUser.id, isActive: true },
+      include: { batch: true, course: true },
+      orderBy: { enrolledAt: 'desc' },
+    }),
+  ]);
+
+  const user = dbUser || sessionUser;
+  const currentBatchName = enrollment?.batch?.name || dbUser?.preferredBatch?.name || 'Not assigned';
 
   return (
     <div className="space-y-8 animate-in">
@@ -37,6 +50,11 @@ export default async function StudentProfilePage() {
               <ProfileRow icon={<User className="h-4 w-4" />} label="Full Name" value={user.name || '—'} />
               <ProfileRow icon={<Mail className="h-4 w-4" />} label="Email Address" value={user.email || '—'} />
               <ProfileRow icon={<Phone className="h-4 w-4" />} label="Mobile Number" value={user.phone || '—'} />
+              <ProfileRow
+                icon={<Users className="h-4 w-4" />}
+                label="Guardian's Name"
+                value={user.guardianName || '—'}
+              />
               <ProfileRow icon={<Phone className="h-4 w-4" />} label="Guardian Contact" value={user.guardianPhone || '—'} />
               <ProfileRow icon={<MapPin className="h-4 w-4" />} label="Address" value={user.address || '—'} />
               <ProfileRow
@@ -65,7 +83,7 @@ export default async function StudentProfilePage() {
               <ProfileRow
                 icon={<GraduationCap className="h-4 w-4" />}
                 label="Enrolled Batch"
-                value={enrollment?.batch?.name || 'Not assigned'}
+                value={currentBatchName}
               />
               <ProfileRow
                 icon={<GraduationCap className="h-4 w-4" />}
