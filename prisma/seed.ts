@@ -4,78 +4,9 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Seeding database...');
+  console.log('🌱 Seeding BioHub courses and batches...');
 
-  // Hash password
-  const hashedPassword = await bcrypt.hash('demo123', 12);
-
-  // Create demo student
-  const student = await prisma.user.upsert({
-    where: { email: 'student@demo.com' },
-    update: {},
-    create: {
-      email: 'student@demo.com',
-      name: 'Demo Student',
-      password: hashedPassword,
-      role: 'STUDENT',
-      isApproved: true,
-      isActive: true,
-      academicCategory: 'CLASS_11',
-      preferredMode: 'ONLINE',
-      phone: '+91 98765 43210',
-    },
-  });
-  console.log('✅ Created demo student:', student.email);
-
-  // Create demo admin
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@demo.com' },
-    update: {},
-    create: {
-      email: 'admin@demo.com',
-      name: 'Demo Admin',
-      password: hashedPassword,
-      role: 'ADMIN',
-      isApproved: true,
-      isActive: true,
-    },
-  });
-  console.log('✅ Created demo admin:', admin.email);
-
-  // Create demo teacher
-  const teacher = await prisma.user.upsert({
-    where: { email: 'teacher@demo.com' },
-    update: {},
-    create: {
-      email: 'teacher@demo.com',
-      name: 'Dr. Biology Expert',
-      password: hashedPassword,
-      role: 'TEACHER',
-      isApproved: true,
-      isActive: true,
-    },
-  });
-  console.log('✅ Created demo teacher:', teacher.email);
-
-  // Create a demo batch
-  const batch = await prisma.batch.upsert({
-    where: { code: 'BIO-11-ONLINE-2024' },
-    update: {},
-    create: {
-      name: 'Class 11 Biology - Online Batch 2024',
-      code: 'BIO-11-ONLINE-2024',
-      category: 'CLASS_11',
-      mode: 'ONLINE',
-      description: 'Comprehensive Class 11 Biology preparation for NEET foundation',
-      isActive: true,
-      capacity: 50,
-      fee: 25000,
-      installments: 2,
-    },
-  });
-  console.log('✅ Created demo batch:', batch.code);
-
-  // Create a demo course
+  // Create default course
   const course = await prisma.course.upsert({
     where: { slug: 'class-11-biology-neet-foundation' },
     update: {},
@@ -91,27 +22,50 @@ async function main() {
       price: 25000,
     },
   });
-  console.log('✅ Created demo course:', course.name);
+  console.log('✅ Ensured course:', course.name);
 
-  // Enroll demo student in batch
-  await prisma.enrollment.upsert({
-    where: { userId_batchId: { userId: student.id, batchId: batch.id } },
-    update: {},
+  // Create default batch linked to the course
+  const batch = await prisma.batch.upsert({
+    where: { code: 'BIO-11-ONLINE-2026' },
+    update: { courseId: course.id },
     create: {
-      userId: student.id,
-      batchId: batch.id,
-      courseId: course.id,
+      name: 'Class 11 Biology - Online Batch',
+      code: 'BIO-11-ONLINE-2026',
+      category: 'CLASS_11',
+      mode: 'ONLINE',
+      description: 'Comprehensive Class 11 Biology preparation for NEET foundation',
       isActive: true,
+      capacity: 50,
+      fee: 25000,
+      installments: 2,
+      courseId: course.id,
     },
   });
-  console.log('✅ Enrolled student in batch');
+  console.log('✅ Ensured batch:', batch.code);
 
-  console.log('🎉 Seeding completed!');
-  console.log('');
-  console.log('📋 Demo Credentials:');
-  console.log('  Student: student@demo.com / demo123');
-  console.log('  Teacher: teacher@demo.com / demo123');
-  console.log('  Admin:   admin@demo.com / demo123');
+  // Optionally create an Admin account only when explicitly supplied via environment variables
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim();
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  const adminName = process.env.SEED_ADMIN_NAME?.trim() || 'Institute Admin';
+
+  if (adminEmail && adminPassword) {
+    const hashedPassword = await bcrypt.hash(adminPassword, 12);
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: {},
+      create: {
+        email: adminEmail,
+        name: adminName,
+        password: hashedPassword,
+        role: 'ADMIN',
+        isApproved: true,
+        isActive: true,
+      },
+    });
+    console.log('✅ Ensured admin user:', adminEmail);
+  }
+
+  console.log('🎉 Seeding completed (no demo users seeded).');
 }
 
 main()

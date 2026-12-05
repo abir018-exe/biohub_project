@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,7 @@ const registerSchema = z
     dateOfBirth: z.string().min(1, 'Date of birth is required'),
     academicCategory: z.string().min(1, 'Please select an academic category'),
     learningMode: z.enum(['ONLINE', 'OFFLINE']),
-    preferredBatch: z.string().min(1, 'Please select a batch'),
+    preferredBatch: z.string().optional(),
     address: z.string().min(5, 'Please enter your address'),
     password: z.string().min(6, 'Password must be at least 6 characters'),
     confirmPassword: z.string(),
@@ -45,19 +45,28 @@ const ACADEMIC_CATEGORIES = [
   { value: 'NEET_TARGET', label: 'NEET Target' },
 ];
 
-const BATCHES = [
-  { value: 'batch-1', label: 'Class 11 Biology – Online' },
-  { value: 'batch-2', label: 'Class 11 Biology – Offline' },
-  { value: 'batch-3', label: 'Class 12 Biology – Online' },
-  { value: 'batch-4', label: 'Class 12 Biology – Offline' },
-  { value: 'batch-5', label: 'NEET Target – Online' },
-  { value: 'batch-6', label: 'NEET Target – Offline' },
-];
+interface BatchOption {
+  id: string;
+  name: string;
+  code: string;
+  mode: string;
+  fee: number | null;
+}
 
 export default function RegisterPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [batches, setBatches] = useState<BatchOption[]>([]);
+
+  useEffect(() => {
+    fetch('/api/batches')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setBatches(data);
+      })
+      .catch(() => {});
+  }, []);
 
   const {
     register,
@@ -284,12 +293,15 @@ export default function RegisterPage() {
                   <Label>Preferred Batch</Label>
                   <Select onValueChange={(val) => setValue('preferredBatch', val)}>
                     <SelectTrigger className={errors.preferredBatch ? 'border-destructive' : ''}>
-                      <SelectValue placeholder="Select batch" />
+                      <SelectValue
+                        placeholder={batches.length > 0 ? 'Select batch' : 'Admin will assign a batch'}
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      {BATCHES.map((batch) => (
-                        <SelectItem key={batch.value} value={batch.value}>
-                          {batch.label}
+                      {batches.map((batch) => (
+                        <SelectItem key={batch.id} value={batch.id}>
+                          {batch.name} ({batch.mode})
+                          {batch.fee ? ` — ₹${batch.fee.toLocaleString('en-IN')}` : ''}
                         </SelectItem>
                       ))}
                     </SelectContent>

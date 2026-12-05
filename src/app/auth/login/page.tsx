@@ -244,7 +244,7 @@ export default function LoginPage() {
                   <Input
                     id="email"
                     type="email"
-                    placeholder={isAdminPortal ? 'admin@demo.com' : 'name@example.com'}
+                    placeholder={isAdminPortal ? 'admin@biohub.in' : 'name@example.com'}
                     {...register('email')}
                     className={`pl-10 ${errors.email ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
                   />
