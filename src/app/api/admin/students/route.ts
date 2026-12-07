@@ -36,7 +36,10 @@ export async function GET(req: Request) {
     },
     orderBy: { createdAt: 'desc' },
     include: {
+      preferredBatch: true,
       enrollments: { include: { batch: true, course: true } },
+      feePayments: { include: { batch: true }, orderBy: { installmentNo: 'asc' } },
+      studentProfile: true,
       _count: { select: { attendances: true, feePayments: true, testAttempts: true } },
     },
   });
@@ -68,9 +71,17 @@ export async function PATCH(req: Request) {
       data: dataToUpdate,
     });
 
-    // If approved, ensure an Enrollment record exists for batchId or preferredBatchId
+    // If approved (either newly or previously), ensure an Enrollment record exists for batchId or preferredBatchId
+    const effectiveApproved =
+      typeof isApproved === 'boolean' ? isApproved : updatedUser.isApproved;
     const targetBatchId = batchId || updatedUser.preferredBatchId;
-    if (targetBatchId && isApproved) {
+    if (targetBatchId && effectiveApproved) {
+      if (batchId) {
+        await prisma.enrollment.updateMany({
+          where: { userId: studentId, batchId: { not: batchId }, isActive: true },
+          data: { isActive: false },
+        });
+      }
       const batch = await prisma.batch.findUnique({ where: { id: targetBatchId } });
       if (batch?.courseId) {
         await prisma.enrollment.upsert({
@@ -91,7 +102,7 @@ export async function PATCH(req: Request) {
       }
     }
 
-    if (targetBatchId || isApproved) {
+    if (targetBatchId || effectiveApproved) {
       await syncStudentBatchFees(studentId);
     }
 

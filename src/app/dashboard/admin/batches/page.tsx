@@ -1,76 +1,63 @@
 import { prisma } from '@/lib/db';
-import { Button } from '@/components/ui/button';
-import { Plus } from 'lucide-react';
+import { BatchesClient } from './batches-client';
 
-export default async function AdminBatchesPage() {
-  const batches = await prisma.batch.findMany({
-    include: { _count: { select: { enrollments: true } }, course: true },
-    orderBy: { createdAt: 'desc' },
-  });
+export const dynamic = 'force-dynamic';
+
+export default async function AdminBatchesPage({
+  searchParams,
+}: {
+  searchParams?: { courseId?: string };
+}) {
+  const [batches, courses] = await Promise.all([
+    prisma.batch.findMany({
+      include: { _count: { select: { enrollments: true } }, course: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.course.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, category: true, price: true },
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+
+  const serializedBatches = batches.map((b) => ({
+    id: b.id,
+    name: b.name,
+    code: b.code,
+    category: b.category,
+    mode: b.mode,
+    description: b.description,
+    startDate: b.startDate ? b.startDate.toISOString() : null,
+    endDate: b.endDate ? b.endDate.toISOString() : null,
+    location: b.location,
+    roomNumber: b.roomNumber,
+    fee: b.fee != null ? Number(b.fee) : null,
+    installments: b.installments ?? 1,
+    isActive: b.isActive,
+    capacity: b.capacity ?? null,
+    courseId: b.courseId,
+    course: b.course
+      ? {
+          id: b.course.id,
+          name: b.course.name,
+          price: b.course.price != null ? Number(b.course.price) : null,
+        }
+      : null,
+    _count: b._count,
+  }));
+
+  const serializedCourses = courses.map((c) => ({
+    id: c.id,
+    name: c.name,
+    category: c.category,
+    price: c.price != null ? Number(c.price) : null,
+  }));
 
   return (
-    <div className="space-y-8 animate-in">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">Batch Management</h1>
-          <p className="text-muted-foreground text-sm sm:text-base mt-1">Create and manage class batches</p>
-        </div>
-        <Button>
-          <Plus className="h-4 w-4" />
-          Add Batch
-        </Button>
-      </div>
-
-      <div className="table-shell">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-background/70 text-xs uppercase tracking-wider text-muted-foreground">
-              <th className="text-left p-4 font-semibold">Batch Name</th>
-              <th className="text-left p-4 font-semibold">Course</th>
-              <th className="text-left p-4 font-semibold">Category</th>
-              <th className="text-left p-4 font-semibold">Mode</th>
-              <th className="text-left p-4 font-semibold">Students</th>
-              <th className="text-left p-4 font-semibold">Fee</th>
-              <th className="text-left p-4 font-semibold">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
-            {batches.map((b) => (
-              <tr key={b.id} className="hover:bg-primary-light/30 transition-colors">
-                <td className="p-4 font-semibold text-navy">{b.name}</td>
-                <td className="p-4 text-muted-foreground">{b.course?.name || '—'}</td>
-                <td className="p-4">
-                  <span className="text-xs font-bold text-muted-foreground uppercase">{b.category}</span>
-                </td>
-                <td className="p-4">
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
-                      b.mode === 'ONLINE'
-                        ? 'bg-primary-light text-primary border-primary/20'
-                        : 'bg-accent-light text-navy border-accent'
-                    }`}
-                  >
-                    {b.mode}
-                  </span>
-                </td>
-                <td className="p-4 font-semibold text-navy tabular-nums">{b._count.enrollments}</td>
-                <td className="p-4 font-semibold text-navy tabular-nums">{b.fee ? `₹${b.fee}` : '—'}</td>
-                <td className="p-4">
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
-                      b.isActive
-                        ? 'bg-success-light text-success border-success/20'
-                        : 'bg-muted text-muted-foreground border-border'
-                    }`}
-                  >
-                    {b.isActive ? 'Active' : 'Inactive'}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <BatchesClient
+      initialBatches={serializedBatches}
+      courses={serializedCourses}
+      initialCourseId={searchParams?.courseId || null}
+    />
   );
 }

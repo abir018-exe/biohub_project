@@ -3,6 +3,8 @@ import { Card } from '@/components/ui/card';
 import { Calendar, Play, Clock, Bell } from 'lucide-react';
 import { formatDateTime } from '@/lib/utils';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminCalendarPage() {
   const [classes, announcements] = await Promise.all([
     prisma.liveClass.findMany({

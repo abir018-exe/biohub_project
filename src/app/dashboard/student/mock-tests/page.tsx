@@ -1,24 +1,25 @@
 import { prisma } from '@/lib/db';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { getStudentContentWhere } from '@/lib/media';
 import { Card } from '@/components/ui/card';
 import { ClipboardList, Clock, AlertCircle, FileQuestion } from 'lucide-react';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function MockTestsPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
+  const studentWhere = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
 
   const tests = await prisma.mockTest.findMany({
     where: {
-      isPublished: true,
-      OR: [
-        { category: user.academicCategory },
-        { batchId: user.preferredBatchId },
-      ],
+      ...studentWhere,
+      testMode: 'ONLINE',
     },
     include: {
-      _count: { select: { attempts: { where: { userId: user.id } } } },
+      _count: { select: { attempts: { where: { userId: user.id } }, questions: true } },
     },
     orderBy: { createdAt: 'desc' },
   });

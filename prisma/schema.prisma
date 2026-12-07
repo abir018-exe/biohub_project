@@ -1,6 +1,7 @@
 // Prisma Schema - Premium Hybrid Biology LMS
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -55,6 +56,8 @@ model User {
   LiveClass         LiveClass[]
   MockTest          MockTest[]
   Announcement      Announcement[]
+  studentReports    StudentReport[]
+  generatedReports  StudentReport[] @relation("GeneratedReports")
 }
 
 enum Role {
@@ -153,6 +156,7 @@ model Batch {
   attendances      Attendance[]
   FeePayment       FeePayment[]
   Notification     Notification[]
+  studentReports   StudentReport[]
 
   @@index([category, mode])
 }
@@ -411,6 +415,7 @@ model MockTest {
   duration        Int     @default(60) // minutes
   negativeMarking Boolean @default(false)
   passMarks       Int?
+  testMode        String  @default("ONLINE") // ONLINE | OFFLINE
 
   startDate DateTime?
   endDate   DateTime?
@@ -421,8 +426,9 @@ model MockTest {
   createdBy   User     @relation(fields: [createdById], references: [id])
   createdAt   DateTime @default(now())
 
-  questions Question[]
-  attempts  TestAttempt[]
+  questions     Question[]
+  attempts      TestAttempt[]
+  announcements Announcement[]
 
   @@index([category, isPublished])
 }
@@ -432,14 +438,16 @@ model Question {
   testId String
   test   MockTest @relation(fields: [testId], references: [id], onDelete: Cascade)
 
-  question      String  @db.Text
-  optionA       String
-  optionB       String
-  optionC       String
-  optionD       String
-  correctAnswer String // A/B/C/D
-  marks         Int     @default(1)
-  explanation   String?
+  questionType     String  @default("MCQ") // MCQ | BROAD
+  question         String  @db.Text
+  optionA          String  @default("")
+  optionB          String  @default("")
+  optionC          String  @default("")
+  optionD          String  @default("")
+  correctAnswer    String  @default("") // A/B/C/D for MCQ
+  marks            Int     @default(1)
+  timeLimitSeconds Int?    // per-question timer in seconds (optional)
+  explanation      String?
 
   order      Int          @default(0)
   TestAnswer TestAnswer[]
@@ -460,6 +468,7 @@ model TestAttempt {
   percentage Decimal?
   rank       Int?
   percentile Decimal?
+  remarks    String?
 
   timeTaken   Int? // seconds
   startedAt   DateTime  @default(now())
@@ -479,7 +488,9 @@ model TestAnswer {
   question   Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   selectedAnswer String?
+  textAnswer     String? @db.Text
   isCorrect      Boolean @default(false)
+  isTimedOut     Boolean @default(false)
   marksObtained  Int     @default(0)
 }
 
@@ -587,11 +598,13 @@ enum NotificationType {
 // ============================================================
 
 model Announcement {
-  id      String  @id @default(cuid())
-  title   String
-  content String?
-  batchId String?
-  batch   Batch?  @relation(fields: [batchId], references: [id])
+  id         String    @id @default(cuid())
+  title      String
+  content    String?   @db.Text
+  batchId    String?
+  batch      Batch?    @relation(fields: [batchId], references: [id])
+  mockTestId String?
+  mockTest   MockTest? @relation(fields: [mockTestId], references: [id], onDelete: SetNull)
 
   isPublished Boolean  @default(true)
   createdById String
@@ -600,6 +613,36 @@ model Announcement {
   updatedAt   DateTime @updatedAt
 
   @@index([batchId, isPublished])
+}
+
+// ============================================================
+// STUDENT REPORTS
+// ============================================================
+
+model StudentReport {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batchId        String?
+  batch          Batch?   @relation(fields: [batchId], references: [id])
+  title          String
+  period         String?
+  attendanceRate Decimal?
+  averageScore   Decimal?
+  testsAttempted Int      @default(0)
+  totalPresent   Int      @default(0)
+  totalClasses   Int      @default(0)
+  totalFeePaid   Decimal?
+  pendingFee     Decimal?
+  grade          String?
+  teacherRemarks String?  @db.Text
+  isPublished    Boolean  @default(true)
+
+  generatedById String
+  generatedBy   User     @relation("GeneratedReports", fields: [generatedById], references: [id])
+  createdAt     DateTime @default(now())
+
+  @@index([userId, isPublished])
 }
 
 // ============================================================

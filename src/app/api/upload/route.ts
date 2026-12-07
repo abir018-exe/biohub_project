@@ -61,19 +61,29 @@ export async function POST(req: Request) {
       }
     }
 
-    // Fallback: Local public uploads directory
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
-    await mkdir(uploadDir, { recursive: true });
-    const filePath = path.join(uploadDir, safeName);
-    await writeFile(filePath, buffer);
+    // Fallback: Local public uploads directory (only available on writable Node hosts)
+    try {
+      const uploadDir = path.join(process.cwd(), 'public', 'uploads', folder);
+      await mkdir(uploadDir, { recursive: true });
+      const filePath = path.join(uploadDir, safeName);
+      await writeFile(filePath, buffer);
 
-    const publicUrl = `/uploads/${folder}/${safeName}`;
-    return NextResponse.json({
-      url: publicUrl,
-      fileKey: safeName,
-      fileName: file.name,
-      fileSize: file.size,
-    });
+      const publicUrl = `/uploads/${folder}/${safeName}`;
+      return NextResponse.json({
+        url: publicUrl,
+        fileKey: safeName,
+        fileName: file.name,
+        fileSize: file.size,
+      });
+    } catch {
+      return NextResponse.json(
+        {
+          message:
+            'File storage is not configured. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in environment variables.',
+        },
+        { status: 503 }
+      );
+    }
   } catch (error) {
     console.error('File upload error:', error);
     return NextResponse.json({ message: 'Failed to process file upload' }, { status: 500 });

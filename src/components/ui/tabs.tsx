@@ -1,6 +1,9 @@
+'use client';
+
 import * as React from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
+import { triggerSectionPulse } from './navigation-loader';
 
 const Tabs = TabsPrimitive.Root;
 
@@ -22,9 +25,13 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
+>(({ className, onClick, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
+    onClick={(e) => {
+      triggerSectionPulse();
+      onClick?.(e);
+    }}
     className={cn(
       'inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-white data-[state=active]:text-navy data-[state=active]:shadow-sm',
       className
@@ -40,7 +47,10 @@ const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn('mt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
+    className={cn(
+      'mt-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring animate-tab-in',
+      className
+    )}
     {...props}
   />
 ));

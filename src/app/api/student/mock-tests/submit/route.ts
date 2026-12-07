@@ -11,10 +11,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { testId, answers, timeTaken } = await req.json();
+    const {
+      testId,
+      answers = {},
+      textAnswers = {},
+      timedOutQuestionIds = [],
+      timeTaken = 0,
+    } = await req.json();
 
-    if (!testId || !answers) {
-      return NextResponse.json({ message: 'Missing test ID or answers' }, { status: 400 });
+    if (!testId) {
+      return NextResponse.json({ message: 'Missing test ID' }, { status: 400 });
     }
 
     const test = await prisma.mockTest.findUnique({
@@ -26,13 +32,30 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Test not found' }, { status: 404 });
     }
 
+    const timedOutSet = new Set<string>(Array.isArray(timedOutQuestionIds) ? timedOutQuestionIds : []);
     let calculatedScore = 0;
     const testAnswersData: any[] = [];
+    let hasBroadQuestions = false;
 
-    // Calculate score
     for (const q of test.questions) {
+      const isTimedOut = timedOutSet.has(q.id);
+
+      if (q.questionType === 'BROAD') {
+        hasBroadQuestions = true;
+        const text = typeof textAnswers[q.id] === 'string' ? textAnswers[q.id].trim() : '';
+        testAnswersData.push({
+          questionId: q.id,
+          selectedAnswer: null,
+          textAnswer: text || null,
+          isCorrect: false,
+          isTimedOut: isTimedOut && !text,
+          marksObtained: 0,
+        });
+        continue;
+      }
+
       const selected = answers[q.id];
-      const isCorrect = selected === q.correctAnswer;
+      const isCorrect = Boolean(selected) && selected === q.correctAnswer;
       let marks = 0;
 
       if (isCorrect) {
@@ -46,7 +69,9 @@ export async function POST(req: Request) {
       testAnswersData.push({
         questionId: q.id,
         selectedAnswer: selected || null,
+        textAnswer: null,
         isCorrect,
+        isTimedOut: isTimedOut && !selected,
         marksObtained: marks,
       });
     }
@@ -60,9 +85,9 @@ export async function POST(req: Request) {
         userId: user.id,
         testId: test.id,
         score: finalScore,
-        totalMarks: totalMarks,
-        percentage: percentage,
-        timeTaken: timeTaken || 0,
+        totalMarks,
+        percentage,
+        timeTaken: Number(timeTaken) || 0,
         submittedAt: new Date(),
         answers: {
           create: testAnswersData,
@@ -76,6 +101,7 @@ export async function POST(req: Request) {
       score: finalScore,
       totalMarks,
       percentage: Math.round(percentage),
+      hasBroadQuestions,
     });
   } catch (error) {
     console.error('Submit test error:', error);

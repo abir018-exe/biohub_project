@@ -4,7 +4,10 @@ import { authOptions } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
+import { getYouTubeEmbedUrl } from '@/lib/media';
 import { ArrowLeft, Clock, CheckCircle, Play } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 export default async function VideoWatchPage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -54,9 +57,9 @@ export default async function VideoWatchPage({ params }: { params: { id: string 
       </div>
 
       <div className="aspect-video w-full rounded-3xl bg-navy overflow-hidden shadow-elevated border border-navy/20">
-        {video.videoUrl.includes('youtube.com') || video.videoUrl.includes('youtu.be') ? (
+        {getYouTubeEmbedUrl(video.videoUrl) ? (
           <iframe
-            src={video.videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+            src={getYouTubeEmbedUrl(video.videoUrl)!}
             title={video.title}
             className="w-full h-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

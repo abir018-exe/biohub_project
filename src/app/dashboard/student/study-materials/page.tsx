@@ -6,32 +6,24 @@ import { formatDate } from '@/lib/utils';
 import { FileText, Upload, Search, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { getStudentContentWhere } from '@/lib/media';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StudyMaterialsPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
 
+  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
   const [ppts, notes] = await Promise.all([
     prisma.ppt.findMany({
-      where: {
-        isPublished: true,
-        OR: [
-          { category: user.academicCategory },
-          { batchId: user.preferredBatchId },
-        ],
-      },
+      where: whereClause,
       include: { batch: true, chapter: true },
       orderBy: { uploadDate: 'desc' },
       take: 20,
     }),
     prisma.note.findMany({
-      where: {
-        isPublished: true,
-        OR: [
-          { category: user.academicCategory },
-          { batchId: user.preferredBatchId },
-        ],
-      },
+      where: whereClause,
       include: { batch: true, chapter: true },
       orderBy: { uploadDate: 'desc' },
       take: 20,
@@ -45,7 +37,7 @@ export default async function StudyMaterialsPage() {
       type: 'PPT',
       batch: p.batch?.name || p.category || 'General',
       date: formatDate(p.uploadDate),
-      size: p.fileSize ? `${(p.fileSize / (1024 * 1024)).toFixed(1)} MB` : '2.4 MB',
+      size: p.fileSize ? `${(p.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Google Drive',
       fileUrl: p.fileUrl,
     })),
     ...notes.map((n) => ({
@@ -54,7 +46,7 @@ export default async function StudyMaterialsPage() {
       type: 'PDF',
       batch: n.batch?.name || n.category || 'General',
       date: formatDate(n.uploadDate),
-      size: n.fileSize ? `${(n.fileSize / (1024 * 1024)).toFixed(1)} MB` : '1.8 MB',
+      size: n.fileSize ? `${(n.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Google Drive',
       fileUrl: n.fileUrl,
     })),
   ];

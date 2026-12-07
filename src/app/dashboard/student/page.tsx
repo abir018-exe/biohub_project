@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
 import {
   Play,
   FileText,
@@ -15,10 +15,16 @@ import {
   Users,
   ArrowRight,
   Microscope,
+  Video,
+  Activity,
+  Trophy,
 } from 'lucide-react';
 import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 import { syncStudentBatchFees } from '@/lib/fees';
+import { getStudentContentWhere, getStudentAudienceContext } from '@/lib/media';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StudentDashboardPage() {
   const session = await getServerSession(authOptions);
@@ -28,28 +34,64 @@ export default async function StudentDashboardPage() {
     await syncStudentBatchFees(user.id);
   }
 
-  // Fetch real data
-  const [enrollments, recentNotifications, upcomingTests, feePayments] = await Promise.all([
+  const [contentWhere, audienceCtx] = user.id
+    ? await Promise.all([getStudentContentWhere(user.id), getStudentAudienceContext(user.id)])
+    : [{ isPublished: true }, { batchIds: [], notificationOr: [{ userId: null, batchId: null }], announcementOr: [{ batchId: null }] }];
+
+  const [
+    enrollments,
+    upcomingLiveClasses,
+    recentVideos,
+    recentNotifications,
+    recentAnnouncements,
+    upcomingTests,
+    feePayments,
+    attendanceRows,
+  ] = await Promise.all([
     prisma.enrollment.findMany({
       where: { userId: user.id, isActive: true },
       include: { batch: true, course: true },
       orderBy: { enrolledAt: 'desc' },
       take: 3,
     }),
-    prisma.notification.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: 'desc' },
+    prisma.liveClass.findMany({
+      where: contentWhere,
+      include: { batch: true },
+      orderBy: { scheduledAt: 'asc' },
       take: 5,
     }),
-    prisma.mockTest.findMany({
-      where: { isPublished: true },
-      include: { _count: { select: { attempts: { where: { userId: user.id } } } } },
+    prisma.video.findMany({
+      where: contentWhere,
+      include: { batch: true, chapter: true },
+      orderBy: { uploadDate: 'desc' },
+      take: 4,
+    }),
+    prisma.notification.findMany({
+      where: { OR: audienceCtx.notificationOr },
+      orderBy: { createdAt: 'desc' },
+      take: 6,
+    }),
+    prisma.announcement.findMany({
+      where: { isPublished: true, OR: audienceCtx.announcementOr },
+      orderBy: { createdAt: 'desc' },
       take: 3,
+    }),
+    prisma.mockTest.findMany({
+      where: { ...contentWhere, testMode: 'ONLINE' },
+      include: { _count: { select: { attempts: { where: { userId: user.id } } } } },
+      orderBy: { createdAt: 'desc' },
+      take: 4,
     }),
     prisma.feePayment.findMany({
       where: { userId: user.id },
       orderBy: [{ installmentNo: 'asc' }, { dueDate: 'asc' }],
     }),
+    user.id
+      ? prisma.attendance.findMany({
+          where: { userId: user.id },
+          select: { status: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   const pendingBalance = feePayments.reduce(
@@ -57,7 +99,14 @@ export default async function StudentDashboardPage() {
     0
   );
   const recentFeePayments = feePayments.slice(0, 3);
-  const unreadCount = recentNotifications.filter((n) => !n.isRead).length;
+  const unreadCount = recentNotifications.filter(
+    (n) => !n.isRead && (n.userId === user.id || n.userId === null)
+  ).length;
+  const totalAttendance = attendanceRows.length;
+  const presentAttendance = attendanceRows.filter(
+    (a) => a.status === 'PRESENT' || a.status === 'LATE'
+  ).length;
+  const attendancePct = totalAttendance > 0 ? Math.round((presentAttendance / totalAttendance) * 100) : null;
 
   return (
     <div className="space-y-8 animate-in">
@@ -93,18 +142,18 @@ export default async function StudentDashboardPage() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <StatCard
-          title="Enrolled Courses"
-          value={enrollments.length}
-          icon={<GraduationCap className="h-5 w-5" />}
-          iconBg="bg-primary-light text-primary"
-          trend="+2 this month"
-        />
-        <StatCard
           title="Current Batch"
-          value={enrollments[0]?.batch.name || '—'}
+          value={enrollments[0]?.batch.name || 'All Students'}
           icon={<Users className="h-5 w-5" />}
           iconBg="bg-navy text-lime"
           variant="soft"
+        />
+        <StatCard
+          title="Attendance"
+          value={attendancePct !== null ? `${attendancePct}%` : '—'}
+          icon={<Activity className="h-5 w-5" />}
+          iconBg="bg-primary-light text-primary"
+          trend={totalAttendance > 0 ? `${presentAttendance}/${totalAttendance}` : undefined}
         />
         <StatCard
           title="Pending Balance"
@@ -130,9 +179,9 @@ export default async function StudentDashboardPage() {
         />
         <QuickActionCard
           title="Study Materials"
-          description="PPTs, notes and video lectures"
+          description="PPTs, notes and learning resources"
           icon={<BookOpen className="h-5 w-5" />}
-          href="/dashboard/study-materials"
+          href="/dashboard/student/study-materials"
         />
         <QuickActionCard
           title="Mock Tests"
@@ -141,42 +190,57 @@ export default async function StudentDashboardPage() {
           href="/dashboard/student/mock-tests"
         />
         <QuickActionCard
-          title="Results"
-          description="View your test performance"
+          title="Results & Reports"
+          description="View test performance & report cards"
           icon={<FileText className="h-5 w-5" />}
           href="/dashboard/student/results"
         />
       </div>
 
-      {/* Upcoming Classes & Recent Content */}
+      {/* Upcoming Live Classes & Recent Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
-              <CardTitle className="text-lg text-navy">Upcoming Classes</CardTitle>
+              <CardTitle className="text-lg text-navy">Upcoming Live Classes</CardTitle>
               <Link href="/dashboard/student/live-classes" className="text-xs font-semibold text-primary hover:underline">
-                View schedule
+                View all classes
               </Link>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="divide-y divide-border/60">
-                {enrollments.map((e) => (
-                  <div key={e.id} className="flex items-center justify-between py-4 first:pt-1 last:pb-1 gap-4">
+                {upcomingLiveClasses.map((cls) => (
+                  <div key={cls.id} className="flex items-center justify-between py-4 first:pt-1 last:pb-1 gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
-                        <GraduationCap className="w-5 h-5" />
+                        <Video className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-semibold text-navy truncate">{e.batch.name}</div>
-                        <div className="text-xs text-muted-foreground truncate">{e.course.name}</div>
+                        <div className="font-semibold text-navy truncate">{cls.title}</div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {formatDateTime(cls.scheduledAt)} • {cls.batch?.name || 'All Students'}
+                        </div>
                       </div>
                     </div>
-                    <Badge variant="default" className="shrink-0">Scheduled</Badge>
+                    {cls.meetingLink ? (
+                      <a
+                        href={cls.meetingLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold shrink-0 hover:bg-primary-hover transition-colors"
+                      >
+                        Join Meet
+                      </a>
+                    ) : (
+                      <Badge variant="default" className="shrink-0">
+                        {cls.isOnline ? 'Scheduled' : 'Offline'}
+                      </Badge>
+                    )}
                   </div>
                 ))}
-                {enrollments.length === 0 && (
+                {upcomingLiveClasses.length === 0 && (
                   <div className="text-center py-8 text-sm text-muted-foreground">
-                    No upcoming classes. Enroll in a batch to get started.
+                    No live classes scheduled right now.
                   </div>
                 )}
               </div>
@@ -192,34 +256,33 @@ export default async function StudentDashboardPage() {
             </CardHeader>
             <CardContent className="pt-4">
               <div className="divide-y divide-border/60">
-                <div className="flex items-center justify-between py-4 first:pt-1 gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-navy text-lime flex items-center justify-center shrink-0">
-                      <Play className="w-4 h-4 fill-current" />
+                {recentVideos.map((video) => (
+                  <Link
+                    key={video.id}
+                    href={`/dashboard/student/videos/${video.id}`}
+                    className="flex items-center justify-between py-4 first:pt-1 last:pb-1 gap-4 hover:bg-primary-light/30 px-2 rounded-xl transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-navy text-lime flex items-center justify-center shrink-0">
+                        <Play className="w-4 h-4 fill-current" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-navy truncate">{video.title}</div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {video.batch?.name || video.category.replace('_', ' ')}
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-semibold text-navy">Cell Structure &amp; Function</div>
-                      <div className="text-xs text-muted-foreground">Class 11 • Chapter 8</div>
-                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-primary-light text-primary text-xs font-bold tabular-nums shrink-0">
+                      {video.duration ? `${Math.floor(video.duration / 60)} min` : 'Watch'}
+                    </span>
+                  </Link>
+                ))}
+                {recentVideos.length === 0 && (
+                  <div className="text-center py-8 text-sm text-muted-foreground">
+                    No video lectures uploaded yet.
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-primary-light text-primary text-xs font-bold tabular-nums">
-                    12:40
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-4 last:pb-1 gap-4">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 rounded-xl bg-navy text-skycyan flex items-center justify-center shrink-0">
-                      <Play className="w-4 h-4 fill-current" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-navy">Genetics Fundamentals</div>
-                      <div className="text-xs text-muted-foreground">Class 12 • Chapter 5</div>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-primary-light text-primary text-xs font-bold tabular-nums">
-                    18:20
-                  </span>
-                </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -227,23 +290,30 @@ export default async function StudentDashboardPage() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader className="border-b border-border/60 pb-4">
-              <CardTitle className="text-lg text-navy">Upcoming Mock Tests</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
+              <CardTitle className="text-lg text-navy">Available Mock Tests</CardTitle>
+              <Link href="/dashboard/student/mock-tests" className="text-xs font-semibold text-primary hover:underline">
+                View all
+              </Link>
             </CardHeader>
             <CardContent className="pt-4">
               <div className="divide-y divide-border/60">
                 {upcomingTests.map((test) => (
-                  <div key={test.id} className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1 gap-3">
+                  <Link
+                    key={test.id}
+                    href={`/dashboard/student/mock-tests/${test.id}/attempt`}
+                    className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1 gap-3 hover:bg-primary-light/25 px-1.5 rounded-xl transition-colors"
+                  >
                     <div className="min-w-0">
                       <div className="font-semibold text-navy text-sm truncate">{test.title}</div>
                       <div className="text-xs text-muted-foreground mt-0.5">
-                        {test.category} • {test.duration} min
+                        {test.duration} min • {test.totalQuestions} Qs
                       </div>
                     </div>
-                    <Badge variant={test._count.attempts > 0 ? 'success' : 'outline'} className="shrink-0">
-                      {test._count.attempts > 0 ? 'Attempted' : 'Not Attempted'}
+                    <Badge variant={test._count.attempts > 0 ? 'success' : 'default'} className="shrink-0">
+                      {test._count.attempts > 0 ? 'Attempted' : 'Start'}
                     </Badge>
-                  </div>
+                  </Link>
                 ))}
                 {upcomingTests.length === 0 && (
                   <div className="text-center py-6 text-sm text-muted-foreground">No mock tests available</div>
@@ -283,16 +353,32 @@ export default async function StudentDashboardPage() {
         </div>
       </div>
 
-      {/* Recent Notifications */}
+      {/* Recent Notifications & Rank Board Announcements */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
-          <CardTitle className="text-lg text-navy">Recent Notifications</CardTitle>
+          <CardTitle className="text-lg text-navy">Recent Notifications &amp; Rank Boards</CardTitle>
           <Link href="/dashboard/student/notifications" className="text-sm font-semibold text-primary hover:underline">
             View all
           </Link>
         </CardHeader>
         <CardContent className="pt-4">
           <div className="space-y-2">
+            {recentAnnouncements.map((a) => (
+              <Link
+                key={`ann-${a.id}`}
+                href="/dashboard/student/notifications"
+                className="flex items-start gap-3.5 p-3.5 rounded-xl bg-lime/20 border border-lime/40 hover:bg-lime/30 transition-colors"
+              >
+                <div className="w-9 h-9 rounded-xl bg-navy text-lime flex items-center justify-center shrink-0 mt-0.5">
+                  <Trophy className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-navy text-sm">{a.title}</div>
+                  <div className="text-muted-foreground text-xs mt-0.5">{a.content || 'View Rank Board leaderboard table'}</div>
+                  <div className="text-[11px] text-primary font-semibold mt-1">Open Result Rank Board →</div>
+                </div>
+              </Link>
+            ))}
             {recentNotifications.map((notification) => (
               <div
                 key={notification.id}
@@ -308,7 +394,7 @@ export default async function StudentDashboardPage() {
                 </div>
               </div>
             ))}
-            {recentNotifications.length === 0 && (
+            {recentNotifications.length === 0 && recentAnnouncements.length === 0 && (
               <div className="text-center py-6 text-sm text-muted-foreground">No notifications</div>
             )}
           </div>
@@ -363,20 +449,17 @@ function QuickActionCard({
   href: string;
 }) {
   return (
-    <Link
-      href={href}
-      className="bg-white rounded-2xl border border-border/80 p-5 shadow-card hover:shadow-card-hover hover:-translate-y-0.5 hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
-    >
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="w-11 h-11 rounded-xl bg-primary-light flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-            {icon}
-          </div>
-          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+    <Link href={href} className="block group">
+      <Card className="p-5 h-full hover:-translate-y-0.5 hover:border-primary/40 transition-all">
+        <div className="w-11 h-11 rounded-xl bg-primary-light text-primary flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
+          {icon}
         </div>
-        <h3 className="font-heading font-bold text-navy">{title}</h3>
-        <p className="text-muted-foreground text-xs mt-1 leading-relaxed">{description}</p>
-      </div>
+        <h3 className="font-heading font-bold text-navy text-base mb-1 flex items-center justify-between">
+          <span>{title}</span>
+          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+        </h3>
+        <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+      </Card>
     </Link>
   );
 }

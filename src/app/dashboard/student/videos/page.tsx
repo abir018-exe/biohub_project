@@ -5,19 +5,17 @@ import { Card } from '@/components/ui/card';
 import { Play, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
+import { getStudentContentWhere } from '@/lib/media';
+
+export const dynamic = 'force-dynamic';
 
 export default async function VideosPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
 
+  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
   const videos = await prisma.video.findMany({
-    where: {
-      isPublished: true,
-      OR: [
-        { category: user.academicCategory },
-        { batchId: user.preferredBatchId },
-      ],
-    },
+    where: whereClause,
     include: { batch: true, chapter: true },
     orderBy: { uploadDate: 'desc' },
   });

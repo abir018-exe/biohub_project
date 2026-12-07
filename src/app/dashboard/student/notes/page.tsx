@@ -6,19 +6,17 @@ import { formatDate } from '@/lib/utils';
 import { FileText, Search, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { getStudentContentWhere } from '@/lib/media';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StudentNotesPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
 
+  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
   const notes = await prisma.note.findMany({
-    where: {
-      isPublished: true,
-      OR: [
-        { category: user.academicCategory },
-        { batchId: user.preferredBatchId },
-      ],
-    },
+    where: whereClause,
     include: { batch: true, chapter: true },
     orderBy: { uploadDate: 'desc' },
   });

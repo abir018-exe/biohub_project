@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Search, Play } from 'lucide-react';
+import { Plus, Search, Play, Trash2, Loader2 } from 'lucide-react';
 
 interface Batch {
   id: string;
@@ -33,10 +34,12 @@ export function VideosClient({
   initialVideos: VideoItem[];
   batches: Batch[];
 }) {
+  const router = useRouter();
   const [videos, setVideos] = useState<VideoItem[]>(initialVideos);
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
@@ -44,9 +47,7 @@ export function VideosClient({
   const [category, setCategory] = useState('CLASS_11');
   const [batchId, setBatchId] = useState('');
   const [durationMinutes, setDurationMinutes] = useState('45');
-  const [uploadType, setUploadType] = useState<'url' | 'file'>('url');
   const [videoUrl, setVideoUrl] = useState('');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const filteredVideos = videos.filter((v) => {
     const q = search.toLowerCase();
@@ -59,38 +60,16 @@ export function VideosClient({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmed = videoUrl.trim();
+    if (!trimmed.includes('youtube.com') && !trimmed.includes('youtu.be')) {
+      setError('Please enter a valid YouTube video URL (youtube.com or youtu.be).');
+      return;
+    }
+
     setError(null);
     setSaving(true);
 
     try {
-      let finalVideoUrl = videoUrl;
-
-      if (uploadType === 'file') {
-        if (!selectedFile) {
-          throw new Error('Please select a video file (.mp4, .webm)');
-        }
-        const uploadForm = new FormData();
-        uploadForm.append('file', selectedFile);
-        uploadForm.append('folder', 'videos');
-
-        const uploadRes = await fetch('/api/upload', {
-          method: 'POST',
-          body: uploadForm,
-        });
-
-        if (!uploadRes.ok) {
-          const errData = await uploadRes.json();
-          throw new Error(errData.message || 'Video upload failed');
-        }
-
-        const uploadData = await uploadRes.json();
-        finalVideoUrl = uploadData.url;
-      }
-
-      if (!finalVideoUrl) {
-        throw new Error('Video URL or file is required');
-      }
-
       const res = await fetch('/api/admin/videos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -99,28 +78,49 @@ export function VideosClient({
           description,
           category,
           batchId: batchId || null,
-          videoUrl: finalVideoUrl,
+          videoUrl: trimmed,
           duration: Number(durationMinutes) * 60,
           isPublished: true,
         }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || 'Failed to save video record');
+        throw new Error(data.message || 'Failed to save video lecture');
       }
 
-      const { video } = await res.json();
-      setVideos([video, ...videos]);
+      setVideos([data.video, ...videos]);
       setIsOpen(false);
       setTitle('');
       setDescription('');
       setVideoUrl('');
-      setSelectedFile(null);
+      router.refresh();
     } catch (err: any) {
       setError(err.message || 'An error occurred during save');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (video: VideoItem) => {
+    if (!confirm(`Delete video lecture "${video.title}"?`)) return;
+    setDeletingId(video.id);
+    try {
+      const res = await fetch('/api/admin/videos', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: video.id }),
+      });
+      if (!res.ok) {
+        alert('Failed to delete video');
+        return;
+      }
+      setVideos((prev) => prev.filter((v) => v.id !== video.id));
+      router.refresh();
+    } catch {
+      alert('Error deleting video');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -130,7 +130,7 @@ export function VideosClient({
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">Video Lectures</h1>
           <p className="text-muted-foreground text-sm sm:text-base mt-1">
-            Upload recordings and link video lecture classes
+            Add YouTube lecture links (unlisted or public) for your students
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -148,12 +148,12 @@ export function VideosClient({
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4" />
-                Upload Video
+                Add YouTube Video
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>Add Video Lecture</DialogTitle>
+                <DialogTitle>Add YouTube Video Lecture</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                 {error && (
@@ -211,55 +211,30 @@ export function VideosClient({
                   <Input
                     id="vid-duration"
                     type="number"
+                    min={1}
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(e.target.value)}
                     placeholder="45"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Video Source</Label>
-                  <div className="flex flex-wrap gap-4 py-1">
-                    <label className="flex items-center gap-2 text-sm cursor-pointer font-medium text-navy">
-                      <input
-                        type="radio"
-                        checked={uploadType === 'url'}
-                        onChange={() => setUploadType('url')}
-                        className="text-primary focus:ring-primary"
-                      />
-                      <span>Direct URL / Embed Link</span>
-                    </label>
-                    <label className="flex items-center gap-2 text-sm cursor-pointer font-medium text-navy">
-                      <input
-                        type="radio"
-                        checked={uploadType === 'file'}
-                        onChange={() => setUploadType('file')}
-                        className="text-primary focus:ring-primary"
-                      />
-                      <span>Upload Video File</span>
-                    </label>
-                  </div>
-
-                  {uploadType === 'url' ? (
-                    <Input
-                      placeholder="https://example.com/video.mp4 or YouTube URL"
-                      value={videoUrl}
-                      onChange={(e) => setVideoUrl(e.target.value)}
-                      required
-                    />
-                  ) : (
-                    <Input
-                      type="file"
-                      accept="video/mp4,video/webm"
-                      required
-                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                      className="pt-2.5"
-                    />
-                  )}
+                <div className="space-y-1.5">
+                  <Label htmlFor="vid-url">YouTube Video Link *</Label>
+                  <Input
+                    id="vid-url"
+                    type="url"
+                    required
+                    placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Supports YouTube watch, youtu.be, live, and unlisted video links. Thumbnail is fetched automatically.
+                  </p>
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={saving}>
                     Cancel
                   </Button>
                   <Button type="submit" disabled={saving}>
@@ -281,7 +256,7 @@ export function VideosClient({
               <th className="text-left p-4 font-semibold">Batch / Chapter</th>
               <th className="text-left p-4 font-semibold">Duration</th>
               <th className="text-left p-4 font-semibold">Status</th>
-              <th className="text-right p-4 font-semibold">Watch</th>
+              <th className="text-right p-4 font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
@@ -311,22 +286,38 @@ export function VideosClient({
                   </span>
                 </td>
                 <td className="p-4 text-right">
-                  <a
-                    href={v.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1"
-                  >
-                    <Play className="h-3.5 w-3.5" />
-                    Watch
-                  </a>
+                  <div className="inline-flex items-center gap-2">
+                    <a
+                      href={v.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1"
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      YouTube
+                    </a>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      disabled={deletingId === v.id}
+                      onClick={() => handleDelete(v)}
+                      title="Delete Video"
+                    >
+                      {deletingId === v.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
             {filteredVideos.length === 0 && (
               <tr>
                 <td colSpan={6} className="text-center py-10 text-muted-foreground">
-                  No video lectures recorded yet.
+                  No video lectures added yet.
                 </td>
               </tr>
             )}

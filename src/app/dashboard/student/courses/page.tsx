@@ -5,6 +5,8 @@ import { Card } from '@/components/ui/card';
 import { GraduationCap, Play, Users, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function StudentCoursesPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};

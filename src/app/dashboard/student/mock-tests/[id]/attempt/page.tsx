@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { AttemptClient } from './attempt-client';
 
+export const dynamic = 'force-dynamic';
+
 export default async function MockTestAttemptPage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -19,9 +21,31 @@ export default async function MockTestAttemptPage({ params }: { params: { id: st
     },
   });
 
-  if (!test || !test.isPublished) {
+  if (!test || !test.isPublished || test.testMode !== 'ONLINE') {
     notFound();
   }
 
-  return <AttemptClient test={test as any} />;
+  const sanitizedTest = {
+    id: test.id,
+    title: test.title,
+    description: test.description,
+    instructions: test.instructions,
+    duration: test.duration,
+    totalMarks: test.totalMarks,
+    negativeMarking: test.negativeMarking,
+    questions: test.questions.map((q) => ({
+      id: q.id,
+      questionType: q.questionType,
+      question: q.question,
+      optionA: q.optionA,
+      optionB: q.optionB,
+      optionC: q.optionC,
+      optionD: q.optionD,
+      marks: q.marks,
+      timeLimitSeconds: q.timeLimitSeconds,
+      order: q.order,
+    })),
+  };
+
+  return <AttemptClient test={sanitizedTest} />;
 }

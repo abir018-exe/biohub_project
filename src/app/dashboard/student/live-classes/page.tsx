@@ -5,19 +5,17 @@ import { Card } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/utils';
 import { Play, Video, Calendar, Link as LinkIcon, Users, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { getStudentContentWhere } from '@/lib/media';
+
+export const dynamic = 'force-dynamic';
 
 export default async function LiveClassesPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
 
+  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
   const liveClasses = await prisma.liveClass.findMany({
-    where: {
-      isPublished: true,
-      OR: [
-        { category: user.academicCategory },
-        { batchId: user.preferredBatchId },
-      ],
-    },
+    where: whereClause,
     include: { batch: true },
     orderBy: { scheduledAt: 'asc' },
   });

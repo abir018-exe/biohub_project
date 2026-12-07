@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Upload, Search } from 'lucide-react';
+import { Plus, Search, ExternalLink, Trash2, Loader2 } from 'lucide-react';
 
 interface Batch {
   id: string;
@@ -32,17 +33,19 @@ export function PptsClient({
   initialPpts: PptItem[];
   batches: Batch[];
 }) {
+  const router = useRouter();
   const [ppts, setPpts] = useState<PptItem[]>(initialPpts);
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('CLASS_11');
   const [batchId, setBatchId] = useState('');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [driveUrl, setDriveUrl] = useState('');
 
   const filteredPpts = ppts.filter((p) => {
     const q = search.toLowerCase();
@@ -55,31 +58,16 @@ export function PptsClient({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile) {
-      setError('Please select a presentation file (.pptx, .ppt, or .pdf)');
+    const trimmedUrl = driveUrl.trim();
+    if (!trimmedUrl.includes('drive.google.com') && !trimmedUrl.includes('docs.google.com')) {
+      setError('Please enter a valid Google Drive or Google Slides link.');
       return;
     }
 
     setError(null);
-    setUploading(true);
+    setSaving(true);
 
     try {
-      const uploadForm = new FormData();
-      uploadForm.append('file', selectedFile);
-      uploadForm.append('folder', 'ppts');
-
-      const uploadRes = await fetch('/api/upload', {
-        method: 'POST',
-        body: uploadForm,
-      });
-
-      if (!uploadRes.ok) {
-        const errData = await uploadRes.json();
-        throw new Error(errData.message || 'File upload failed');
-      }
-
-      const uploadData = await uploadRes.json();
-
       const res = await fetch('/api/admin/ppts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -88,28 +76,48 @@ export function PptsClient({
           description,
           category,
           batchId: batchId || null,
-          fileUrl: uploadData.url,
-          fileKey: uploadData.fileKey,
-          fileSize: uploadData.fileSize,
+          fileUrl: trimmedUrl,
           isPublished: true,
         }),
       });
 
+      const data = await res.json();
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || 'Failed to save presentation record');
+        throw new Error(data.message || 'Failed to save presentation link');
       }
 
-      const { ppt } = await res.json();
-      setPpts([ppt, ...ppts]);
+      setPpts([data.ppt, ...ppts]);
       setIsOpen(false);
       setTitle('');
       setDescription('');
-      setSelectedFile(null);
+      setDriveUrl('');
+      router.refresh();
     } catch (err: any) {
-      setError(err.message || 'An error occurred during upload');
+      setError(err.message || 'An error occurred while saving');
     } finally {
-      setUploading(false);
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (ppt: PptItem) => {
+    if (!confirm(`Delete PPT "${ppt.title}"?`)) return;
+    setDeletingId(ppt.id);
+    try {
+      const res = await fetch('/api/admin/ppts', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: ppt.id }),
+      });
+      if (!res.ok) {
+        alert('Failed to delete presentation');
+        return;
+      }
+      setPpts((prev) => prev.filter((p) => p.id !== ppt.id));
+      router.refresh();
+    } catch {
+      alert('Error deleting presentation');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -119,7 +127,7 @@ export function PptsClient({
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">PPT Management</h1>
           <p className="text-muted-foreground text-sm sm:text-base mt-1">
-            Upload and manage PowerPoint presentations for students
+            Share Google Drive links for PowerPoint presentations with your students
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -137,12 +145,12 @@ export function PptsClient({
             <DialogTrigger asChild>
               <Button>
                 <Plus className="h-4 w-4" />
-                Upload PPT
+                Add PPT Link
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[480px]">
               <DialogHeader>
-                <DialogTitle>Upload Presentation</DialogTitle>
+                <DialogTitle>Add PPT Google Drive Link</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                 {error && (
@@ -195,22 +203,25 @@ export function PptsClient({
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="ppt-file">Presentation File (.pptx, .ppt, .pdf) *</Label>
+                  <Label htmlFor="ppt-url">Google Drive Link *</Label>
                   <Input
-                    id="ppt-file"
-                    type="file"
-                    accept=".ppt,.pptx,.pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf"
+                    id="ppt-url"
+                    type="url"
                     required
-                    onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                    className="pt-2.5"
+                    value={driveUrl}
+                    onChange={(e) => setDriveUrl(e.target.value)}
+                    placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
                   />
+                  <p className="text-[11px] text-muted-foreground">
+                    Set Google Drive sharing to &ldquo;Anyone with the link → Viewer&rdquo; so students can open it.
+                  </p>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={saving}>
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={uploading}>
-                    {uploading ? 'Uploading...' : 'Save & Publish'}
+                  <Button type="submit" disabled={saving}>
+                    {saving ? 'Saving...' : 'Save & Publish'}
                   </Button>
                 </div>
               </form>
@@ -226,9 +237,9 @@ export function PptsClient({
               <th className="text-left p-4 font-semibold">Title</th>
               <th className="text-left p-4 font-semibold">Category</th>
               <th className="text-left p-4 font-semibold">Batch / Chapter</th>
-              <th className="text-left p-4 font-semibold">Uploaded</th>
+              <th className="text-left p-4 font-semibold">Added</th>
               <th className="text-left p-4 font-semibold">Status</th>
-              <th className="text-right p-4 font-semibold">File</th>
+              <th className="text-right p-4 font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
@@ -258,15 +269,31 @@ export function PptsClient({
                   </span>
                 </td>
                 <td className="p-4 text-right">
-                  <a
-                    href={p.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1"
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    Open
-                  </a>
+                  <div className="inline-flex items-center gap-2">
+                    <a
+                      href={p.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      Open Drive
+                    </a>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      disabled={deletingId === p.id}
+                      onClick={() => handleDelete(p)}
+                      title="Delete PPT"
+                    >
+                      {deletingId === p.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      )}
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}

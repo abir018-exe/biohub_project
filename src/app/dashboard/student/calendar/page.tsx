@@ -4,22 +4,32 @@ import { authOptions } from '@/lib/auth';
 import { Card } from '@/components/ui/card';
 import { Calendar, Play, Clock } from 'lucide-react';
 import { formatDateTime } from '@/lib/utils';
+import { getStudentContentWhere } from '@/lib/media';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StudentCalendarPage() {
   const session = await getServerSession(authOptions);
   const user = (session?.user as any) || {};
+  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
 
   const classes = await prisma.liveClass.findMany({
-    where: {
-      isPublished: true,
-      OR: [
-        { category: user.academicCategory },
-        { batchId: user.preferredBatchId },
-      ],
-    },
+    where: whereClause,
     include: { batch: true },
     orderBy: { scheduledAt: 'asc' },
   });
+
+  const now = new Date();
+  const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const activeClassDays = new Set(
+    classes
+      .filter((c) => {
+        const d = new Date(c.scheduledAt);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      })
+      .map((c) => new Date(c.scheduledAt).getDate())
+  );
 
   return (
     <div className="space-y-8 animate-in">
@@ -32,7 +42,15 @@ export default async function StudentCalendarPage() {
 
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         <Card className="lg:col-span-6 p-6 space-y-5">
-          <CalendarHeader />
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-primary-light/70 border border-primary/15">
+            <span className="flex items-center gap-2 text-sm font-bold text-navy">
+              <Calendar className="h-4 w-4 text-primary" />
+              {monthLabel}
+            </span>
+            <span className="text-xs font-semibold text-primary">
+              {activeClassDays.size} class day(s)
+            </span>
+          </div>
           <div className="grid grid-cols-7 gap-1.5">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
               <div key={day} className="text-center text-xs font-bold uppercase tracking-wider text-muted-foreground py-1">
@@ -41,19 +59,29 @@ export default async function StudentCalendarPage() {
             ))}
           </div>
           <div className="grid grid-cols-7 gap-1.5">
-            {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
-              <div
-                key={d}
-                className="aspect-square flex items-center justify-center rounded-xl text-xs font-semibold text-navy bg-background hover:bg-primary hover:text-white cursor-pointer transition-colors tabular-nums"
-              >
-                {d}
-              </div>
-            ))}
+            {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => {
+              const hasClass = activeClassDays.has(d);
+              const isToday = d === now.getDate();
+              return (
+                <div
+                  key={d}
+                  className={`aspect-square flex items-center justify-center rounded-xl text-xs font-semibold tabular-nums ${
+                    hasClass
+                      ? 'bg-navy text-lime ring-2 ring-lime/50'
+                      : isToday
+                      ? 'bg-primary text-white'
+                      : 'text-navy bg-background'
+                  }`}
+                >
+                  {d}
+                </div>
+              );
+            })}
           </div>
         </Card>
 
         <Card className="lg:col-span-6 p-6 space-y-4">
-          <h2 className="font-heading font-bold text-lg text-navy">Upcoming Classes</h2>
+          <h2 className="font-heading font-bold text-lg text-navy">Scheduled Live Classes</h2>
           <div className="space-y-3">
             {classes.map((cls) => (
               <ClassCard key={cls.id} cls={cls} />
@@ -70,25 +98,6 @@ export default async function StudentCalendarPage() {
   );
 }
 
-function CalendarHeader() {
-  return (
-    <div className="flex items-center justify-between p-3.5 rounded-xl bg-primary-light/70 border border-primary/15">
-      <button className="flex items-center gap-2 text-sm font-bold text-navy hover:text-primary transition-colors">
-        <Calendar className="h-4 w-4 text-primary" />
-        September 2025
-      </button>
-      <div className="flex gap-1.5">
-        <button className="w-8 h-8 rounded-lg border border-border bg-white flex items-center justify-center text-sm font-bold text-navy hover:bg-primary hover:text-white transition-colors">
-          ‹
-        </button>
-        <button className="w-8 h-8 rounded-lg border border-border bg-white flex items-center justify-center text-sm font-bold text-navy hover:bg-primary hover:text-white transition-colors">
-          ›
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ClassCard({ cls }: { cls: any }) {
   const isOnline = cls.isOnline !== false;
   return (
@@ -100,19 +109,24 @@ function ClassCard({ cls }: { cls: any }) {
       >
         <Play className="h-4 w-4 fill-current" />
       </div>
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="font-semibold text-navy text-sm truncate">{cls.title}</div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mt-0.5">
-          <Clock className="h-3 w-3 shrink-0" />
+        <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
+          <Clock className="h-3 w-3 text-primary" />
           <span>{formatDateTime(cls.scheduledAt)}</span>
-          {cls.batch && (
-            <>
-              <span>•</span>
-              <span>{cls.batch.name}</span>
-            </>
-          )}
+          {cls.batch?.name && <span>• {cls.batch.name}</span>}
         </div>
       </div>
+      {cls.meetingLink && (
+        <a
+          href={cls.meetingLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold shrink-0"
+        >
+          Join
+        </a>
+      )}
     </div>
   );
 }

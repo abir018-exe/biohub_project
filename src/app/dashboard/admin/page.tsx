@@ -114,6 +114,7 @@ export default async function AdminDashboardPage() {
                       <th className="text-left p-4 font-semibold">Student</th>
                       <th className="text-left p-4 font-semibold">Batch</th>
                       <th className="text-left p-4 font-semibold">Joined</th>
+                      <th className="text-right p-4 font-semibold">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
@@ -142,11 +143,19 @@ export default async function AdminDashboardPage() {
                         <td className="p-4 text-muted-foreground tabular-nums">
                           {new Date(s.createdAt).toLocaleDateString()}
                         </td>
+                        <td className="p-4 text-right">
+                          <Link
+                            href={`/dashboard/admin/students?studentId=${s.id}`}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-white text-xs font-semibold text-navy hover:bg-primary-light hover:text-primary hover:border-primary/30 transition-colors"
+                          >
+                            Student Details
+                          </Link>
+                        </td>
                       </tr>
                     ))}
                     {recentStudents.length === 0 && (
                       <tr>
-                        <td colSpan={3} className="text-center py-8 text-muted-foreground">
+                        <td colSpan={4} className="text-center py-8 text-muted-foreground">
                           No recent students
                         </td>
                       </tr>
