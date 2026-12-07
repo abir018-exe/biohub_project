@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { Card } from '@/components/ui/card';
 import { Play, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -10,7 +9,7 @@ import { getStudentContentWhere } from '@/lib/media';
 export const dynamic = 'force-dynamic';
 
 export default async function VideosPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
   const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };

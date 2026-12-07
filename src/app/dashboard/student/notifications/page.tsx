@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Bell, Trophy, Medal } from 'lucide-react';
@@ -10,7 +9,7 @@ import { MarkReadButton } from './student-notifications-client';
 export const dynamic = 'force-dynamic';
 
 export default async function StudentNotificationsPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
   const studentRecord = user.id

@@ -1,14 +1,13 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { syncStudentBatchFees } from '@/lib/fees';
 import { StudentFeesClient } from './fees-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StudentFeesPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const sessionUser = session?.user as any;
 
   if (!sessionUser?.id) {

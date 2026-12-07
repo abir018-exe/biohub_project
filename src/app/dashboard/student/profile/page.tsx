@@ -1,7 +1,6 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User, Mail, Phone, MapPin, Clock, GraduationCap, Users } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
@@ -9,7 +8,7 @@ import { formatDate } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function StudentProfilePage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const sessionUser = (session?.user as any) || {};
 
   if (!sessionUser?.id) {

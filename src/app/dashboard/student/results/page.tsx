@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BarChart3, ClipboardList, FileText, Award } from 'lucide-react';
@@ -9,7 +8,7 @@ import { StudentReportsPanel } from './student-results-client';
 export const dynamic = 'force-dynamic';
 
 export default async function StudentResultsPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
   const [attempts, reportsRaw] = await Promise.all([

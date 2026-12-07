@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
@@ -10,7 +9,7 @@ import { ArrowLeft, Clock, CheckCircle, Play } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export default async function VideoWatchPage({ params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
   const video = await prisma.video.findUnique({

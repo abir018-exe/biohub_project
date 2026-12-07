@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hashPassword } from '@/lib/hash';
 import { syncStudentBatchFees } from '@/lib/fees';
 
 async function checkAdmin() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('admin');
   const user = session?.user as any;
   if (!user || (user.role !== 'ADMIN' && user.role !== 'TEACHER')) {
     return null;

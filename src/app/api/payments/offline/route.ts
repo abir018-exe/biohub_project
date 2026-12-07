@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { isOfflinePendingVerification, OFFLINE_PENDING_MARKER } from '@/lib/fees';
 
@@ -22,7 +21,7 @@ function normalizeIds(feePaymentId?: unknown, feePaymentIds?: unknown): string[]
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getPortalSession('student');
     const user = session?.user as any;
     if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
@@ -111,7 +110,7 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getPortalSession('student');
     const user = session?.user as any;
     if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });

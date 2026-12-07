@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { signIn, signOut, getSession } from 'next-auth/react';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -61,38 +60,24 @@ export default function LoginPage() {
     setError(null);
     setIsLoading(true);
     try {
-      const result = await signIn('credentials', {
-        email: data.email,
-        password: data.password,
-        redirect: false,
+      const res = await fetch('/api/auth/portal-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+          portal,
+        }),
       });
 
-      if (result?.error) {
-        setError('Invalid email or password');
+      const payload = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(payload.message || 'Invalid email or password');
         return;
       }
 
-      const session = await getSession();
-      const role = (session?.user as any)?.role;
-      const isAdminUser = role === 'ADMIN' || role === 'TEACHER';
-
-      if (portal === 'admin' && !isAdminUser) {
-        await signOut({ redirect: false });
-        setError('This account does not have Admin access. Please select Student Login.');
-        return;
-      }
-
-      if (portal === 'student' && isAdminUser) {
-        await signOut({ redirect: false });
-        setError('Admin and Teacher accounts must sign in using Admin Login.');
-        return;
-      }
-
-      if (isAdminUser) {
-        router.push('/dashboard/admin');
-      } else {
-        router.push('/dashboard/student');
-      }
+      router.push(payload.redirectTo || (portal === 'admin' ? '/dashboard/admin' : '/dashboard/student'));
       router.refresh();
     } catch {
       setError('An unexpected error occurred');

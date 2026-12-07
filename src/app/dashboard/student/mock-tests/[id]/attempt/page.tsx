@@ -1,13 +1,12 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { AttemptClient } from './attempt-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function MockTestAttemptPage({ params }: { params: { id: string } }) {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   if (!session?.user) {
     notFound();
   }

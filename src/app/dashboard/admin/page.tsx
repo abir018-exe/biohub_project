@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import {
@@ -20,7 +19,7 @@ import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 
 export default async function AdminDashboardPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('admin');
   void session;
 
   const [totalStudents, totalCourses, totalBatches, totalRevenue, recentStudents, upcomingClasses] =

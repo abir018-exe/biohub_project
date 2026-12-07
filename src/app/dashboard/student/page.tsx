@@ -1,6 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
@@ -27,7 +26,7 @@ import { getStudentContentWhere, getStudentAudienceContext } from '@/lib/media';
 export const dynamic = 'force-dynamic';
 
 export default async function StudentDashboardPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
   if (user.id) {

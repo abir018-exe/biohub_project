@@ -75,6 +75,7 @@ interface SidebarShellProps {
   portalTitle: string;
   portalSubtitle: string;
   badgeText: string;
+  logoutHref: string;
 }
 
 function SidebarContent({
@@ -82,6 +83,7 @@ function SidebarContent({
   portalTitle,
   portalSubtitle,
   badgeText,
+  logoutHref,
   onNavigate,
 }: SidebarShellProps & { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -123,14 +125,14 @@ function SidebarContent({
             <div className="text-xs font-bold text-white truncate">{portalTitle}</div>
             <div className="text-[11px] text-white/60 truncate">{portalSubtitle}</div>
           </div>
-          <Link
-            href="/api/auth/signout"
+          <a
+            href={logoutHref}
             title="Sign out"
             aria-label="Sign out"
             className="p-2 rounded-lg text-white/70 hover:text-lime hover:bg-white/10 transition-colors"
           >
             <LogOut className="h-4 w-4" />
-          </Link>
+          </a>
         </div>
       </div>
     </div>
@@ -206,6 +208,7 @@ export function AdminSidebar() {
       portalTitle="Admin Panel"
       portalSubtitle="BioHub Institute"
       badgeText="AD"
+      logoutHref="/api/auth/portal-logout?portal=admin"
     />
   );
 }
@@ -217,6 +220,7 @@ export function StudentSidebar() {
       portalTitle="Student Portal"
       portalSubtitle="BioHub Institute"
       badgeText="ST"
+      logoutHref="/api/auth/portal-logout?portal=student"
     />
   );
 }

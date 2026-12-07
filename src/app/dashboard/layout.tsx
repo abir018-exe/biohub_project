@@ -1,21 +1,26 @@
-import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { authOptions } from '@/lib/auth';
+import { headers } from 'next/headers';
+import { getPortalSession, PortalType } from '@/lib/auth';
 import { Clock, Microscope } from 'lucide-react';
-import Link from 'next/link';
+
+export const dynamic = 'force-dynamic';
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getServerSession(authOptions);
+  const portalHeader = headers().get('x-biohub-portal');
+  const portal: PortalType | undefined =
+    portalHeader === 'admin' || portalHeader === 'student' ? portalHeader : undefined;
+
+  const session = await getPortalSession(portal);
 
   if (!session?.user) {
-    redirect('/auth/login');
+    redirect(portal === 'admin' ? '/auth/login?portal=admin' : '/auth/login?portal=student');
   }
 
-  const user = session.user as any;
+  const user = session.user;
 
   if (!user.isApproved && user.role === 'STUDENT') {
     return (
@@ -35,12 +40,12 @@ export default async function DashboardLayout({
           <p className="text-xs text-muted-foreground mb-6">
             If you believe this is an error, please contact the administration.
           </p>
-          <Link
-            href="/api/auth/signout"
+          <a
+            href="/api/auth/portal-logout?portal=student"
             className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light transition-colors"
           >
             Sign Out
-          </Link>
+          </a>
         </div>
       </div>
     );

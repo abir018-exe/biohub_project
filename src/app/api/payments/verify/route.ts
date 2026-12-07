@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import crypto from 'crypto';
 
@@ -31,7 +30,7 @@ function verifyRazorpaySignature(orderId: string, paymentId: string, signature: 
 
 export async function POST(req: Request) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getPortalSession('student');
     const user = session?.user as any;
     if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });

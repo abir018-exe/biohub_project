@@ -1,22 +1,19 @@
-import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { authOptions } from '@/lib/auth';
+import { getPortalSession } from '@/lib/auth';
 import { StudentSidebar } from '@/components/ui/sidebar';
+
+export const dynamic = 'force-dynamic';
 
 export default async function StudentDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await getServerSession(authOptions);
-  const user = session?.user as any;
+  const session = await getPortalSession('student');
+  const user = session?.user;
 
-  if (!user) {
-    redirect('/auth/login');
-  }
-
-  if (user.role === 'ADMIN' || user.role === 'TEACHER') {
-    redirect('/dashboard/admin');
+  if (!user || user.role !== 'STUDENT') {
+    redirect('/auth/login?portal=student');
   }
 
   return (
