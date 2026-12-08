@@ -385,7 +385,7 @@ export function AdminFeesClient({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="fee-amount">Amount (₹) *</Label>
                 <Input
@@ -409,7 +409,7 @@ export function AdminFeesClient({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Status</Label>
                 <select
@@ -433,7 +433,7 @@ export function AdminFeesClient({
             </div>
 
             {status === 'PAID' && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>Offline Method</Label>
                   <select className="input" value={method} onChange={(e) => setMethod(e.target.value)}>

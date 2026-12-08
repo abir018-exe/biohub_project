@@ -11,7 +11,7 @@ export function TrustBadgesSection() {
   return (
     <section className="py-12 lg:py-16 relative">
       <div className="relative section-container">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {TRUST_BADGES.map((badge, index) => (
             <div key={badge.text} className="bg-white rounded-2xl border border-border/80 p-6 text-center shadow-card hover:shadow-card-hover transition-all duration-300 animate-in" style={{ animationDelay: `${index * 70}ms` }}>
               <div className="w-12 h-12 rounded-2xl bg-primary-light flex items-center justify-center mx-auto mb-4 text-primary">

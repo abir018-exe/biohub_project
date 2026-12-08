@@ -377,7 +377,7 @@ export function ResultsClient({
       {/* Filters */}
       <Card className="p-4 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[200px]">
+          <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Search student or exam title..."
@@ -398,7 +398,7 @@ export function ResultsClient({
           <select
             value={testFilter}
             onChange={(e) => setTestFilter(e.target.value)}
-            className="h-10 rounded-xl border border-input bg-white px-3 text-sm max-w-[240px]"
+            className="h-10 rounded-xl border border-input bg-white px-3 text-sm w-full sm:w-auto sm:max-w-[240px]"
           >
             <option value="ALL">All Tests & Exams</option>
             {tests.map((t) => (
@@ -670,7 +670,7 @@ export function ResultsClient({
             ) : (
               <div className="max-h-64 overflow-y-auto border rounded-xl divide-y">
                 {batchStudents.map((s) => (
-                  <div key={s.id} className="p-2.5 flex items-center gap-2 text-sm">
+                  <div key={s.id} className="p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-navy truncate">{s.name || 'Student'}</div>
                       <div className="text-xs text-muted-foreground truncate">{s.email}</div>
@@ -679,7 +679,7 @@ export function ResultsClient({
                       type="number"
                       min={0}
                       placeholder="Score"
-                      className="w-24 h-8"
+                      className="w-full sm:w-24 h-8"
                       value={batchScores[s.id]?.score || ''}
                       onChange={(e) =>
                         setBatchScores((prev) => ({
@@ -690,7 +690,7 @@ export function ResultsClient({
                     />
                     <Input
                       placeholder="Remarks"
-                      className="w-36 h-8"
+                      className="w-full sm:w-36 h-8"
                       value={batchScores[s.id]?.remarks || ''}
                       onChange={(e) =>
                         setBatchScores((prev) => ({

@@ -8,18 +8,18 @@ export function TeacherSection() {
           <div className="lg:col-span-5 relative animate-in">
             <div className="relative rounded-3xl overflow-hidden border border-border shadow-elevated bg-white">
               <img
-                src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=80"
-                alt="Dr. Biology Expert"
-                className="w-full h-[460px] object-cover"
+                src="/images/sourav-gunin.webp"
+                alt="Sourav Gunin"
+                className="w-full aspect-[4/3] sm:aspect-[4/5] lg:aspect-auto lg:h-[460px] max-h-[65dvh] object-cover object-top"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-7">
+              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-lime flex items-center justify-center text-navy shrink-0">
                     <Microscope className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="font-heading font-bold text-white text-lg">Dr. Biology Expert</p>
+                    <p className="font-heading font-bold text-white text-lg">Sourav Gunin</p>
                     <p className="text-white/80 text-sm">M.Sc., Ph.D. (Biology) · 10+ Years Experience</p>
                   </div>
                 </div>
@@ -50,7 +50,7 @@ export function TeacherSection() {
               <GraduationCap className="w-3.5 h-3.5" />
               Meet Your Mentor
             </div>
-            <h2 className="heading-lg text-navy mb-2">Dr. Biology Expert</h2>
+            <h2 className="heading-lg text-navy mb-2">Sourav Gunin</h2>
             <p className="text-primary font-semibold text-sm mb-4">M.Sc., Ph.D. (Biology) · 10+ Years Teaching Experience</p>
             <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
               Dedicated Biology educator with over a decade of experience, specializing in school Biology (Classes 9-12) and NEET preparation. Committed to concept-driven learning and helping every student achieve their medical dreams.

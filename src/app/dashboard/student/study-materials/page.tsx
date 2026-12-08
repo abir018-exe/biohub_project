@@ -59,8 +59,8 @@ export default async function StudyMaterialsPage() {
             Access PPTs, notes and learning resources
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Input placeholder="Search materials..." className="w-full sm:w-[250px]" />
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <Input placeholder="Search materials..." className="flex-1 min-w-0 sm:w-[250px]" />
           <Button variant="outline" size="icon" className="shrink-0">
             <Search className="h-4 w-4" />
           </Button>

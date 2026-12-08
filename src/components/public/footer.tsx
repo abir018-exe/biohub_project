@@ -30,9 +30,9 @@ export function Footer() {
       <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.04]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-skycyan/40 to-transparent" />
 
-      <div className="relative section-container py-16 lg:py-20">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-10 mb-14">
-          <div className="col-span-2">
+      <div className="relative section-container py-12 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-10 mb-14">
+          <div className="min-[420px]:col-span-2">
             <Link href="/" className="inline-flex items-center gap-3.5 mb-5 group" aria-label="BioHub Home">
               <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
                 <img

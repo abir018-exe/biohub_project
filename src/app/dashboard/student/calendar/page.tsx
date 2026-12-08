@@ -64,7 +64,7 @@ export default async function StudentCalendarPage() {
               return (
                 <div
                   key={d}
-                  className={`aspect-square flex items-center justify-center rounded-xl text-xs font-semibold tabular-nums ${
+                  className={`min-h-[36px] sm:min-h-[44px] max-h-[48px] flex items-center justify-center rounded-xl text-xs font-semibold tabular-nums ${
                     hasClass
                       ? 'bg-navy text-lime ring-2 ring-lime/50'
                       : isToday
@@ -79,7 +79,7 @@ export default async function StudentCalendarPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-6 p-6 space-y-4">
+        <Card className="lg:col-span-6 p-4 sm:p-6 space-y-4">
           <h2 className="font-heading font-bold text-lg text-navy">Scheduled Live Classes</h2>
           <div className="space-y-3">
             {classes.map((cls) => (

@@ -480,8 +480,8 @@ export function StudentFeesClient({
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white/10 border border-white/15 rounded-2xl p-4 backdrop-blur-sm">
-              <div className="pr-4 sm:border-r border-white/15">
+            <div className="w-full lg:w-auto flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white/10 border border-white/15 rounded-2xl p-4 backdrop-blur-sm">
+              <div className="sm:pr-4 sm:border-r border-white/15">
                 <div className="text-[11px] uppercase tracking-wider text-white/70 font-semibold">
                   Batch Total Fee
                 </div>
@@ -806,11 +806,11 @@ export function StudentFeesClient({
                     <span>Server-verified HMAC signature &amp; 256-bit encrypted Razorpay checkout</span>
                   </div>
 
-                  <div className="flex justify-end gap-2 pt-1">
-                    <Button variant="outline" onClick={closeCheckout} disabled={loading}>
+                  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+                    <Button variant="outline" onClick={closeCheckout} disabled={loading} className="w-full sm:w-auto">
                       Cancel
                     </Button>
-                    <Button onClick={handleRazorpayPayment} disabled={loading} className="min-w-[175px]">
+                    <Button onClick={handleRazorpayPayment} disabled={loading} className="w-full sm:w-auto sm:min-w-[175px]">
                       {loading ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -894,11 +894,11 @@ export function StudentFeesClient({
                     />
                   </div>
 
-                  <div className="flex justify-end gap-2 pt-1">
-                    <Button variant="outline" onClick={closeCheckout} disabled={loading}>
+                  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+                    <Button variant="outline" onClick={closeCheckout} disabled={loading} className="w-full sm:w-auto">
                       Cancel
                     </Button>
-                    <Button onClick={handleOfflineSubmit} disabled={loading} className="min-w-[190px]">
+                    <Button onClick={handleOfflineSubmit} disabled={loading} className="w-full sm:w-auto sm:min-w-[190px]">
                       {loading ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />

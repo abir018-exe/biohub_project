@@ -5,7 +5,7 @@ import { ArrowRight, BookOpen, Users, Trophy, Monitor, Microscope, GraduationCap
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 
 const TEACHER = {
-  name: 'Dr. Biology Expert',
+  name: 'Sourav Gunin',
   qualifications: 'M.Sc., Ph.D. (Biology)',
   experience: '10+ Years',
   studentsTaught: '5000+',
@@ -42,9 +42,9 @@ export default function AboutPage() {
               <div className="lg:col-span-5 relative animate-in">
                 <div className="relative rounded-3xl overflow-hidden border border-border shadow-elevated bg-white">
                   <img
-                    src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=80"
+                    src="/images/sourav-gunin.webp"
                     alt={TEACHER.name}
-                    className="w-full h-[460px] object-cover"
+                    className="w-full aspect-[4/3] sm:aspect-[4/5] lg:aspect-auto lg:h-[460px] max-h-[65dvh] object-cover object-top"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy/85 via-transparent to-transparent" />
                   <div className="absolute bottom-5 left-5 right-5 flex items-center gap-3.5 text-white">

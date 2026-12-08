@@ -43,20 +43,20 @@ export function PublicNavbar() {
       }`}
     >
       <div className="section-container">
-        <div className="flex items-center justify-between h-[76px]">
-          <Link href="/" className="flex items-center gap-3 group" aria-label="BioHub Home">
-            <div className="w-14 h-14 rounded-2xl bg-white border border-border/70 p-0.5 shadow-sm overflow-hidden transition-transform duration-200 group-hover:scale-105 shrink-0">
+        <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[76px]">
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0" aria-label="BioHub Home">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl bg-white border border-border/70 p-0.5 shadow-sm overflow-hidden transition-transform duration-200 group-hover:scale-105 shrink-0">
               <img
                 src="/images/biohub-logo.jpg?v=2"
                 alt="BioHub Logo"
                 className="w-full h-full object-contain rounded-xl"
               />
             </div>
-            <div className="flex flex-col">
-              <span className="font-heading font-extrabold text-xl tracking-tight text-navy leading-none">
+            <div className="flex flex-col min-w-0">
+              <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight text-navy leading-none">
                 BioHub
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mt-0.5">
+              <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mt-0.5">
                 Biology LMS
               </span>
             </div>
@@ -110,7 +110,7 @@ export function PublicNavbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-border bg-white shadow-elevated animate-in">
+        <div className="lg:hidden border-t border-border bg-white shadow-elevated animate-in max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
           <div className="section-container py-5 space-y-2">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;

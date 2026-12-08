@@ -504,7 +504,7 @@ export function MockTestsClient({
                           <option value="BROAD">Broad / Descriptive Question</option>
                         </select>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <div className="flex items-center gap-1.5">
                           <Label className="text-xs">Marks</Label>
                           <Input

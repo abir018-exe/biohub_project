@@ -145,25 +145,25 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="w-[264px] flex-shrink-0 h-screen hidden lg:block border-r border-navy/10 shadow-elevated z-20">
+      <aside className="lg:w-[244px] xl:w-[264px] flex-shrink-0 h-[100dvh] hidden lg:block border-r border-navy/10 shadow-elevated z-20">
         <SidebarContent {...props} />
       </aside>
 
       {/* Mobile Top Bar + Slide-over Drawer */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-border px-4 flex items-center justify-between shadow-card">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="h-11 w-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-border px-3 sm:px-4 flex items-center justify-between shadow-card">
+        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+          <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
               alt="BioHub Logo"
               className="h-full w-full object-contain rounded-lg"
             />
           </div>
-          <div>
-            <span className="font-heading font-extrabold text-base text-navy block leading-none">
+          <div className="min-w-0">
+            <span className="font-heading font-extrabold text-sm sm:text-base text-navy block leading-none">
               BioHub
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary truncate block">
               {props.portalTitle}
             </span>
           </div>
@@ -171,7 +171,7 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="p-2.5 rounded-xl border border-border bg-white text-navy hover:bg-primary-light transition-colors"
+          className="p-2 sm:p-2.5 rounded-xl border border-border bg-white text-navy hover:bg-primary-light transition-colors shrink-0"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" />
@@ -184,7 +184,7 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
             className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] h-full shadow-elevated z-10">
+          <div className="relative w-72 max-w-[85vw] h-[100dvh] shadow-elevated z-10">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}

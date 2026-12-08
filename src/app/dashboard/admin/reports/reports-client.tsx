@@ -450,7 +450,7 @@ export function ReportsClient({
             <DialogTitle>Edit Student Report — {editReport?.user?.name || 'Student'}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSaveEdit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Title</Label>
                 <Input required value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />

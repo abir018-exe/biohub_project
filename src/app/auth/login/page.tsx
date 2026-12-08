@@ -146,14 +146,14 @@ export default function LoginPage() {
         </div>
 
         {/* Right Form Panel */}
-        <div className="lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
+        <div className="lg:col-span-7 p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
           <div className="max-w-md w-full mx-auto">
             {/* Portal Selector: Student Login vs Admin Login */}
             <div className="mb-6">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
                 Select Login Portal
               </p>
-              <div className="grid grid-cols-2 gap-3" role="tablist" aria-label="Select Login Portal">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3" role="tablist" aria-label="Select Login Portal">
                 <button
                   type="button"
                   role="tab"

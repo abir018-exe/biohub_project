@@ -180,7 +180,7 @@ export default function HomePage() {
         {/* Hero Section */}
         <section className="relative pt-6 pb-16 lg:pt-10 lg:pb-24">
           <div className="section-container">
-            <div className="relative overflow-hidden rounded-3xl bg-royal-gradient text-white p-8 sm:p-12 lg:p-16 shadow-elevated">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-royal-gradient text-white p-5 sm:p-10 lg:p-14 xl:p-16 shadow-elevated">
               <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
               <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-skycyan/15 blur-3xl pointer-events-none" />
               <div className="absolute -bottom-24 -left-16 w-80 h-80 rounded-full bg-lime/10 blur-3xl pointer-events-none" />
@@ -234,7 +234,7 @@ export default function HomePage() {
                     <img
                       src="https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=900&q=80"
                       alt="Biology microscopy and cellular research"
-                      className="w-full h-[300px] sm:h-[360px] object-cover opacity-90"
+                      className="w-full h-[210px] sm:h-[300px] lg:h-[360px] object-cover opacity-90"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
                     <div className="absolute bottom-4 left-4 right-4 rounded-xl bg-white/95 backdrop-blur-md p-4 text-navy shadow-lg border border-white">
@@ -262,7 +262,7 @@ export default function HomePage() {
               </div>
 
               {/* Integrated Stat Strip */}
-              <div className="relative mt-10 pt-8 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 animate-in delay-300">
+              <div className="relative mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-white/15 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 animate-in delay-300">
                 {STATS.map((stat) => (
                   <div
                     key={stat.label}
@@ -579,9 +579,9 @@ export default function HomePage() {
               <div className="lg:col-span-5 relative animate-in">
                 <div className="relative rounded-3xl overflow-hidden border border-border shadow-elevated bg-white">
                   <img
-                    src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=80"
-                    alt="Dr. Biology Expert"
-                    className="w-full h-[440px] sm:h-[490px] object-cover"
+                    src="/images/sourav-gunin.webp"
+                    alt="Sourav Gunin"
+                    className="w-full aspect-[4/3] sm:aspect-[4/5] lg:aspect-auto lg:h-[460px] max-h-[65dvh] object-cover object-top"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-7">
@@ -590,7 +590,7 @@ export default function HomePage() {
                         <Microscope className="w-6 h-6" />
                       </div>
                       <div>
-                        <p className="font-heading font-bold text-white text-lg">Dr. Biology Expert</p>
+                        <p className="font-heading font-bold text-white text-lg">Sourav Gunin</p>
                         <p className="text-white/80 text-xs sm:text-sm">
                           M.Sc., Ph.D. (Biology) · 10+ Years Experience
                         </p>
@@ -614,7 +614,7 @@ export default function HomePage() {
                   <GraduationCap className="w-3.5 h-3.5" />
                   Meet Your Mentor
                 </div>
-                <h2 className="heading-lg text-navy mb-2">Dr. Biology Expert</h2>
+                <h2 className="heading-lg text-navy mb-2">Sourav Gunin</h2>
                 <p className="text-primary font-semibold text-sm mb-4">
                   M.Sc., Ph.D. (Biology) · 10+ Years Teaching Experience
                 </p>
@@ -667,7 +667,7 @@ export default function HomePage() {
         {/* Trust Badges Section */}
         <section className="py-12 lg:py-16">
           <div className="section-container">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {TRUST_BADGES.map((badge, index) => (
                 <div
                   key={badge.text}

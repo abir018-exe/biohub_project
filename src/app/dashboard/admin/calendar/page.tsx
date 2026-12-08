@@ -51,8 +51,8 @@ export default async function AdminCalendarPage() {
         </p>
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
-        <Card className="lg:col-span-6 p-6 space-y-5">
+      <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <Card className="lg:col-span-6 p-4 sm:p-6 space-y-5">
           <CalendarHeader />
           <div className="grid grid-cols-7 gap-1.5">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
@@ -65,7 +65,7 @@ export default async function AdminCalendarPage() {
             {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
               <div
                 key={d}
-                className="aspect-square flex items-center justify-center rounded-xl text-xs font-semibold text-navy bg-background hover:bg-primary hover:text-white cursor-pointer transition-colors tabular-nums"
+                className="min-h-[36px] sm:min-h-[44px] max-h-[48px] flex items-center justify-center rounded-xl text-xs font-semibold text-navy bg-background hover:bg-primary hover:text-white cursor-pointer transition-colors tabular-nums"
               >
                 {d}
               </div>
@@ -73,7 +73,7 @@ export default async function AdminCalendarPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-6 p-6 space-y-4">
+        <Card className="lg:col-span-6 p-4 sm:p-6 space-y-4">
           <h2 className="font-heading font-bold text-lg text-navy">Upcoming Events</h2>
           <div className="space-y-3">
             {events.slice(0, 10).map((event) => (

@@ -98,12 +98,12 @@ export function StudentReportsPanel({
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-border/60 text-xs text-muted-foreground">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-border/60 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
                   Issued {new Date(r.createdAt).toLocaleDateString()} by {r.generatedByName}
                 </span>
-                <Button size="sm" variant="outline" onClick={() => setSelected(r)}>
+                <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => setSelected(r)}>
                   View Report Card
                 </Button>
               </div>
@@ -119,7 +119,7 @@ export function StudentReportsPanel({
           </DialogHeader>
           {selected && (
             <div className="space-y-5">
-              <div className="p-4 rounded-2xl bg-navy text-white flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-navy text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs uppercase tracking-wider text-lime font-bold">
                     {selected.period || 'Performance Report'}
@@ -140,7 +140,7 @@ export function StudentReportsPanel({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div className="p-3.5 rounded-xl border bg-muted/20 flex items-center gap-3">
                   <Award className="h-5 w-5 text-primary shrink-0" />
                   <div>

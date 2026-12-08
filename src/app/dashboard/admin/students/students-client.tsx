@@ -589,7 +589,7 @@ export function StudentsClient({
               </DialogHeader>
 
               <Tabs defaultValue="profile" className="pt-2">
-                <TabsList className="grid grid-cols-3 w-full">
+                <TabsList className="grid grid-cols-1 sm:grid-cols-3 h-auto w-full">
                   <TabsTrigger value="profile">Profile &amp; Guardian</TabsTrigger>
                   <TabsTrigger value="academic">Academic &amp; Batch</TabsTrigger>
                   <TabsTrigger value="fees">Fees &amp; Activity</TabsTrigger>

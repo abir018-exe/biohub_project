@@ -214,14 +214,14 @@ export function AttemptClient({ test }: { test: MockTest }) {
           )}
         </div>
 
-        <Card className="p-6">
-          <div className="grid grid-cols-3 gap-4 divide-x divide-border">
+        <Card className="p-4 sm:p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
             <div>
               <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Auto Score</div>
               <div className="text-3xl font-heading font-extrabold text-primary mt-1 tabular-nums">{result.score}</div>
               <div className="text-xs text-muted-foreground mt-0.5">out of {result.totalMarks}</div>
             </div>
-            <div>
+            <div className="pt-3 sm:pt-0 sm:pl-4">
               <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Percentage</div>
               <div
                 className={`text-3xl font-heading font-extrabold mt-1 tabular-nums ${
@@ -232,7 +232,7 @@ export function AttemptClient({ test }: { test: MockTest }) {
               </div>
               <div className="text-xs text-muted-foreground mt-0.5">Auto-graded</div>
             </div>
-            <div>
+            <div className="pt-3 sm:pt-0 sm:pl-4">
               <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Answered</div>
               <div className="text-3xl font-heading font-extrabold text-navy mt-1 tabular-nums">
                 {answeredCount}
@@ -412,7 +412,7 @@ export function AttemptClient({ test }: { test: MockTest }) {
       )}
 
       {/* Navigation Footer */}
-      <div className="flex items-center justify-between pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <Button
           variant="outline"
           disabled={prevUnlockedIdx === -1}
@@ -424,7 +424,7 @@ export function AttemptClient({ test }: { test: MockTest }) {
           Previous
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {nextUnlockedIdx !== -1 && (
             <Button onClick={() => setCurrentIdx(nextUnlockedIdx)}>
               Next

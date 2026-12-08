@@ -335,7 +335,7 @@ export function AttendanceClient({
                       <td className="p-4">
                         <Input
                           placeholder="Reason / note..."
-                          className="h-9 max-w-xs"
+                          className="h-9 min-w-[150px] max-w-xs"
                           value={draftNotes[student.id] || ''}
                           onChange={(e) =>
                             setDraftNotes((prev) => ({ ...prev, [student.id]: e.target.value }))

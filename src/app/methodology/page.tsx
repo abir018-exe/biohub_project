@@ -85,7 +85,7 @@ export default function MethodologyPage() {
                   <img
                     src="https://images.unsplash.com/photo-1544717298-fa752994628f?auto=format&fit=crop&w=800&q=80"
                     alt="Classroom"
-                    className="w-full h-[360px] object-cover"
+                    className="w-full aspect-[16/10] sm:aspect-[16/9] lg:h-[360px] max-h-[55dvh] object-cover"
                   />
                 </div>
               </div>

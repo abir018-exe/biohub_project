@@ -321,7 +321,7 @@ export function NotificationsClient({
               <tbody className="divide-y divide-border/60">
                 {notifications.map((n) => (
                   <tr key={n.id} className="hover:bg-primary-light/30 transition-colors">
-                    <td className="p-4 max-w-md">
+                    <td className="p-3 sm:p-4 max-w-[220px] sm:max-w-md">
                       <div className="font-semibold text-navy">{n.title}</div>
                       {n.message && (
                         <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{n.message}</div>
@@ -382,7 +382,7 @@ export function NotificationsClient({
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSendNotification} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label>Audience</Label>
                 <select

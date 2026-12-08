@@ -286,7 +286,7 @@ export default function RegisterPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Preferred Learning Mode</Label>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
                     {['ONLINE', 'OFFLINE'].map((mode) => (
                       <button
                         key={mode}
