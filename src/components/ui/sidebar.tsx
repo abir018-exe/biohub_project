@@ -24,6 +24,14 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 interface SidebarItem {
   label: string;
@@ -75,6 +83,7 @@ interface SidebarShellProps {
   portalTitle: string;
   portalSubtitle: string;
   badgeText: string;
+  dashboardHref: string;
   logoutHref: string;
 }
 
@@ -83,15 +92,16 @@ function SidebarContent({
   portalTitle,
   portalSubtitle,
   badgeText,
-  logoutHref,
+  dashboardHref,
+  onRequestLogout,
   onNavigate,
-}: SidebarShellProps & { onNavigate?: () => void }) {
+}: SidebarShellProps & { onRequestLogout: () => void; onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
     <div className="flex h-full flex-col bg-navy text-white">
       <div className="px-5 py-5 border-b border-white/10">
-        <Link href="/" prefetch={false} className="flex items-center gap-3 group" onClick={onNavigate}>
+        <Link href={dashboardHref} prefetch={false} className="flex items-center gap-3 group" onClick={onNavigate}>
           <div className="h-12 w-12 rounded-2xl bg-white p-0.5 shadow-sm overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
@@ -125,14 +135,15 @@ function SidebarContent({
             <div className="text-xs font-bold text-white truncate">{portalTitle}</div>
             <div className="text-[11px] text-white/60 truncate">{portalSubtitle}</div>
           </div>
-          <a
-            href={logoutHref}
+          <button
+            type="button"
+            onClick={onRequestLogout}
             title="Sign out"
             aria-label="Sign out"
             className="p-2 rounded-lg text-white/70 hover:text-lime hover:bg-white/10 transition-colors"
           >
             <LogOut className="h-4 w-4" />
-          </a>
+          </button>
         </div>
       </div>
     </div>
@@ -141,17 +152,29 @@ function SidebarContent({
 
 function ResponsiveSidebarShell(props: SidebarShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = React.useState(false);
+  const [loggingOut, setLoggingOut] = React.useState(false);
+
+  const handleRequestLogout = () => {
+    setMobileOpen(false);
+    setLogoutDialogOpen(true);
+  };
+
+  const handleConfirmLogout = () => {
+    setLoggingOut(true);
+    window.location.assign(props.logoutHref);
+  };
 
   return (
     <>
       {/* Desktop Sidebar */}
       <aside className="lg:w-[244px] xl:w-[264px] flex-shrink-0 h-[100dvh] hidden lg:block border-r border-navy/10 shadow-elevated z-20">
-        <SidebarContent {...props} />
+        <SidebarContent {...props} onRequestLogout={handleRequestLogout} />
       </aside>
 
       {/* Mobile Top Bar + Slide-over Drawer */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-border px-3 sm:px-4 flex items-center justify-between shadow-card">
-        <Link href="/" prefetch={false} className="flex items-center gap-2.5 min-w-0">
+        <Link href={props.dashboardHref} prefetch={false} className="flex items-center gap-2.5 min-w-0">
           <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
@@ -193,10 +216,58 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
             >
               <X className="h-4 w-4" />
             </button>
-            <SidebarContent {...props} onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent
+              {...props}
+              onRequestLogout={handleRequestLogout}
+              onNavigate={() => setMobileOpen(false)}
+            />
           </div>
         </div>
       )}
+
+      {/* Logout Confirmation Dialog */}
+      <Dialog
+        open={logoutDialogOpen}
+        onOpenChange={(open) => {
+          if (!loggingOut) setLogoutDialogOpen(open);
+        }}
+      >
+        <DialogContent className="sm:max-w-md border-border">
+          <DialogHeader>
+            <div className="w-11 h-11 rounded-2xl bg-destructive-light text-destructive flex items-center justify-center mb-2">
+              <LogOut className="h-5 w-5" />
+            </div>
+            <DialogTitle className="font-heading text-xl text-navy">
+              Log out of {props.portalTitle}?
+            </DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground leading-relaxed pt-1">
+              Are you sure you want to log out? You will need to sign in again to access your {props.portalTitle.toLowerCase()}.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setLogoutDialogOpen(false)}
+              disabled={loggingOut}
+              className="w-full sm:w-auto"
+            >
+              Stay Logged In
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmLogout}
+              disabled={loggingOut}
+              className="w-full sm:w-auto"
+            >
+              <LogOut className="h-4 w-4" />
+              {loggingOut ? 'Logging out...' : 'Yes, Log Out'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -208,6 +279,7 @@ export function AdminSidebar() {
       portalTitle="Admin Panel"
       portalSubtitle="BioHub Institute"
       badgeText="AD"
+      dashboardHref="/dashboard/admin"
       logoutHref="/api/auth/portal-logout?portal=admin"
     />
   );
@@ -220,6 +292,7 @@ export function StudentSidebar() {
       portalTitle="Student Portal"
       portalSubtitle="BioHub Institute"
       badgeText="ST"
+      dashboardHref="/dashboard/student"
       logoutHref="/api/auth/portal-logout?portal=student"
     />
   );
