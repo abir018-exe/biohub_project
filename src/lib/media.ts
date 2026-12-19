@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { prisma } from '@/lib/db';
 
 /**
@@ -85,12 +86,8 @@ export function getYouTubeEmbedUrl(raw: string): string | null {
   return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
 }
 
-/**
- * Builds a Prisma `where` clause for published study content visible to a student
- * based on their active batch enrollments, preferredBatchId, and academicCategory.
- */
-export async function getStudentContentWhere(userId: string) {
-  const user = await prisma.user.findUnique({
+const getStudentUserScope = cache(async (userId: string) => {
+  return prisma.user.findUnique({
     where: { id: userId },
     select: {
       academicCategory: true,
@@ -104,6 +101,14 @@ export async function getStudentContentWhere(userId: string) {
       },
     },
   });
+});
+
+/**
+ * Builds a Prisma `where` clause for published study content visible to a student
+ * based on their active batch enrollments, preferredBatchId, and academicCategory.
+ */
+export async function getStudentContentWhere(userId: string) {
+  const user = await getStudentUserScope(userId);
 
   const batchIds = Array.from(
     new Set([
@@ -139,13 +144,7 @@ export async function getStudentContentWhere(userId: string) {
  * Builds audience filters for Notification & Announcement queries for a student.
  */
 export async function getStudentAudienceContext(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      preferredBatchId: true,
-      enrollments: { where: { isActive: true }, select: { batchId: true } },
-    },
-  });
+  const user = await getStudentUserScope(userId);
 
   const batchIds = Array.from(
     new Set([

@@ -278,7 +278,7 @@ export default function LoginPage() {
                   <input type="checkbox" className="w-4 h-4 rounded border-input text-primary focus:ring-primary" />
                   <span>Remember me</span>
                 </label>
-                <Link href="/auth/forgot-password" className="text-primary font-semibold hover:underline">
+                <Link href="/auth/forgot-password" prefetch={false} className="text-primary font-semibold hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -300,7 +300,7 @@ export default function LoginPage() {
             {!isAdminPortal ? (
               <p className="text-sm text-muted-foreground text-center mt-8 pt-6 border-t border-border/70">
                 Don&apos;t have an account?{' '}
-                <Link href="/auth/register" className="text-primary font-bold hover:underline">
+                <Link href="/auth/register" prefetch={false} className="text-primary font-bold hover:underline">
                   Register for admission
                 </Link>
               </p>

@@ -91,7 +91,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col bg-navy text-white">
       <div className="px-5 py-5 border-b border-white/10">
-        <Link href="/" className="flex items-center gap-3 group" onClick={onNavigate}>
+        <Link href="/" prefetch={false} className="flex items-center gap-3 group" onClick={onNavigate}>
           <div className="h-12 w-12 rounded-2xl bg-white p-0.5 shadow-sm overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
@@ -151,7 +151,7 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
 
       {/* Mobile Top Bar + Slide-over Drawer */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-border px-3 sm:px-4 flex items-center justify-between shadow-card">
-        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+        <Link href="/" prefetch={false} className="flex items-center gap-2.5 min-w-0">
           <div className="h-9 w-9 sm:h-11 sm:w-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
@@ -247,6 +247,7 @@ function SidebarLink({
           <div className="flex items-center justify-between group">
             <Link
               href={item.href}
+              prefetch={false}
               onClick={onNavigate}
               className={cn(
                 'flex-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
@@ -265,6 +266,7 @@ function SidebarLink({
               <Link
                 key={sub.label}
                 href={sub.href}
+                prefetch={false}
                 onClick={onNavigate}
                 className={cn(
                   'flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors',
@@ -282,6 +284,7 @@ function SidebarLink({
       ) : (
         <Link
           href={item.href}
+          prefetch={false}
           onClick={onNavigate}
           className={cn(
             'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200 group',

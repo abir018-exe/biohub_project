@@ -57,7 +57,7 @@ export default async function AdminDashboardPage() {
             <p className="text-white/75 text-sm sm:text-base mt-1">Manage your Biology coaching institute</p>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/admin/settings">
+            <Link href="/dashboard/admin/settings" prefetch={false}>
               <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-sm font-semibold text-white hover:bg-lime hover:text-navy hover:border-lime transition-all duration-200">
                 <Settings className="w-4 h-4" />
                 Settings
@@ -101,7 +101,7 @@ export default async function AdminDashboardPage() {
           <Card className="overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Recent Students</CardTitle>
-              <Link href="/dashboard/admin/students" className="text-sm font-semibold text-primary hover:underline">
+              <Link href="/dashboard/admin/students" prefetch={false} className="text-sm font-semibold text-primary hover:underline">
                 View all
               </Link>
             </CardHeader>
@@ -145,6 +145,7 @@ export default async function AdminDashboardPage() {
                         <td className="p-4 text-right">
                           <Link
                             href={`/dashboard/admin/students?studentId=${s.id}`}
+                            prefetch={false}
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-white text-xs font-semibold text-navy hover:bg-primary-light hover:text-primary hover:border-primary/30 transition-colors"
                           >
                             Student Details
@@ -168,7 +169,7 @@ export default async function AdminDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Upcoming Live Classes</CardTitle>
-              <Link href="/dashboard/admin/live-classes" className="text-sm font-semibold text-primary hover:underline">
+              <Link href="/dashboard/admin/live-classes" prefetch={false} className="text-sm font-semibold text-primary hover:underline">
                 View all
               </Link>
             </CardHeader>
@@ -283,6 +284,7 @@ function QuickActionLink({ icon, title, href }: { icon: React.ReactNode; title: 
   return (
     <Link
       href={href}
+      prefetch={false}
       className="flex items-center justify-between p-3 rounded-xl border border-transparent hover:border-primary/15 hover:bg-primary-light/60 transition-all group"
     >
       <div className="flex items-center gap-3">

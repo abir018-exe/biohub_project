@@ -27,7 +27,7 @@ function createPrismaClient(connectionString: string, isHyperdrive: boolean): Pr
 
   const pool = new Pool({
     connectionString,
-    max: isHyperdrive ? 5 : 3,
+    max: 2,
     ...(useRelaxedSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 

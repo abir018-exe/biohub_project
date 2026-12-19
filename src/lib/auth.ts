@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { NextAuthOptions, getServerSession } from 'next-auth';
 import { decode } from 'next-auth/jwt';
 import CredentialsProvider from 'next-auth/providers/credentials';
@@ -126,24 +127,7 @@ function isAdminRole(role?: string) {
   return role === 'ADMIN' || role === 'TEACHER';
 }
 
-/**
- * Reads the isolated session for the requested portal ('admin' or 'student'),
- * or infers it from the `x-biohub-portal` middleware header.
- * Keeps Admin and Student sessions completely separate across browser tabs.
- */
-export async function getPortalSession(explicitPortal?: PortalType): Promise<PortalSession | null> {
-  let targetPortal = explicitPortal;
-  if (!targetPortal) {
-    try {
-      const headerPortal = headers().get('x-biohub-portal');
-      if (headerPortal === 'admin' || headerPortal === 'student') {
-        targetPortal = headerPortal;
-      }
-    } catch {
-      // ignore outside request scope
-    }
-  }
-
+const resolvePortalSession = cache(async (targetPortal: PortalType | 'auto'): Promise<PortalSession | null> => {
   if (targetPortal === 'admin') {
     const adminCookieSession = await readPortalCookie(ADMIN_SESSION_COOKIE);
     if (adminCookieSession && isAdminRole(adminCookieSession.user.role)) {
@@ -182,6 +166,27 @@ export async function getPortalSession(explicitPortal?: PortalType): Promise<Por
     return { user: legacy.user as PortalSessionUser };
   }
   return null;
+});
+
+/**
+ * Reads the isolated session for the requested portal ('admin' or 'student'),
+ * or infers it from the `x-biohub-portal` middleware header.
+ * Keeps Admin and Student sessions completely separate across browser tabs.
+ */
+export async function getPortalSession(explicitPortal?: PortalType): Promise<PortalSession | null> {
+  let targetPortal: PortalType | 'auto' = explicitPortal ?? 'auto';
+  if (targetPortal === 'auto') {
+    try {
+      const headerPortal = headers().get('x-biohub-portal');
+      if (headerPortal === 'admin' || headerPortal === 'student') {
+        targetPortal = headerPortal;
+      }
+    } catch {
+      // ignore outside request scope
+    }
+  }
+
+  return resolvePortalSession(targetPortal);
 }
 
 export default authOptions;

@@ -44,7 +44,7 @@ export function PublicNavbar() {
     >
       <div className="section-container">
         <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[76px]">
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0" aria-label="BioHub Home">
+          <Link href="/" prefetch={false} className="flex items-center gap-2.5 sm:gap-3 group min-w-0" aria-label="BioHub Home">
             <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl bg-white border border-border/70 p-0.5 shadow-sm overflow-hidden transition-transform duration-200 group-hover:scale-105 shrink-0">
               <img
                 src="/images/biohub-logo.jpg?v=2"
@@ -69,6 +69,7 @@ export function PublicNavbar() {
                 <Link
                   key={link.name}
                   href={link.href}
+                  prefetch={false}
                   className={`px-4 py-2 text-sm font-medium transition-all duration-200 rounded-xl ${
                     isActive
                       ? 'text-primary bg-primary-light font-semibold'
@@ -84,11 +85,12 @@ export function PublicNavbar() {
           <div className="hidden lg:flex items-center gap-3">
             <Link
               href="/auth/login"
+              prefetch={false}
               className="px-4 py-2 rounded-xl text-sm font-semibold text-navy hover:text-primary hover:bg-primary-light/60 transition-all duration-200"
             >
               Login
             </Link>
-            <Link href="/auth/register">
+            <Link href="/auth/register" prefetch={false}>
               <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
                 <Leaf className="w-4 h-4 text-lime" />
                 Get Admission
@@ -118,6 +120,7 @@ export function PublicNavbar() {
                 <Link
                   key={link.name}
                   href={link.href}
+                  prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
                     isActive
@@ -134,6 +137,7 @@ export function PublicNavbar() {
             <div className="pt-4 mt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link
                 href="/auth/login"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center px-5 py-3 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light/50 transition-colors"
               >
@@ -141,6 +145,7 @@ export function PublicNavbar() {
               </Link>
               <Link
                 href="/auth/register"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover shadow-sm transition-colors"
               >

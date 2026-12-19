@@ -126,7 +126,7 @@ export default async function StudentDashboardPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/dashboard/student/profile">
+            <Link href="/dashboard/student/profile" prefetch={false}>
               <button className="flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm text-sm font-semibold text-white hover:bg-white hover:text-navy transition-all duration-200">
                 <div className="h-8 w-8 rounded-xl bg-lime flex items-center justify-center text-navy text-xs font-extrabold">
                   {user.name ? user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase() : '?'}
@@ -202,7 +202,7 @@ export default async function StudentDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Upcoming Live Classes</CardTitle>
-              <Link href="/dashboard/student/live-classes" className="text-xs font-semibold text-primary hover:underline">
+              <Link href="/dashboard/student/live-classes" prefetch={false} className="text-xs font-semibold text-primary hover:underline">
                 View all classes
               </Link>
             </CardHeader>
@@ -249,7 +249,7 @@ export default async function StudentDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Recent Video Lectures</CardTitle>
-              <Link href="/dashboard/student/videos" className="text-sm font-semibold text-primary hover:underline">
+              <Link href="/dashboard/student/videos" prefetch={false} className="text-sm font-semibold text-primary hover:underline">
                 View all
               </Link>
             </CardHeader>
@@ -259,6 +259,7 @@ export default async function StudentDashboardPage() {
                   <Link
                     key={video.id}
                     href={`/dashboard/student/videos/${video.id}`}
+                    prefetch={false}
                     className="flex items-center justify-between py-4 first:pt-1 last:pb-1 gap-4 hover:bg-primary-light/30 px-2 rounded-xl transition-colors"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
@@ -291,7 +292,7 @@ export default async function StudentDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Available Mock Tests</CardTitle>
-              <Link href="/dashboard/student/mock-tests" className="text-xs font-semibold text-primary hover:underline">
+              <Link href="/dashboard/student/mock-tests" prefetch={false} className="text-xs font-semibold text-primary hover:underline">
                 View all
               </Link>
             </CardHeader>
@@ -301,6 +302,7 @@ export default async function StudentDashboardPage() {
                   <Link
                     key={test.id}
                     href={`/dashboard/student/mock-tests/${test.id}/attempt`}
+                    prefetch={false}
                     className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1 gap-3 hover:bg-primary-light/25 px-1.5 rounded-xl transition-colors"
                   >
                     <div className="min-w-0">
@@ -324,7 +326,7 @@ export default async function StudentDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Fee Payments</CardTitle>
-              <Link href="/dashboard/student/fees" className="text-xs font-semibold text-primary hover:underline">
+              <Link href="/dashboard/student/fees" prefetch={false} className="text-xs font-semibold text-primary hover:underline">
                 Pay / View all
               </Link>
             </CardHeader>
@@ -356,7 +358,7 @@ export default async function StudentDashboardPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
           <CardTitle className="text-lg text-navy">Recent Notifications &amp; Rank Boards</CardTitle>
-          <Link href="/dashboard/student/notifications" className="text-sm font-semibold text-primary hover:underline">
+          <Link href="/dashboard/student/notifications" prefetch={false} className="text-sm font-semibold text-primary hover:underline">
             View all
           </Link>
         </CardHeader>
@@ -366,6 +368,7 @@ export default async function StudentDashboardPage() {
               <Link
                 key={`ann-${a.id}`}
                 href="/dashboard/student/notifications"
+                prefetch={false}
                 className="flex items-start gap-3.5 p-3.5 rounded-xl bg-lime/20 border border-lime/40 hover:bg-lime/30 transition-colors"
               >
                 <div className="w-9 h-9 rounded-xl bg-navy text-lime flex items-center justify-center shrink-0 mt-0.5">
@@ -448,7 +451,7 @@ function QuickActionCard({
   href: string;
 }) {
   return (
-    <Link href={href} className="block group">
+    <Link href={href} prefetch={false} className="block group">
       <Card className="p-5 h-full hover:-translate-y-0.5 hover:border-primary/40 transition-all">
         <div className="w-11 h-11 rounded-xl bg-primary-light text-primary flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
           {icon}

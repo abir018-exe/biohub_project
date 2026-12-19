@@ -33,7 +33,7 @@ export function Footer() {
       <div className="relative section-container py-12 sm:py-16 lg:py-20">
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-10 mb-14">
           <div className="min-[420px]:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-3.5 mb-5 group" aria-label="BioHub Home">
+            <Link href="/" prefetch={false} className="inline-flex items-center gap-3.5 mb-5 group" aria-label="BioHub Home">
               <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
                 <img
                   src="/images/biohub-logo.jpg?v=2"
@@ -77,6 +77,7 @@ export function Footer() {
                 <li key={link}>
                   <Link
                     href={link === 'Home' ? '/' : `/${link.toLowerCase()}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 hover:text-lime transition-colors group"
                   >
                     <span>{link}</span>
@@ -96,6 +97,7 @@ export function Footer() {
               {FOOTER_LINKS.Students.map((link) => (
                 <li key={link}>
                   <Link
+                    prefetch={false}
                     href={
                       link.toLowerCase().includes('login')
                         ? '/auth/login'
@@ -131,6 +133,7 @@ export function Footer() {
                 <li key={link}>
                   <Link
                     href={`/${link.toLowerCase().replace(' ', '-')}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 hover:text-lime transition-colors group"
                   >
                     <span>{link}</span>
@@ -176,11 +179,11 @@ export function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <p>© {new Date().getFullYear()} BioHub Biology LMS. All rights reserved.</p>
             <div className="flex items-center gap-3">
-              <Link href="/privacy-policy" className="hover:text-lime transition-colors">Privacy Policy</Link>
+              <Link href="/privacy-policy" prefetch={false} className="hover:text-lime transition-colors">Privacy Policy</Link>
               <span className="text-white/20">•</span>
-              <Link href="/terms-of-service" className="hover:text-lime transition-colors">Terms of Service</Link>
+              <Link href="/terms-of-service" prefetch={false} className="hover:text-lime transition-colors">Terms of Service</Link>
               <span className="text-white/20">•</span>
-              <Link href="/refund-policy" className="hover:text-lime transition-colors">Refund Policy</Link>
+              <Link href="/refund-policy" prefetch={false} className="hover:text-lime transition-colors">Refund Policy</Link>
             </div>
           </div>
           <div className="flex items-center gap-3">
