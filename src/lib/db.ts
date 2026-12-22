@@ -3,9 +3,13 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
-function getPrismaConstructor(): new (options?: any) => PrismaClientType {
-  if (process.env.NODE_ENV === 'development') {
-    // Local Node.js (`next dev`)
+function isWorkerdRuntime(): boolean {
+  return typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+}
+
+function getPrismaConstructor(useWasm: boolean): new (options?: any) => PrismaClientType {
+  if (!useWasm || process.env.NODE_ENV === 'development') {
+    // Local Node.js (`next dev`, `next start`) and Vercel Node.js Functions
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     return require('@prisma/client').PrismaClient;
   }
@@ -21,6 +25,16 @@ const globalForPrisma = globalThis as unknown as {
 const requestScopedClients = new WeakMap<object, PrismaClientType>();
 
 function createPrismaClient(connectionString: string, isHyperdrive: boolean): PrismaClientType {
+  const useWasm = isWorkerdRuntime();
+  const PrismaClientCtor = getPrismaConstructor(useWasm);
+
+  if (!useWasm) {
+    return new PrismaClientCtor({
+      ...(connectionString ? { datasources: { db: { url: connectionString } } } : {}),
+      log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+    });
+  }
+
   const useRelaxedSsl =
     !isHyperdrive &&
     (connectionString.includes('supabase.com') || connectionString.includes('sslmode=require'));
@@ -32,7 +46,6 @@ function createPrismaClient(connectionString: string, isHyperdrive: boolean): Pr
   });
 
   const adapter = new PrismaPg(pool);
-  const PrismaClientCtor = getPrismaConstructor();
   return new PrismaClientCtor({
     adapter,
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
