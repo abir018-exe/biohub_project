@@ -93,7 +93,7 @@ export function PublicNavbar() {
             <Link href="/auth/register" prefetch={false}>
               <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
                 <Leaf className="w-4 h-4 text-lime" />
-                Get Admission
+                Register Now!
               </Button>
             </Link>
           </div>
@@ -150,7 +150,7 @@ export function PublicNavbar() {
                 className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover shadow-sm transition-colors"
               >
                 <Leaf className="w-4 h-4 text-lime" />
-                Get Admission
+                Register Now!
               </Link>
             </div>
 
