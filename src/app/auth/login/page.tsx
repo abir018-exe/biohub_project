@@ -173,7 +173,7 @@ export default function LoginPage() {
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-sm leading-tight">Student Login</div>
+                    <div className="font-heading font-bold text-sm leading-tight">User Login</div>
                     <div className="text-[11px] opacity-75 truncate">Learning Portal</div>
                   </div>
                 </button>
@@ -312,7 +312,7 @@ export default function LoginPage() {
                   onClick={() => handlePortalSelect('student')}
                   className="text-primary font-bold hover:underline"
                 >
-                  Switch to Student Login
+                  Switch to User Login
                 </button>
               </p>
             )}
