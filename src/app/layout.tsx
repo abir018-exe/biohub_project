@@ -20,7 +20,8 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: 'BioHub | Premium Biology Learning Management System',
-  description: 'Expert Biology coaching for Classes 9-12 and NEET aspirants. Online and offline batches.',
+  description:
+    'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online and offline batches.',
   icons: {
     icon: '/images/biohub-logo.jpg?v=2',
     apple: '/images/biohub-logo.jpg?v=2',

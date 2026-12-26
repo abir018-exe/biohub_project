@@ -30,8 +30,8 @@ import {
 } from '@/components/ui/bio-decorations';
 
 const STATS = [
-  { value: '10+', label: 'Years of Excellence', icon: Award },
-  { value: '5000+', label: 'Students Mentored', icon: Users },
+  { value: '10', label: 'Years of Excellence', icon: Award },
+  { value: '500+', label: 'Students Mentored', icon: Users },
   { value: '92%', label: 'NEET Selection Rate', icon: Medal },
   { value: '2', label: 'Learning Modes', icon: Layers },
 ];
@@ -200,7 +200,7 @@ export default function HomePage() {
                   </h1>
 
                   <p className="text-base sm:text-lg lg:text-xl text-white/80 max-w-2xl leading-relaxed">
-                    Premium Biology coaching for Classes 9-12 and NEET aspirants.{' '}
+                    Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology.{' '}
                     <span className="font-semibold text-white">Online &amp; offline batches</span> with chapter-wise learning,
                     AI-powered mock tests, and 1:1 personalized mentorship.
                   </p>
@@ -592,7 +592,7 @@ export default function HomePage() {
                       <div>
                         <p className="font-heading font-bold text-white text-lg">Sourav Gunin</p>
                         <p className="text-white/80 text-xs sm:text-sm">
-                          M.Sc., Ph.D. (Biology) · 10+ Years Experience
+                          B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing)
                         </p>
                       </div>
                     </div>
@@ -600,7 +600,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="hidden sm:flex absolute -bottom-5 -right-5 rounded-2xl bg-navy text-white px-5 py-4 shadow-elevated border border-white/10 items-center gap-3 animate-float">
-                  <span className="font-heading font-extrabold text-2xl text-lime tabular-nums">5000+</span>
+                  <span className="font-heading font-extrabold text-2xl text-lime tabular-nums">500+</span>
                   <span className="text-xs text-white/80 leading-tight">
                     Students
                     <br />
@@ -616,10 +616,10 @@ export default function HomePage() {
                 </div>
                 <h2 className="heading-lg text-navy mb-2">Sourav Gunin</h2>
                 <p className="text-primary font-semibold text-sm mb-4">
-                  M.Sc., Ph.D. (Biology) · 10+ Years Teaching Experience
+                  B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing) · 10 Years Teaching Experience
                 </p>
                 <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8 max-w-2xl">
-                  Dedicated Biology educator with over a decade of experience, specializing in school Biology (Classes 9-12) and NEET preparation. Committed to concept-driven learning and helping every student achieve their medical dreams.
+                  Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online &amp; offline batches with chapter-wise learning, AI-powered mock tests, and 1:1 personalized mentorship.
                 </p>
 
                 <div className="grid sm:grid-cols-2 gap-4">

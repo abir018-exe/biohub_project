@@ -20,7 +20,9 @@ export function TeacherSection() {
                   </div>
                   <div>
                     <p className="font-heading font-bold text-white text-lg">Sourav Gunin</p>
-                    <p className="text-white/80 text-sm">M.Sc., Ph.D. (Biology) · 10+ Years Experience</p>
+                    <p className="text-white/80 text-xs sm:text-sm">
+                      B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing)
+                    </p>
                   </div>
                 </div>
               </div>
@@ -39,7 +41,7 @@ export function TeacherSection() {
                 <Users className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-heading font-extrabold text-white leading-none">5000+</p>
+                <p className="font-heading font-extrabold text-white leading-none">500+</p>
                 <p className="text-xs text-white/75 mt-0.5">Students Mentored</p>
               </div>
             </div>
@@ -51,9 +53,11 @@ export function TeacherSection() {
               Meet Your Mentor
             </div>
             <h2 className="heading-lg text-navy mb-2">Sourav Gunin</h2>
-            <p className="text-primary font-semibold text-sm mb-4">M.Sc., Ph.D. (Biology) · 10+ Years Teaching Experience</p>
+            <p className="text-primary font-semibold text-sm mb-4">
+              B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing) · 10 Years Teaching Experience
+            </p>
             <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
-              Dedicated Biology educator with over a decade of experience, specializing in school Biology (Classes 9-12) and NEET preparation. Committed to concept-driven learning and helping every student achieve their medical dreams.
+              Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online &amp; offline batches with chapter-wise learning, AI-powered mock tests, and 1:1 personalized mentorship.
             </p>
             <div className="grid sm:grid-cols-2 gap-4">
               {[

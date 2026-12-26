@@ -18,7 +18,7 @@ const NAV_LINKS = [
 const TEACHER_CONTACT = {
   phone: '877 756 7597',
   email: 'souravgunin10@gmail.com',
-  address: '123 Education Street, Bio City, State 123456',
+  address: 'Tentulia-Hakimpur Road, Tentulia, North 24 Pgs, WB, 743286',
 };
 
 export function PublicNavbar() {

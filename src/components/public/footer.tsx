@@ -7,7 +7,7 @@ import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 const TEACHER_CONTACT = {
   phone: '877 756 7597',
   email: 'souravgunin10@gmail.com',
-  address: '123 Education Street, Bio City, State 123456',
+  address: 'Tentulia-Hakimpur Road, Tentulia, North 24 Pgs, WB, 743286',
 };
 
 const SOCIAL_LINKS = [
@@ -51,7 +51,7 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-white/70 text-sm leading-relaxed max-w-xs mb-7">
-              Premium Biology learning for Classes 9-12 and NEET aspirants. Online and offline coaching with expert guidance.
+              Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online and offline coaching with expert guidance.
             </p>
             <div className="flex gap-2.5">
               {SOCIAL_LINKS.map((social) => (
@@ -156,7 +156,7 @@ export function Footer() {
                 </div>
                 <div>
                   <p className="font-semibold text-white">{TEACHER_CONTACT.phone}</p>
-                  <p className="text-xs text-white/60">Mon-Sat, 9AM-7PM IST</p>
+                  <p className="text-xs text-white/60">Mon-Sat, 9AM-9PM IST</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">
