@@ -57,7 +57,7 @@ export function TeacherSection() {
               B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing) · 10 Years Teaching Experience
             </p>
             <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
-              Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online &amp; offline batches with chapter-wise learning, AI-powered mock tests, and 1:1 personalized mentorship.
+              Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online &amp; offline batches with chapter-wise learning, mock tests, and 1:1 personalized mentorship.
             </p>
             <div className="grid sm:grid-cols-2 gap-4">
               {[

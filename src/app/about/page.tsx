@@ -10,7 +10,7 @@ const TEACHER = {
   experience: '10 Years',
   studentsTaught: '500+',
   successRate: '92%',
-  bio: 'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online & offline batches with chapter-wise learning, AI-powered mock tests, and 1:1 personalized mentorship.',
+  bio: 'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online & offline batches with chapter-wise learning, mock tests, and 1:1 personalized mentorship.',
 };
 
 export default function AboutPage() {

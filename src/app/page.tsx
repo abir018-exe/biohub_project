@@ -32,7 +32,7 @@ import {
 const STATS = [
   { value: '10', label: 'Years of Excellence', icon: Award },
   { value: '500+', label: 'Students Mentored', icon: Users },
-  { value: '92%', label: 'NEET Selection Rate', icon: Medal },
+  { value: '4.7/5', label: 'Ratings', icon: Star },
   { value: '2', label: 'Learning Modes', icon: Layers },
 ];
 
@@ -202,7 +202,7 @@ export default function HomePage() {
                   <p className="text-base sm:text-lg lg:text-xl text-white/80 max-w-2xl leading-relaxed">
                     Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology.{' '}
                     <span className="font-semibold text-white">Online &amp; offline batches</span> with chapter-wise learning,
-                    AI-powered mock tests, and 1:1 personalized mentorship.
+                    mock tests, and 1:1 personalized mentorship.
                   </p>
 
                   <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
@@ -619,7 +619,7 @@ export default function HomePage() {
                   B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing) · 10 Years Teaching Experience
                 </p>
                 <p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8 max-w-2xl">
-                  Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online &amp; offline batches with chapter-wise learning, AI-powered mock tests, and 1:1 personalized mentorship.
+                  Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online &amp; offline batches with chapter-wise learning, mock tests, and 1:1 personalized mentorship.
                 </p>
 
                 <div className="grid sm:grid-cols-2 gap-4">
