@@ -5,10 +5,10 @@ import { Phone, Mail, MapPin, Clock, MessageSquare } from 'lucide-react';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 
 const TEACHER_CONTACT = {
-  phone: '877 756 7597',
+  phone: '8777567597',
   email: 'souravgunin10@gmail.com',
-  address: '123 Education Street, Bio City, State 123456',
-  hours: 'Mon–Sat, 9:00 AM – 6:00 PM',
+  address: 'Tentulia-Hakimpur Road, Tentulia, North 24 Pgs, WB, 743286',
+  hours: 'Mon–Sat, 9:00 AM – 9:00 PM',
 };
 
 export default function ContactPage() {

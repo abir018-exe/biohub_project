@@ -6,11 +6,11 @@ import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 
 const TEACHER = {
   name: 'Sourav Gunin',
-  qualifications: 'M.Sc., Ph.D. (Biology)',
-  experience: '10+ Years',
-  studentsTaught: '5000+',
+  qualifications: 'B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing)',
+  experience: '10 Years',
+  studentsTaught: '500+',
   successRate: '92%',
-  bio: 'Dedicated Biology educator specializing in school Biology (Classes 9–12) and NEET preparation. Committed to concept-driven learning, personalized mentorship, and student success through both online and offline coaching.',
+  bio: 'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online & offline batches with chapter-wise learning, AI-powered mock tests, and 1:1 personalized mentorship.',
 };
 
 export default function AboutPage() {
