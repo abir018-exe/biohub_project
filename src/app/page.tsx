@@ -232,29 +232,24 @@ export default function HomePage() {
                 <div className="lg:col-span-5 relative animate-in delay-200">
                   <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-navy/60 shadow-2xl">
                     <img
-                      src="https://images.unsplash.com/photo-1576086213369-97a306d36557?auto=format&fit=crop&w=900&q=80"
-                      alt="Biology microscopy and cellular research"
-                      className="w-full h-[210px] sm:h-[300px] lg:h-[360px] object-cover opacity-90"
+                      src="/images/sourav-gunin.webp"
+                      alt="Sourav Gunin"
+                      className="w-full h-[300px] sm:h-[360px] lg:h-[400px] object-cover object-top"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
-                    <div className="absolute bottom-4 left-4 right-4 rounded-xl bg-white/95 backdrop-blur-md p-4 text-navy shadow-lg border border-white">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-primary-light flex items-center justify-center text-primary shrink-0">
-                            <Microscope className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                              Academic Track
-                            </p>
-                            <p className="font-heading font-bold text-sm text-navy">
-                              Classes 9–12 &amp; NEET Biology
-                            </p>
-                          </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent" />
+                    <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 rounded-xl bg-white/95 backdrop-blur-md p-3.5 sm:p-4 text-navy shadow-lg border border-white">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-lime flex items-center justify-center text-navy shrink-0 mt-0.5">
+                          <Microscope className="w-5 h-5" />
                         </div>
-                        <span className="px-2.5 py-1 rounded-full bg-lime text-navy text-xs font-bold shrink-0">
-                          92% Rate
-                        </span>
+                        <div className="min-w-0">
+                          <p className="font-heading font-bold text-sm sm:text-base text-navy leading-tight">
+                            Sourav Gunin
+                          </p>
+                          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground mt-1 leading-relaxed">
+                            B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing)
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
