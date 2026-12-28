@@ -195,8 +195,8 @@ export default function HomePage() {
                   </div>
 
                   <h1 className="heading-xl text-white text-balance">
-                    BioHub - Evolution of Knowledge,{' '}
-                    <span className="gradient-text-hero">Revolution in Learning.</span>
+                    BioHub{' '}
+                    <span className="gradient-text-hero">Evolution of Knowledge, Revolution in Learning.</span>
                   </h1>
 
                   <p className="text-base sm:text-lg lg:text-xl text-white/80 max-w-2xl leading-relaxed">
