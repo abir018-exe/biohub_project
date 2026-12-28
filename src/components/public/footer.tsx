@@ -20,7 +20,7 @@ const SOCIAL_LINKS = [
 const FOOTER_LINKS = {
   Platform: ['Home', 'About', 'Courses', 'Methodology', 'Features', 'Contact'],
   Students: ['Student Login', 'Registration', 'Dashboard', 'My Courses', 'Mock Tests', 'Results'],
-  Legal: ['Privacy Policy', 'Terms of Service', 'Refund Policy', 'Admission Policy'],
+  Legal: ['Privacy Policy', 'Terms of Service', 'Admission Policy'],
   Resources: ['Blog', 'FAQ', 'Study Materials', 'NEET Syllabus', 'Exam Calendar'],
 };
 
@@ -179,11 +179,9 @@ export function Footer() {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <p>© {new Date().getFullYear()} BioHub Biology LMS. All rights reserved.</p>
             <div className="flex items-center gap-3">
-              <Link href="/privacy-policy" prefetch={false} className="hover:text-lime transition-colors">Privacy Policy</Link>
+              <Link href="/privacy" prefetch={false} className="hover:text-lime transition-colors">Privacy Policy</Link>
               <span className="text-white/20">•</span>
-              <Link href="/terms-of-service" prefetch={false} className="hover:text-lime transition-colors">Terms of Service</Link>
-              <span className="text-white/20">•</span>
-              <Link href="/refund-policy" prefetch={false} className="hover:text-lime transition-colors">Refund Policy</Link>
+              <Link href="/terms" prefetch={false} className="hover:text-lime transition-colors">Terms of Service</Link>
             </div>
           </div>
           <div className="flex items-center gap-3">
