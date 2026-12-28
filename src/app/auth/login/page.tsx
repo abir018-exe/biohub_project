@@ -1,5 +1,7 @@
 'use client';
 
+import { GoogleLoginSection } from '@/components/auth/google-login-button';
+
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -296,6 +298,8 @@ export default function LoginPage() {
                   : 'Sign in as Student'}
               </Button>
             </form>
+
+            {!isAdminPortal && <GoogleLoginSection disabled={isLoading} />}
 
             {!isAdminPortal ? (
               <p className="text-sm text-muted-foreground text-center mt-8 pt-6 border-t border-border/70">
