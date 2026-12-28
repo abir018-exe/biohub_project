@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PublicNavbar, ContactInfoBar } from '@/components/public/navbar';
 import { Footer } from '@/components/public/footer';
-import { ArrowRight, BookOpen, Users, Trophy, Monitor, Microscope, GraduationCap } from 'lucide-react';
+import { ArrowRight, BookOpen, Users, Star, Monitor, Microscope, GraduationCap } from 'lucide-react';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 
 const TEACHER = {
@@ -9,7 +9,7 @@ const TEACHER = {
   qualifications: 'B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing)',
   experience: '10 Years',
   studentsTaught: '500+',
-  successRate: '92%',
+  rating: '4.7/5',
   bio: 'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online & offline batches with chapter-wise learning, mock tests, and 1:1 personalized mentorship.',
 };
 
@@ -69,7 +69,7 @@ export default function AboutPage() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <StatItem label="Teaching Experience" value={TEACHER.experience} icon={<BookOpen className="w-5 h-5" />} />
                   <StatItem label="Students Taught" value={TEACHER.studentsTaught} icon={<Users className="w-5 h-5" />} />
-                  <StatItem label="Selection Success Rate" value={TEACHER.successRate} icon={<Trophy className="w-5 h-5" />} />
+                  <StatItem label="Ratings" value={TEACHER.rating} icon={<Star className="w-5 h-5" />} />
                   <StatItem label="Learning Modes" value="Online + Offline" icon={<Monitor className="w-5 h-5" />} />
                 </div>
 

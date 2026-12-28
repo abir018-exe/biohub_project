@@ -1,4 +1,4 @@
-import { Microscope, Medal, Users, Clock, Video, BookOpen, ShieldCheck, Award, GraduationCap } from 'lucide-react';
+import { Microscope, Star, Users, Clock, Video, BookOpen, ShieldCheck, Award, GraduationCap } from 'lucide-react';
 
 export function TeacherSection() {
   return (
@@ -29,11 +29,11 @@ export function TeacherSection() {
             </div>
             <div className="hidden sm:flex absolute -top-4 -right-4 bg-white rounded-2xl p-4 border border-border shadow-elevated items-center gap-3 animate-float">
               <div className="w-10 h-10 rounded-xl bg-primary-light flex items-center justify-center text-primary">
-                <Medal className="w-5 h-5" />
+                <Star className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-heading font-extrabold text-navy leading-none">92%</p>
-                <p className="text-xs text-muted-foreground mt-0.5">Selection Rate</p>
+                <p className="font-heading font-extrabold text-navy leading-none">4.7/5</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Ratings</p>
               </div>
             </div>
             <div className="hidden sm:flex absolute -bottom-4 -right-4 bg-navy text-white rounded-2xl p-4 border border-white/10 shadow-elevated items-center gap-3">
