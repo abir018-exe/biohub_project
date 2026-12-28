@@ -66,12 +66,13 @@ export function BioHubSpinner({
 
 export function HeroPageLoader() {
   return (
-    <div className="min-h-[65vh] w-full flex flex-col items-center justify-center px-4 py-16">
-      <div className="rounded-3xl bg-white/95 border border-border/80 shadow-elevated px-8 py-7 flex flex-col items-center text-center gap-3 max-w-xs w-full">
-        <BioHubSpinner size="lg" label="Loading BioHub" />
-        <p className="text-xs text-muted-foreground">
-          Preparing your learning workspace...
-        </p>
+    <div className="min-h-[38vh] w-full flex flex-col items-center justify-center px-4 py-8">
+      <div className="rounded-2xl bg-white/95 border border-border/80 shadow-card px-6 py-5 flex items-center gap-3.5">
+        <BioHubSpinner size="sm" />
+        <div>
+          <p className="font-heading font-bold text-sm text-navy">Loading BioHub</p>
+          <p className="text-xs text-muted-foreground">Just a moment...</p>
+        </div>
       </div>
     </div>
   );

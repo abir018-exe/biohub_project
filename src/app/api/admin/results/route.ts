@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { recalculateRanksForTest, serializeAttempt } from '@/lib/admin-helpers';
@@ -199,6 +200,7 @@ export async function PATCH(req: Request) {
       await recalculateRanksForTest(attempt.testId);
     }
 
+    revalidatePath('/');
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('Admin results PATCH error:', error);
@@ -225,6 +227,7 @@ export async function DELETE(req: Request) {
     await prisma.testAttempt.delete({ where: { id } });
     await recalculateRanksForTest(existing.testId);
 
+    revalidatePath('/');
     return NextResponse.json({ success: true });
   } catch (error: any) {
     console.error('Admin results DELETE error:', error);

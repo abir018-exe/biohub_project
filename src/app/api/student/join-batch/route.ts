@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
 import { isStudentProfileComplete } from '@/lib/student-profile';
@@ -89,6 +90,7 @@ export async function POST(req: Request) {
 
     await syncStudentBatchFees(dbUser.id);
 
+    revalidatePath('/enrolled-students');
     const hasFee = Number(batch.fee ?? batch.course?.price ?? 0) > 0;
 
     return NextResponse.json({

@@ -42,32 +42,32 @@ export function NavigationLoader() {
     hideTimerRef.current = setTimeout(() => {
       setBarVisible(false);
       setProgress(0);
-    }, 240);
+    }, 110);
   }, [clearTimers]);
 
   const startNavigation = useCallback(
     (withOverlay: boolean) => {
       clearTimers();
       setBarVisible(true);
-      setProgress(18);
+      setProgress(38);
 
       trickleRef.current = setInterval(() => {
         setProgress((prev) => {
-          if (prev >= 88) return prev;
-          const step = prev < 45 ? 12 : prev < 70 ? 6 : 2;
-          return Math.min(88, prev + step);
+          if (prev >= 92) return prev;
+          const step = prev < 65 ? 16 : 6;
+          return Math.min(92, prev + step);
         });
-      }, 140);
+      }, 80);
 
       if (withOverlay) {
         overlayTimerRef.current = setTimeout(() => {
           setOverlayVisible(true);
-        }, 110);
+        }, 650);
       }
 
       failsafeRef.current = setTimeout(() => {
         finishLoading();
-      }, 8000);
+      }, 3500);
     },
     [clearTimers, finishLoading]
   );
@@ -99,7 +99,7 @@ export function NavigationLoader() {
       // Hash-only section shift inside current page (e.g. Hero navbar #courses / #features)
       if (rawHref.startsWith('#')) {
         startNavigation(false);
-        setTimeout(() => finishLoading(), 360);
+        setTimeout(() => finishLoading(), 140);
         return;
       }
 
@@ -111,7 +111,7 @@ export function NavigationLoader() {
         if (dest.pathname === window.location.pathname && dest.search === window.location.search) {
           if (dest.hash && dest.hash !== window.location.hash) {
             startNavigation(false);
-            setTimeout(() => finishLoading(), 360);
+            setTimeout(() => finishLoading(), 140);
           }
           return;
         }
@@ -129,7 +129,7 @@ export function NavigationLoader() {
 
     const handlePulse = () => {
       startNavigation(false);
-      setTimeout(() => finishLoading(), 280);
+      setTimeout(() => finishLoading(), 120);
     };
 
     document.addEventListener('click', handleClick, true);
@@ -163,15 +163,12 @@ export function NavigationLoader() {
         </div>
       )}
 
-      {/* Branded floating BioHub orbital loader for slower page/SSR shifts */}
+      {/* Lightweight floating indicator only for slow SSR transitions (>650ms) */}
       {overlayVisible && (
-        <div className="fixed inset-0 z-[110] pointer-events-none flex items-center justify-center bg-navy/[0.08] backdrop-blur-[1.5px] transition-opacity duration-200">
-          <div className="rounded-3xl bg-white/95 border border-primary/15 shadow-elevated px-7 py-5 flex items-center gap-4 animate-tab-in">
-            <BioHubSpinner size="md" />
-            <div>
-              <div className="font-heading font-extrabold text-sm text-navy">BioHub LMS</div>
-              <div className="text-xs text-muted-foreground font-medium">Loading view...</div>
-            </div>
+        <div className="fixed bottom-5 right-5 z-[110] pointer-events-none">
+          <div className="rounded-2xl bg-white/95 border border-primary/15 shadow-elevated px-4 py-2.5 flex items-center gap-3 animate-tab-in">
+            <BioHubSpinner size="sm" />
+            <div className="text-xs font-heading font-bold text-navy">Loading...</div>
           </div>
         </div>
       )}

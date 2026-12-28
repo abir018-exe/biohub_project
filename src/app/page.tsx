@@ -35,7 +35,7 @@ import {
   CellOrganelleRings,
 } from '@/components/ui/bio-decorations';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 const STATS = [
   { value: '10', label: 'Years of Excellence', icon: Award },
@@ -249,7 +249,7 @@ export default async function HomePage() {
               <DnaHelixIllustration className="hidden lg:block absolute right-8 top-4 w-48 h-80 opacity-20 pointer-events-none" />
 
               <div className="relative grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <div className="lg:col-span-7 space-y-7 animate-in">
+                <div className="lg:col-span-7 space-y-7">
                   <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-semibold backdrop-blur-sm">
                     <span className="w-2 h-2 rounded-full bg-lime animate-pulse-soft" />
                     <Leaf className="w-4 h-4 text-lime shrink-0" />
@@ -303,11 +303,13 @@ export default async function HomePage() {
                 </div>
 
                 {/* Right Visual Showcase */}
-                <div className="lg:col-span-5 relative animate-in delay-200">
+                <div className="lg:col-span-5 relative">
                   <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-navy/60 shadow-2xl">
                     <img
                       src="/images/sourav-gunin.webp"
                       alt="Sourav Gunin"
+                      fetchPriority="high"
+                      decoding="async"
                       className="w-full h-[300px] sm:h-[360px] lg:h-[400px] object-cover object-top"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent" />

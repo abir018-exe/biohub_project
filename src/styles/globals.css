@@ -161,13 +161,13 @@
   }
 
   .animate-in {
-    animation: animate-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: animate-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes animate-in {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -176,7 +176,7 @@
   }
 
   .animate-tab-in {
-    animation: animate-tab-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: animate-tab-in 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes animate-tab-in {
@@ -206,11 +206,11 @@
   }
 
   .animate-bio-orbit {
-    animation: bio-orbit 1.15s linear infinite;
+    animation: bio-orbit 0.65s linear infinite;
   }
 
   .animate-bio-orbit-reverse {
-    animation: bio-orbit-reverse 1.6s linear infinite;
+    animation: bio-orbit-reverse 0.9s linear infinite;
   }
 
   .bio-skeleton {
@@ -221,14 +221,14 @@
       hsl(216 25% 92%) 100%
     );
     background-size: 200% 100%;
-    animation: bio-shimmer 1.5s ease-in-out infinite;
+    animation: bio-shimmer 0.95s ease-in-out infinite;
   }
 
-  .delay-100 { animation-delay: 80ms; }
-  .delay-200 { animation-delay: 160ms; }
-  .delay-300 { animation-delay: 240ms; }
-  .delay-400 { animation-delay: 320ms; }
-  .delay-500 { animation-delay: 400ms; }
+  .delay-100 { animation-delay: 30ms; }
+  .delay-200 { animation-delay: 60ms; }
+  .delay-300 { animation-delay: 80ms; }
+  .delay-400 { animation-delay: 100ms; }
+  .delay-500 { animation-delay: 120ms; }
 
   .hover-lift {
     @apply transition-all duration-300 ease-out;

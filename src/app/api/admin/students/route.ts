@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hashPassword } from '@/lib/hash';
@@ -178,6 +179,7 @@ export async function POST(req: Request) {
       await syncStudentBatchFees(user.id);
     }
 
+    revalidatePath('/enrolled-students');
     return NextResponse.json({ success: true, user }, { status: 201 });
   } catch (error) {
     console.error('Create student error:', error);
