@@ -305,7 +305,7 @@ export default function LoginPage() {
               <p className="text-sm text-muted-foreground text-center mt-8 pt-6 border-t border-border/70">
                 Don&apos;t have an account?{' '}
                 <Link href="/auth/register" prefetch={false} className="text-primary font-bold hover:underline">
-                  Register for admission
+                  Register Now
                 </Link>
               </p>
             ) : (

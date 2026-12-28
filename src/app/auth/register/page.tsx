@@ -42,10 +42,10 @@ export default function RegisterPage() {
             <div className="relative">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-lime text-[11px] font-bold uppercase tracking-wider mb-2">
                 <Sparkles className="w-3 h-3" />
-                Admission Portal
+                Registration Portal
               </div>
               <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white">
-                Student Registration
+                User Registration
               </h1>
               <p className="text-sm text-white/80 mt-1">
                 Create your student account quickly using Google
