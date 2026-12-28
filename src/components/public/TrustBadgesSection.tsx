@@ -1,9 +1,9 @@
-import { ShieldCheck, BookOpen, Medal, Users } from 'lucide-react';
+import { BookOpen, Medal, GraduationCap, Users } from 'lucide-react';
 
 const TRUST_BADGES = [
-  { icon: ShieldCheck, text: 'Money-back guarantee', desc: 'Risk-free enrollment' },
   { icon: BookOpen, text: 'Lifetime access', desc: 'All materials forever' },
   { icon: Medal, text: 'Completion certificate', desc: 'Verified credential' },
+  { icon: GraduationCap, text: 'Student network', desc: 'Peer study community' },
   { icon: Users, text: 'Alumni network', desc: 'Connect with achievers' },
 ];
 

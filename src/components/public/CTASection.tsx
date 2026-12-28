@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight, ShieldCheck, BookOpen, Medal } from 'lucide-react';
+import { ArrowRight, BookOpen, Medal, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 
 const TRUST_BADGES = [
-  { icon: ShieldCheck, text: 'Money-back guarantee' },
   { icon: BookOpen, text: 'Lifetime access' },
   { icon: Medal, text: 'Completion certificate' },
+  { icon: GraduationCap, text: 'Student network' },
 ];
 
 export function CTASection() {

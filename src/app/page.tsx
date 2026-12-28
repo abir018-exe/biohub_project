@@ -164,9 +164,9 @@ const TESTIMONIALS = [
 ];
 
 const TRUST_BADGES = [
-  { icon: ShieldCheck, text: 'Money-back guarantee', desc: 'Risk-free enrollment' },
   { icon: BookOpen, text: 'Lifetime access', desc: 'All materials forever' },
   { icon: Medal, text: 'Completion certificate', desc: 'Verified credential' },
+  { icon: GraduationCap, text: 'Student network', desc: 'Peer study community' },
   { icon: Users, text: 'Alumni network', desc: 'Connect with achievers' },
 ];
 
@@ -718,16 +718,16 @@ export default function HomePage() {
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-6 text-white/75 text-xs sm:text-sm">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-lime" />
-                    <span>Money-back guarantee</span>
-                  </div>
-                  <div className="flex items-center gap-2">
                     <BookOpen className="w-4 h-4 text-skycyan" />
                     <span>Lifetime access to materials</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Medal className="w-4 h-4 text-lime" />
                     <span>Completion certificate</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-skycyan" />
+                    <span>Student network</span>
                   </div>
                 </div>
               </div>
