@@ -269,7 +269,7 @@ export default async function HomePage() {
                     mock tests, and 1:1 personalized mentorship.
                   </p>
 
-                  <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3.5 pt-2">
                     <Link href="/auth/register">
                       <Button
                         variant="accent"
@@ -287,6 +287,16 @@ export default async function HomePage() {
                         className="w-full sm:w-auto h-13 px-7 rounded-xl border-white/25 bg-white/10 text-white hover:bg-white hover:text-navy hover:border-white"
                       >
                         Explore Programs
+                      </Button>
+                    </Link>
+                    <Link href="/enrolled-students">
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="w-full sm:w-auto h-13 px-6 rounded-xl border-white/25 bg-white/10 text-white hover:bg-white hover:text-navy hover:border-white gap-2"
+                      >
+                        <Users className="w-4 h-4 text-lime" />
+                        <span>Enrolled Students</span>
                       </Button>
                     </Link>
                   </div>
