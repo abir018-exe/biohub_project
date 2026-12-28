@@ -84,12 +84,7 @@ export default async function StudentDashboardLayout({
               initialIsComplete={isComplete}
               batches={batchOptions}
             >
-              <StudentContentShield
-                studentName={profileSnapshot.name}
-                studentEmail={profileSnapshot.email}
-              >
-                {children}
-              </StudentContentShield>
+              <StudentContentShield>{children}</StudentContentShield>
             </StudentProfileProvider>
           </div>
         </main>
