@@ -194,9 +194,11 @@ export default function HomePage() {
                     <span>Admissions Open for 2024-25 Batch · Early Bird Discount Available</span>
                   </div>
 
-                  <h1 className="heading-xl text-white text-balance">
-                    BioHub{' '}
-                    <span className="gradient-text-hero">Evolution of Knowledge, Revolution in Learning.</span>
+                  <h1 className="font-heading tracking-tight">
+                    <span className="block heading-xl text-white">BioHub</span>
+                    <span className="block mt-2.5 text-lg sm:text-xl lg:text-[1.22rem] xl:text-[1.52rem] font-bold leading-snug gradient-text-hero md:whitespace-nowrap">
+                      Evolution of Knowledge, Revolution in Learning.
+                    </span>
                   </h1>
 
                   <p className="text-base sm:text-lg lg:text-xl text-white/80 max-w-2xl leading-relaxed">
