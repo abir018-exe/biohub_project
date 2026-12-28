@@ -213,93 +213,93 @@ export default function LoginPage() {
               <p className="text-sm text-muted-foreground mt-1">
                 {isAdminPortal
                   ? 'Sign in to your admin or faculty account'
-                  : 'Sign in to your student account'}
+                  : 'Sign in with Google to access your student account'}
               </p>
             </div>
 
-            {error && (
-              <div className="mb-5 p-3.5 rounded-xl bg-destructive-light border border-destructive/25 text-destructive text-sm font-medium">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder={isAdminPortal ? 'admin@biohub.in' : 'name@example.com'}
-                    {...register('email')}
-                    className={`pl-10 ${errors.email ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
-                  />
-                </div>
-                {errors.email && (
-                  <p className="text-destructive text-xs font-medium">{errors.email.message}</p>
+            {isAdminPortal ? (
+              <>
+                {error && (
+                  <div className="mb-5 p-3.5 rounded-xl bg-destructive-light border border-destructive/25 text-destructive text-sm font-medium">
+                    {error}
+                  </div>
                 )}
-              </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                  >
-                    {showPassword ? (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5" /> Hide
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-3.5 h-3.5" /> Show
-                      </>
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address</Label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5" />
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="admin@biohub.in"
+                        {...register('email')}
+                        className={`pl-10 ${errors.email ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+                      />
+                    </div>
+                    {errors.email && (
+                      <p className="text-destructive text-xs font-medium">{errors.email.message}</p>
                     )}
-                  </button>
-                </div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5" />
-                  <Input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="••••••••"
-                    {...register('password')}
-                    className={`pl-10 ${errors.password ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
-                  />
-                </div>
-                {errors.password && (
-                  <p className="text-destructive text-xs font-medium">{errors.password.message}</p>
-                )}
-              </div>
+                  </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer text-muted-foreground">
-                  <input type="checkbox" className="w-4 h-4 rounded border-input text-primary focus:ring-primary" />
-                  <span>Remember me</span>
-                </label>
-                <Link href="/auth/forgot-password" prefetch={false} className="text-primary font-semibold hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password">Password</Label>
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      >
+                        {showPassword ? (
+                          <>
+                            <EyeOff className="w-3.5 h-3.5" /> Hide
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="w-3.5 h-3.5" /> Show
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5" />
+                      <Input
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="••••••••"
+                        {...register('password')}
+                        className={`pl-10 ${errors.password ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+                      />
+                    </div>
+                    {errors.password && (
+                      <p className="text-destructive text-xs font-medium">{errors.password.message}</p>
+                    )}
+                  </div>
 
-              <Button
-                type="submit"
-                variant={isAdminPortal ? 'secondary' : 'default'}
-                className="w-full h-11 text-sm font-bold"
-                disabled={isLoading}
-              >
-                {isLoading
-                  ? 'Signing in...'
-                  : isAdminPortal
-                  ? 'Sign in to Admin Panel'
-                  : 'Sign in as Student'}
-              </Button>
-            </form>
+                  <div className="flex items-center justify-between text-sm">
+                    <label className="flex items-center gap-2 cursor-pointer text-muted-foreground">
+                      <input type="checkbox" className="w-4 h-4 rounded border-input text-primary focus:ring-primary" />
+                      <span>Remember me</span>
+                    </label>
+                    <Link href="/auth/forgot-password" prefetch={false} className="text-primary font-semibold hover:underline">
+                      Forgot password?
+                    </Link>
+                  </div>
 
-            {!isAdminPortal && <GoogleLoginSection disabled={isLoading} />}
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    className="w-full h-11 text-sm font-bold"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? 'Signing in...' : 'Sign in to Admin Panel'}
+                  </Button>
+                </form>
+              </>
+            ) : (
+              <GoogleLoginSection disabled={isLoading} />
+            )}
 
             {!isAdminPortal ? (
               <p className="text-sm text-muted-foreground text-center mt-8 pt-6 border-t border-border/70">
