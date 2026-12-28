@@ -43,6 +43,47 @@ export function validateGoogleDriveUrl(raw: string): string | null {
 }
 
 /**
+ * Converts a Google Drive, Docs, Slides, or Sheets URL into an embeddable preview URL.
+ */
+export function getGoogleDriveEmbedUrl(raw: string): string | null {
+  const url = parseHttpUrl(raw);
+  if (!url) return null;
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+
+  if (host === 'drive.google.com') {
+    const fileMatch = url.pathname.match(/\/file\/d\/([^/]+)/);
+    if (fileMatch?.[1]) {
+      return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+    }
+    const folderMatch = url.pathname.match(/\/drive\/folders\/([^/]+)/);
+    if (folderMatch?.[1]) {
+      return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
+    }
+    const queryId = url.searchParams.get('id');
+    if (queryId) {
+      return `https://drive.google.com/file/d/${queryId}/preview`;
+    }
+  }
+
+  if (host === 'docs.google.com') {
+    const presentationMatch = url.pathname.match(/\/presentation\/d\/([^/]+)/);
+    if (presentationMatch?.[1]) {
+      return `https://docs.google.com/presentation/d/${presentationMatch[1]}/preview`;
+    }
+    const docMatch = url.pathname.match(/\/document\/d\/([^/]+)/);
+    if (docMatch?.[1]) {
+      return `https://docs.google.com/document/d/${docMatch[1]}/preview`;
+    }
+    const sheetMatch = url.pathname.match(/\/spreadsheets\/d\/([^/]+)/);
+    if (sheetMatch?.[1]) {
+      return `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/preview`;
+    }
+  }
+
+  return url.toString();
+}
+
+/**
  * Extracts a YouTube video ID from standard watch, youtu.be, shorts, live, or embed URLs.
  */
 export function getYouTubeVideoId(raw: string): string | null {
