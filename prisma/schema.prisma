@@ -678,3 +678,23 @@ model WebsiteSettings {
   value     String?
   updatedAt DateTime @updatedAt
 }
+
+// ============================================================
+// ANNUAL CLASS TOPPERS (CLASSES 9-12)
+// ============================================================
+
+model AnnualTopper {
+  id           String   @id @default(cuid())
+  studentName  String
+  classLevel   String
+  academicYear String   @default("2025-26")
+  rank         Int      @default(1)
+  score        String
+  schoolOrNote String?
+  photoUrl     String?
+  isPublished  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isPublished, classLevel, rank])
+}

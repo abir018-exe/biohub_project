@@ -20,6 +20,7 @@ import {
   Activity,
   Menu,
   X,
+  Trophy,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -51,6 +52,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
   { label: 'Videos', href: '/dashboard/admin/videos', icon: Play },
   { label: 'Mock Tests', href: '/dashboard/admin/mock-tests', icon: ClipboardList },
   { label: 'Results', href: '/dashboard/admin/results', icon: BarChart3 },
+  { label: 'Toppers', href: '/dashboard/admin/toppers', icon: Trophy },
   { label: 'Fees', href: '/dashboard/admin/fees', icon: CreditCard },
   { label: 'Attendance', href: '/dashboard/admin/attendance', icon: Activity },
   { label: 'Notifications', href: '/dashboard/admin/notifications', icon: Bell },
