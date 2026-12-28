@@ -6,6 +6,8 @@ import { createSupabaseRouteClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
+const AUTH_INTENT_COOKIE = 'biohub_auth_intent';
+
 function getOrigin(request: NextRequest): string {
   const forwardedHost = request.headers.get('x-forwarded-host');
   const forwardedProto = request.headers.get('x-forwarded-proto') || 'https';
@@ -15,11 +17,28 @@ function getOrigin(request: NextRequest): string {
   return new URL(request.url).origin;
 }
 
-function redirectWithError(origin: string, message: string): NextResponse {
-  const url = new URL('/auth/login', origin);
-  url.searchParams.set('portal', 'student');
+function redirectWithError(
+  origin: string,
+  intent: 'login' | 'register',
+  message: string
+): NextResponse {
+  const url = new URL(intent === 'register' ? '/auth/register' : '/auth/login', origin);
+  if (intent !== 'register') {
+    url.searchParams.set('portal', 'student');
+  }
   url.searchParams.set('google_error', message);
-  return NextResponse.redirect(url);
+  const response = NextResponse.redirect(url);
+  response.cookies.delete(AUTH_INTENT_COOKIE);
+  return response;
+}
+
+function redirectAlreadyRegistered(origin: string, email: string): NextResponse {
+  const url = new URL('/auth/register', origin);
+  url.searchParams.set('google_status', 'already_registered');
+  url.searchParams.set('email', email);
+  const response = NextResponse.redirect(url);
+  response.cookies.delete(AUTH_INTENT_COOKIE);
+  return response;
 }
 
 export async function GET(request: NextRequest) {
@@ -27,13 +46,22 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
   const oauthError = searchParams.get('error_description') || searchParams.get('error');
+  const authIntent: 'login' | 'register' =
+    searchParams.get('intent') === 'register' ||
+    request.cookies.get(AUTH_INTENT_COOKIE)?.value === 'register'
+      ? 'register'
+      : 'login';
 
   if (oauthError) {
-    return redirectWithError(origin, oauthError);
+    return redirectWithError(origin, authIntent, oauthError);
   }
 
   if (!code) {
-    return redirectWithError(origin, 'Google sign-in did not return an authorization code.');
+    return redirectWithError(
+      origin,
+      authIntent,
+      'Google sign-in did not return an authorization code.'
+    );
   }
 
   try {
@@ -41,7 +69,11 @@ export async function GET(request: NextRequest) {
 
     const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
     if (exchangeError) {
-      return redirectWithError(origin, exchangeError.message || 'Failed to verify Google login.');
+      return redirectWithError(
+        origin,
+        authIntent,
+        exchangeError.message || 'Failed to verify Google login.'
+      );
     }
 
     const {
@@ -52,7 +84,11 @@ export async function GET(request: NextRequest) {
     if (userError || !supabaseUser?.email) {
       await supabase.auth.signOut({ scope: 'local' });
       return applyCookies(
-        redirectWithError(origin, 'Unable to read your Google email address. Please try again.')
+        redirectWithError(
+          origin,
+          authIntent,
+          'Unable to read your Google email address. Please try again.'
+        )
       );
     }
 
@@ -82,15 +118,25 @@ export async function GET(request: NextRequest) {
         return applyCookies(
           redirectWithError(
             origin,
+            authIntent,
             'This email belongs to an Admin or Teacher account. Please use Admin Login.'
           )
         );
       }
 
+      if (authIntent === 'register') {
+        await supabase.auth.signOut({ scope: 'local' });
+        return applyCookies(redirectAlreadyRegistered(origin, normalizedEmail));
+      }
+
       if (!dbUser.isActive) {
         await supabase.auth.signOut({ scope: 'local' });
         return applyCookies(
-          redirectWithError(origin, 'Your account has been deactivated. Please contact admin.')
+          redirectWithError(
+            origin,
+            authIntent,
+            'Your account has been deactivated. Please contact admin.'
+          )
         );
       }
 
@@ -99,7 +145,7 @@ export async function GET(request: NextRequest) {
           where: { id: dbUser.id },
           data: {
             image: avatarUrl,
-            ...( !dbUser.isApproved && !dbUser.password ? { isApproved: true } : {} ),
+            ...(!dbUser.isApproved && !dbUser.password ? { isApproved: true } : {}),
           },
         });
       } else if (!dbUser.isApproved && !dbUser.password) {
@@ -124,7 +170,9 @@ export async function GET(request: NextRequest) {
     const secret = process.env.NEXTAUTH_SECRET;
     if (!secret) {
       await supabase.auth.signOut({ scope: 'local' });
-      return applyCookies(redirectWithError(origin, 'Auth secret is not configured.'));
+      return applyCookies(
+        redirectWithError(origin, authIntent, 'Auth secret is not configured.')
+      );
     }
 
     const jwt = await encode({
@@ -145,6 +193,7 @@ export async function GET(request: NextRequest) {
 
     const response = NextResponse.redirect(new URL('/dashboard/student', origin));
     applyCookies(response);
+    response.cookies.delete(AUTH_INTENT_COOKIE);
 
     const isSecure =
       origin.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
@@ -160,6 +209,10 @@ export async function GET(request: NextRequest) {
     return response;
   } catch (err) {
     console.error('Google auth callback error:', err);
-    return redirectWithError(origin, 'Something went wrong during Google sign-in.');
+    return redirectWithError(
+      origin,
+      authIntent,
+      'Something went wrong during Google sign-in.'
+    );
   }
 }

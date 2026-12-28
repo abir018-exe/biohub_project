@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { AlertCircle, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { AlertCircle, ArrowRight, Info, ShieldCheck } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export function GoogleLoginSection({
@@ -13,20 +14,30 @@ export function GoogleLoginSection({
 }) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState('');
+  const [alreadyRegisteredEmail, setAlreadyRegisteredEmail] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const statusParam = params.get('google_status');
+    const emailParam = params.get('email');
     const errorParam = params.get('google_error');
-    if (errorParam) {
+
+    if (statusParam === 'already_registered') {
+      setAlreadyRegisteredEmail(emailParam || '');
+    } else if (errorParam) {
       setGoogleError(errorParam);
     }
   }, []);
 
   const handleGoogleSignIn = async () => {
     setGoogleError('');
+    setAlreadyRegisteredEmail(null);
     setIsGoogleLoading(true);
 
     try {
+      const secureFlag = window.location.protocol === 'https:' ? '; secure' : '';
+      document.cookie = `biohub_auth_intent=${mode}; path=/; max-age=600; samesite=lax${secureFlag}`;
+
       const supabase = createSupabaseBrowserClient();
       const redirectTo = `${window.location.origin}/auth/callback`;
 
@@ -55,6 +66,36 @@ export function GoogleLoginSection({
 
   return (
     <div className="space-y-4">
+      {alreadyRegisteredEmail !== null && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-300/80 p-4 sm:p-5 space-y-3 shadow-sm">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+              <Info className="w-4 h-4" />
+            </div>
+            <div className="space-y-1">
+              <p className="font-heading font-bold text-sm text-navy">
+                You are already registered
+              </p>
+              <p className="text-xs sm:text-sm text-navy/80 leading-relaxed">
+                {alreadyRegisteredEmail
+                  ? `An account with ${alreadyRegisteredEmail} already exists. Please go to Sign In to access your portal.`
+                  : 'You have already registered with this Google account. Please go to Sign In to continue.'}
+              </p>
+            </div>
+          </div>
+          <div className="pl-11">
+            <Link
+              href="/auth/login?portal=student"
+              prefetch={false}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-xs sm:text-sm font-bold hover:bg-primary/90 transition-colors shadow-sm"
+            >
+              <span>Go to Sign In</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      )}
+
       {googleError && (
         <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-destructive-light border border-destructive/25 text-destructive text-sm font-medium leading-relaxed">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
