@@ -5,6 +5,7 @@ import { isStudentProfileComplete } from '@/lib/student-profile';
 import { StudentSidebar } from '@/components/ui/sidebar';
 import { StudentLiveNotifications } from '@/components/student/live-notifications';
 import { StudentProfileProvider } from '@/components/student/profile-completion-provider';
+import { StudentContentShield } from '@/components/student/content-protection-shield';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,7 +84,12 @@ export default async function StudentDashboardLayout({
               initialIsComplete={isComplete}
               batches={batchOptions}
             >
-              {children}
+              <StudentContentShield
+                studentName={profileSnapshot.name}
+                studentEmail={profileSnapshot.email}
+              >
+                {children}
+              </StudentContentShield>
             </StudentProfileProvider>
           </div>
         </main>

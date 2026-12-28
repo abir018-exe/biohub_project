@@ -399,3 +399,28 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.biohub-protected-content {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.biohub-protected-content input,
+.biohub-protected-content textarea,
+.biohub-protected-content [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media print {
+  html.biohub-protected-route,
+  html.biohub-protected-route body {
+    background: #000000 !important;
+    color: #000000 !important;
+  }
+
+  html.biohub-protected-route body * {
+    display: none !important;
+  }
+}
