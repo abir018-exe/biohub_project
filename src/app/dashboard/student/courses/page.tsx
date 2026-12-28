@@ -3,6 +3,7 @@ import { getPortalSession } from '@/lib/auth';
 import { Card } from '@/components/ui/card';
 import { GraduationCap, Play, Users, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { AvailableBatches } from '@/components/student/available-batches';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,11 +11,44 @@ export default async function StudentCoursesPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
-  const enrollments = await prisma.enrollment.findMany({
-    where: { userId: user.id, isActive: true },
-    include: { batch: true, course: true },
-    orderBy: { enrolledAt: 'desc' },
-  });
+  const [enrollments, activeBatches, dbUser] = await Promise.all([
+    prisma.enrollment.findMany({
+      where: { userId: user.id, isActive: true },
+      include: { batch: true, course: true },
+      orderBy: { enrolledAt: 'desc' },
+    }),
+    prisma.batch.findMany({
+      where: { isActive: true },
+      include: { course: true },
+      orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    }),
+    user.id
+      ? prisma.user.findUnique({
+          where: { id: user.id },
+          select: { preferredBatchId: true },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const joinedBatchIds = Array.from(
+    new Set([
+      ...enrollments.map((e) => e.batchId),
+      ...(dbUser?.preferredBatchId ? [dbUser.preferredBatchId] : []),
+    ])
+  );
+
+  const joinableBatches = activeBatches.map((b) => ({
+    id: b.id,
+    name: b.name,
+    code: b.code,
+    category: b.category,
+    mode: b.mode,
+    description: b.description,
+    location: b.location,
+    fee: b.fee ? Number(b.fee) : b.course?.price ? Number(b.course.price) : null,
+    installments: b.installments,
+    courseName: b.course?.name || null,
+  }));
 
   return (
     <div className="space-y-8 animate-in">
@@ -43,13 +77,15 @@ export default async function StudentCoursesPage() {
             <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
               <GraduationCap className="h-7 w-7" />
             </div>
-            <h3 className="font-heading font-bold text-navy text-lg mb-2">No courses enrolled</h3>
+            <h3 className="font-heading font-bold text-navy text-lg mb-2">No courses enrolled yet</h3>
             <p className="text-muted-foreground text-sm max-w-md mx-auto">
-              You will see your enrolled courses here once your registration is approved.
+              Choose an available batch below or wait for your selected batch to be activated.
             </p>
           </div>
         )}
       </div>
+
+      <AvailableBatches batches={joinableBatches} joinedBatchIds={joinedBatchIds} />
     </div>
   );
 }

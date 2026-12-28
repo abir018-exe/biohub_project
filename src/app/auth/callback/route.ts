@@ -97,7 +97,15 @@ export async function GET(request: NextRequest) {
       if (!dbUser.image && avatarUrl) {
         dbUser = await prisma.user.update({
           where: { id: dbUser.id },
-          data: { image: avatarUrl },
+          data: {
+            image: avatarUrl,
+            ...( !dbUser.isApproved && !dbUser.password ? { isApproved: true } : {} ),
+          },
+        });
+      } else if (!dbUser.isApproved && !dbUser.password) {
+        dbUser = await prisma.user.update({
+          where: { id: dbUser.id },
+          data: { isApproved: true },
         });
       }
     } else {
@@ -107,7 +115,7 @@ export async function GET(request: NextRequest) {
           email: normalizedEmail,
           image: avatarUrl,
           role: 'STUDENT',
-          isApproved: false,
+          isApproved: true,
           isActive: true,
         },
       });

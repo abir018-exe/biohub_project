@@ -4,7 +4,13 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
-export function GoogleLoginSection({ disabled = false }: { disabled?: boolean }) {
+export function GoogleLoginSection({
+  disabled = false,
+  mode = 'login',
+}: {
+  disabled?: boolean;
+  mode?: 'login' | 'register';
+}) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState('');
 
@@ -63,10 +69,12 @@ export function GoogleLoginSection({ disabled = false }: { disabled?: boolean })
           </div>
           <div>
             <p className="font-heading font-bold text-sm text-navy">
-              Google Account Sign-In
+              {mode === 'register' ? '1-Click Google Registration' : 'Google Account Sign-In'}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-              Sign in securely with your Google account—no separate password required.
+              {mode === 'register'
+                ? 'Sign up instantly with your Google account. You can complete your admission profile inside the portal.'
+                : 'Sign in securely with your Google account—no separate password required.'}
             </p>
           </div>
         </div>
@@ -101,7 +109,13 @@ export function GoogleLoginSection({ disabled = false }: { disabled?: boolean })
               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
             />
           </svg>
-          <span>{isGoogleLoading ? 'Redirecting to Google...' : 'Continue with Google'}</span>
+          <span>
+            {isGoogleLoading
+              ? 'Redirecting to Google...'
+              : mode === 'register'
+              ? 'Register with Google'
+              : 'Continue with Google'}
+          </span>
         </button>
       </div>
     </div>

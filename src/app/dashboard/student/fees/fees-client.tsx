@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import type { BatchFeePlan } from '@/lib/fees';
+import { useStudentProfile } from '@/components/student/profile-completion-provider';
 
 declare global {
   interface Window {
@@ -136,6 +137,7 @@ export function StudentFeesClient({
   razorpayConfigured: boolean;
 }) {
   const router = useRouter();
+  const { isProfileComplete, openProfileModal } = useStudentProfile();
   const [fees, setFees] = useState<StudentFeeRecord[]>(initialFees);
   const [selectedFees, setSelectedFees] = useState<StudentFeeRecord[]>([]);
   const [paymentTab, setPaymentTab] = useState<'ONLINE' | 'OFFLINE'>('ONLINE');
@@ -175,6 +177,10 @@ export function StudentFeesClient({
   const selectedIds = selectedFees.map((f) => f.id);
 
   const openCheckout = (targets: StudentFeeRecord[], defaultTab: 'ONLINE' | 'OFFLINE' = 'ONLINE') => {
+    if (!isProfileComplete) {
+      openProfileModal('Please complete your student profile before buying or paying fees for any batch.');
+      return;
+    }
     setSelectedFees(targets);
     setPaymentTab(defaultTab);
     setErrorMsg(null);

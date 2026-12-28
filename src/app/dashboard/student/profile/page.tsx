@@ -4,6 +4,7 @@ import { getPortalSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { User, Mail, Phone, MapPin, Clock, GraduationCap, Users } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
+import { EditProfileButton } from '@/components/student/edit-profile-button';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,9 +112,7 @@ export default async function StudentProfilePage() {
               </div>
               <h3 className="font-heading font-bold text-white text-lg">{user.name || 'Student'}</h3>
               <p className="text-white/70 text-xs">{user.email || '—'}</p>
-              <button className="w-full mt-3 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm font-semibold text-white hover:bg-lime hover:text-navy transition-colors">
-                Edit Profile
-              </button>
+              <EditProfileButton />
             </div>
           </Card>
 

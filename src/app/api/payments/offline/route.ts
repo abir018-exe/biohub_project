@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { isOfflinePendingVerification, OFFLINE_PENDING_MARKER } from '@/lib/fees';
+import { isStudentProfileComplete } from '@/lib/student-profile';
 
 const OFFLINE_MODE_LABELS: Record<string, string> = {
   CASH: `Offline - Cash ${OFFLINE_PENDING_MARKER}`,
@@ -25,6 +26,29 @@ export async function POST(req: Request) {
     const user = session?.user as any;
     if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: {
+        name: true,
+        phone: true,
+        dateOfBirth: true,
+        guardianName: true,
+        guardianPhone: true,
+        academicCategory: true,
+        preferredMode: true,
+        address: true,
+      },
+    });
+    if (!isStudentProfileComplete(dbUser)) {
+      return NextResponse.json(
+        {
+          code: 'PROFILE_INCOMPLETE',
+          message: 'Please complete your student profile before buying or paying batch fees.',
+        },
+        { status: 403 }
+      );
     }
 
     const body = await req.json();
@@ -114,6 +138,29 @@ export async function DELETE(req: Request) {
     const user = session?.user as any;
     if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: {
+        name: true,
+        phone: true,
+        dateOfBirth: true,
+        guardianName: true,
+        guardianPhone: true,
+        academicCategory: true,
+        preferredMode: true,
+        address: true,
+      },
+    });
+    if (!isStudentProfileComplete(dbUser)) {
+      return NextResponse.json(
+        {
+          code: 'PROFILE_INCOMPLETE',
+          message: 'Please complete your student profile before buying or paying batch fees.',
+        },
+        { status: 403 }
+      );
     }
 
     const body = await req.json();
