@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, ArrowRight, Info, ShieldCheck } from 'lucide-react';
-import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export function GoogleLoginSection({
   disabled = false,
@@ -29,39 +28,11 @@ export function GoogleLoginSection({
     }
   }, []);
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = () => {
     setGoogleError('');
     setAlreadyRegisteredEmail(null);
     setIsGoogleLoading(true);
-
-    try {
-      const secureFlag = window.location.protocol === 'https:' ? '; secure' : '';
-      document.cookie = `biohub_auth_intent=${mode}; path=/; max-age=600; samesite=lax${secureFlag}`;
-
-      const supabase = createSupabaseBrowserClient();
-      const redirectTo = `${window.location.origin}/auth/callback`;
-
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo,
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'select_account',
-          },
-        },
-      });
-
-      if (error) {
-        setGoogleError(error.message || 'Unable to start Google sign-in.');
-        setIsGoogleLoading(false);
-      }
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Unable to start Google sign-in.';
-      setGoogleError(message);
-      setIsGoogleLoading(false);
-    }
+    window.location.assign(`/api/auth/google?intent=${mode}`);
   };
 
   return (

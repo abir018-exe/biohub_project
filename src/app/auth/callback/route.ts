@@ -45,6 +45,7 @@ export async function GET(request: NextRequest) {
   const origin = getOrigin(request);
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
+  const flowId = searchParams.get('sb_flow_id');
   const oauthError = searchParams.get('error_description') || searchParams.get('error');
   const authIntent: 'login' | 'register' =
     searchParams.get('intent') === 'register' ||
@@ -67,12 +68,13 @@ export async function GET(request: NextRequest) {
   try {
     const { supabase, applyCookies } = createSupabaseRouteClient(request);
 
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(
+      code,
+      flowId ? { flowId } : undefined
+    );
     if (exchangeError) {
-      return redirectWithError(
-        origin,
-        authIntent,
-        exchangeError.message || 'Failed to verify Google login.'
+      return applyCookies(
+        redirectWithError(origin, authIntent, exchangeError.message || 'Failed to verify Google login.')
       );
     }
 
@@ -194,6 +196,11 @@ export async function GET(request: NextRequest) {
     const response = NextResponse.redirect(new URL('/dashboard/student', origin));
     applyCookies(response);
     response.cookies.delete(AUTH_INTENT_COOKIE);
+    for (const existing of request.cookies.getAll()) {
+      if (existing.name.startsWith('sb-')) {
+        response.cookies.set(existing.name, '', { path: '/', maxAge: 0 });
+      }
+    }
 
     const isSecure =
       origin.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
