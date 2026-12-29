@@ -151,6 +151,7 @@ export async function PUT(req: NextRequest) {
         secure: isSecure,
         path: '/',
         maxAge: PORTAL_SESSION_MAX_AGE,
+        expires: new Date(Date.now() + PORTAL_SESSION_MAX_AGE * 1000),
       });
     }
 

@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
@@ -13,6 +15,23 @@ const ONBOARDING_STEPS = [
 ];
 
 export default function RegisterPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/session-status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.studentLoggedIn) {
+          router.replace('/dashboard/student');
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center py-8 px-4 sm:px-6 lg:py-12">
       <div className="w-full max-w-xl">

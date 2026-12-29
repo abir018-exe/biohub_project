@@ -43,7 +43,32 @@ export default function LoginPage() {
     if (requested === 'admin' || requested === 'student') {
       setPortal(requested);
     }
-  }, []);
+
+    let active = true;
+    fetch('/api/auth/session-status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (requested === 'admin') {
+          if (data.adminLoggedIn) router.replace('/dashboard/admin');
+          return;
+        }
+        if (requested === 'student') {
+          if (data.studentLoggedIn) router.replace('/dashboard/student');
+          return;
+        }
+        if (data.studentLoggedIn) {
+          router.replace('/dashboard/student');
+        } else if (data.adminLoggedIn) {
+          router.replace('/dashboard/admin');
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const {
     register,

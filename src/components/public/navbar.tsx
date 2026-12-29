@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Phone, Mail, MapPin, Leaf, ArrowRight } from 'lucide-react';
+import { Menu, X, Phone, Mail, MapPin, Leaf, ArrowRight, LayoutDashboard } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -24,6 +24,10 @@ const TEACHER_CONTACT = {
 export function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSession, setActiveSession] = useState<{
+    studentLoggedIn: boolean;
+    adminLoggedIn: boolean;
+  } | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -33,6 +37,29 @@ export function PublicNavbar() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/session-status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) {
+          setActiveSession({
+            studentLoggedIn: Boolean(data.studentLoggedIn),
+            adminLoggedIn: Boolean(data.adminLoggedIn),
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  const isSignedIn = Boolean(activeSession?.studentLoggedIn || activeSession?.adminLoggedIn);
+  const dashboardHref = activeSession?.studentLoggedIn
+    ? '/dashboard/student'
+    : '/dashboard/admin';
 
   return (
     <header
@@ -82,18 +109,29 @@ export function PublicNavbar() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/auth/login"
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-navy hover:text-primary hover:bg-primary-light/60 transition-all duration-200"
-            >
-              Login
-            </Link>
-            <Link href="/auth/register">
-              <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
-                <Leaf className="w-4 h-4 text-lime" />
-                Register Now!
-              </Button>
-            </Link>
+            {isSignedIn ? (
+              <Link href={dashboardHref}>
+                <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
+                  <LayoutDashboard className="w-4 h-4 text-lime" />
+                  <span>Go to Dashboard</span>
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold text-navy hover:text-primary hover:bg-primary-light/60 transition-all duration-200"
+                >
+                  Login
+                </Link>
+                <Link href="/auth/register">
+                  <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
+                    <Leaf className="w-4 h-4 text-lime" />
+                    Register Now!
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
@@ -132,21 +170,34 @@ export function PublicNavbar() {
             })}
 
             <div className="pt-4 mt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Link
-                href="/auth/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center px-5 py-3 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light/50 transition-colors"
-              >
-                Login
-              </Link>
-              <Link
-                href="/auth/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover shadow-sm transition-colors"
-              >
-                <Leaf className="w-4 h-4 text-lime" />
-                Register Now!
-              </Link>
+              {isSignedIn ? (
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="sm:col-span-2 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover shadow-sm transition-colors"
+                >
+                  <LayoutDashboard className="w-4 h-4 text-lime" />
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center px-5 py-3 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light/50 transition-colors"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover shadow-sm transition-colors"
+                  >
+                    <Leaf className="w-4 h-4 text-lime" />
+                    Register Now!
+                  </Link>
+                </>
+              )}
             </div>
 
             <div className="pt-4 mt-3 border-t border-border space-y-3">
