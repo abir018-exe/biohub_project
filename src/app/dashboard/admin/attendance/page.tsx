@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { serializeAttendance } from '@/lib/admin-helpers';
+import { ENROLLED_STUDENT_WHERE, serializeAttendance } from '@/lib/admin-helpers';
 import { AttendanceClient } from './attendance-client';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ export default async function AdminAttendancePage() {
       orderBy: { name: 'asc' },
     }),
     prisma.user.findMany({
-      where: { role: 'STUDENT' },
+      where: ENROLLED_STUDENT_WHERE,
       select: {
         id: true,
         name: true,

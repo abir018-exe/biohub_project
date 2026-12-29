@@ -91,6 +91,9 @@ export async function POST(req: Request) {
     await syncStudentBatchFees(dbUser.id);
 
     revalidatePath('/enrolled-students');
+    revalidatePath('/dashboard/admin');
+    revalidatePath('/dashboard/admin/students');
+    revalidatePath('/dashboard/admin/users');
     const hasFee = Number(batch.fee ?? batch.course?.price ?? 0) > 0;
 
     return NextResponse.json({

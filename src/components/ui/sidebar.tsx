@@ -43,6 +43,7 @@ interface SidebarItem {
 
 const SIDEBAR_ITEMS: SidebarItem[] = [
   { label: 'Dashboard', href: '/dashboard/admin', icon: LayoutDashboard },
+  { label: 'Users', href: '/dashboard/admin/users', icon: User },
   { label: 'Students', href: '/dashboard/admin/students', icon: Users },
   { label: 'Courses', href: '/dashboard/admin/courses', icon: GraduationCap },
   { label: 'Batches', href: '/dashboard/admin/batches', icon: LayoutDashboard },

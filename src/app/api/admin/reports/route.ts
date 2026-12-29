@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
-import { serializeReport } from '@/lib/admin-helpers';
+import { ENROLLED_STUDENT_WHERE, serializeReport } from '@/lib/admin-helpers';
 
 async function checkAdmin() {
   const session = await getPortalSession('admin');
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       });
     } else {
       targetStudents = await prisma.user.findMany({
-        where: { role: 'STUDENT' },
+        where: ENROLLED_STUDENT_WHERE,
         select: { id: true, preferredBatchId: true },
       });
     }

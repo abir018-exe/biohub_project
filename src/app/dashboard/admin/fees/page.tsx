@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { ENROLLED_STUDENT_WHERE } from '@/lib/admin-helpers';
 import { AdminFeesClient } from './fees-client';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +11,7 @@ export default async function AdminFeesPage() {
       orderBy: { createdAt: 'desc' },
     }),
     prisma.user.findMany({
-      where: { role: 'STUDENT' },
+      where: ENROLLED_STUDENT_WHERE,
       include: {
         enrollments: {
           where: { isActive: true },

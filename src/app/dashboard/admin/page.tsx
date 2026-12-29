@@ -1,8 +1,10 @@
 import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
+import { ENROLLED_STUDENT_WHERE } from '@/lib/admin-helpers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import {
+  User,
   Users,
   GraduationCap,
   Play,
@@ -22,17 +24,18 @@ export default async function AdminDashboardPage() {
   const session = await getPortalSession('admin');
   void session;
 
-  const [totalStudents, totalCourses, totalBatches, totalRevenue, recentStudents, upcomingClasses] =
+  const [totalStudents, totalUsers, totalCourses, totalBatches, totalRevenue, recentStudents, upcomingClasses] =
     await Promise.all([
+      prisma.user.count({ where: ENROLLED_STUDENT_WHERE }),
       prisma.user.count({ where: { role: 'STUDENT' } }),
       prisma.course.count(),
       prisma.batch.count(),
       prisma.feePayment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
       prisma.user.findMany({
-        where: { role: 'STUDENT' },
+        where: ENROLLED_STUDENT_WHERE,
         orderBy: { createdAt: 'desc' },
         take: 5,
-        include: { enrollments: { include: { batch: true } } },
+        include: { enrollments: { include: { batch: true } }, preferredBatch: true },
       }),
       prisma.liveClass.findMany({
         where: { isPublished: true },
@@ -131,9 +134,9 @@ export default async function AdminDashboardPage() {
                           </div>
                         </td>
                         <td className="p-4">
-                          {s.enrollments[0]?.batch?.name ? (
+                          {s.enrollments[0]?.batch?.name || s.preferredBatch?.name ? (
                             <span className="px-2.5 py-1 rounded-full bg-primary-light text-primary text-xs font-semibold">
-                              {s.enrollments[0].batch.name}
+                              {s.enrollments[0]?.batch?.name || s.preferredBatch?.name}
                             </span>
                           ) : (
                             <span className="text-muted-foreground">—</span>
@@ -208,6 +211,11 @@ export default async function AdminDashboardPage() {
               <CardTitle className="text-lg text-navy">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 pt-4">
+              <QuickActionLink
+                icon={<User className="h-4 w-4" />}
+                title={`Registered Users (${totalUsers})`}
+                href="/dashboard/admin/users"
+              />
               <QuickActionLink
                 icon={<Users className="h-4 w-4" />}
                 title="Manage Students"

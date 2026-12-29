@@ -234,6 +234,33 @@ export function StudentsClient({
     }
   };
 
+  const handleRemoveFromBatch = async () => {
+    if (!detailStudent) return;
+    setSavingBatch(true);
+    try {
+      const res = await fetch('/api/admin/students', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: detailStudent.id,
+          batchId: null,
+          unenroll: true,
+        }),
+      });
+      if (!res.ok) {
+        alert('Failed to remove student from batch.');
+        return;
+      }
+      setStudents((prev) => prev.filter((s) => s.id !== detailStudent.id));
+      setDetailStudent(null);
+      router.refresh();
+    } catch {
+      alert('Error removing batch enrollment.');
+    } finally {
+      setSavingBatch(false);
+    }
+  };
+
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
@@ -288,9 +315,9 @@ export function StudentsClient({
     <div className="space-y-6 animate-in">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">Student Management</h1>
-          <p className="text-muted-foreground text-sm sm:text-base mt-1">
-            Manage student enrollments, inspect full student details, and approve admissions
+          <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">Student Management</h1>
+          <p className="text-muted-foreground text-xs sm:text-base mt-1">
+            Students enrolled in a specific batch. Signed-in users without a batch appear in Users.
           </p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -414,13 +441,14 @@ export function StudentsClient({
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Assign Batch (Optional)</Label>
+                  <Label>Assign Batch *</Label>
                   <select
+                    required
                     className="input"
                     value={formData.batchId}
                     onChange={(e) => setFormData({ ...formData, batchId: e.target.value })}
                   >
-                    <option value="">-- No Batch Assigned --</option>
+                    <option value="">-- Select a Batch --</option>
                     {batches.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name} ({b.code})
@@ -743,9 +771,18 @@ export function StudentsClient({
                           'Save Batch'
                         )}
                       </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={savingBatch}
+                        onClick={handleRemoveFromBatch}
+                        className="text-destructive border-destructive/30 hover:bg-destructive-light"
+                      >
+                        Remove Batch
+                      </Button>
                     </div>
                     <p className="text-[11px] text-muted-foreground">
-                      Saving a batch enrolls approved students and syncs batch-based fee installments automatically.
+                      Saving a batch enrolls approved students and syncs batch fee installments. Removing a batch moves the account back to Users only.
                     </p>
                   </div>
                 </TabsContent>

@@ -93,6 +93,121 @@ export function serializeAttendance(a: any) {
   };
 }
 
+export const ENROLLED_STUDENT_WHERE = {
+  role: 'STUDENT' as const,
+  OR: [
+    { enrollments: { some: { isActive: true } } },
+    { preferredBatchId: { not: null } },
+  ],
+};
+
+export const ADMIN_USER_LIST_INCLUDE = {
+  preferredBatch: { include: { course: true } },
+  enrollments: {
+    where: { isActive: true },
+    include: { batch: { include: { course: true } }, course: true },
+    orderBy: { enrolledAt: 'desc' as const },
+  },
+  feePayments: {
+    include: { batch: true },
+    orderBy: [{ installmentNo: 'asc' as const }, { dueDate: 'asc' as const }],
+  },
+  testAttempts: {
+    include: { test: true },
+    orderBy: { startedAt: 'desc' as const },
+    take: 5,
+  },
+  studentProfile: true,
+  _count: { select: { attendances: true, feePayments: true, testAttempts: true } },
+};
+
+export function serializeAdminStudent(s: any) {
+  return {
+    id: s.id,
+    name: s.name,
+    email: s.email,
+    phone: s.phone,
+    guardianName: s.guardianName,
+    guardianPhone: s.guardianPhone,
+    address: s.address,
+    dateOfBirth: s.dateOfBirth ? s.dateOfBirth.toISOString() : null,
+    academicCategory: s.academicCategory,
+    preferredMode: s.preferredMode,
+    preferredBatchId: s.preferredBatchId,
+    preferredBatch: s.preferredBatch
+      ? {
+          id: s.preferredBatch.id,
+          name: s.preferredBatch.name,
+          code: s.preferredBatch.code,
+          mode: s.preferredBatch.mode,
+          fee: s.preferredBatch.fee ? Number(s.preferredBatch.fee) : null,
+          courseName: s.preferredBatch.course?.name || null,
+        }
+      : null,
+    isApproved: s.isApproved,
+    isActive: s.isActive,
+    createdAt: s.createdAt instanceof Date ? s.createdAt.toISOString() : s.createdAt,
+    enrollments: Array.isArray(s.enrollments)
+      ? s.enrollments.map((e: any) => ({
+          id: e.id,
+          enrolledAt: e.enrolledAt instanceof Date ? e.enrolledAt.toISOString() : e.enrolledAt,
+          isActive: e.isActive,
+          batch: e.batch
+            ? {
+                id: e.batch.id,
+                name: e.batch.name,
+                code: e.batch.code,
+                mode: e.batch.mode,
+                fee: e.batch.fee ? Number(e.batch.fee) : null,
+              }
+            : null,
+          course: e.course
+            ? {
+                id: e.course.id,
+                name: e.course.name,
+              }
+            : null,
+        }))
+      : [],
+    feePayments: Array.isArray(s.feePayments)
+      ? s.feePayments.map((f: any) => ({
+          id: f.id,
+          amount: Number(f.amount || 0),
+          status: f.status,
+          method: f.method,
+          paymentId: f.paymentId,
+          installmentNo: f.installmentNo,
+          dueDate: f.dueDate instanceof Date ? f.dueDate.toISOString() : f.dueDate,
+          paymentDate: f.paymentDate instanceof Date ? f.paymentDate.toISOString() : f.paymentDate,
+          batchName: f.batch?.name || null,
+        }))
+      : [],
+    testAttempts: Array.isArray(s.testAttempts)
+      ? s.testAttempts.map((a: any) => ({
+          id: a.id,
+          testTitle: a.test?.title || 'Mock Test',
+          score: a.score,
+          totalMarks: a.totalMarks,
+          percentage: a.percentage != null ? Number(a.percentage) : null,
+          submittedAt: a.submittedAt instanceof Date ? a.submittedAt.toISOString() : a.submittedAt,
+        }))
+      : [],
+    studentProfile: s.studentProfile
+      ? {
+          schoolName: s.studentProfile.schoolName,
+          schoolBoard: s.studentProfile.schoolBoard,
+          rollNumber: s.studentProfile.rollNumber,
+          targetExam: s.studentProfile.targetExam,
+          targetYear: s.studentProfile.targetYear,
+          bio: s.studentProfile.bio,
+          emergencyContact: s.studentProfile.emergencyContact,
+          emergencyRelation: s.studentProfile.emergencyRelation,
+        }
+      : null,
+    _count: s._count || { attendances: 0, feePayments: 0, testAttempts: 0 },
+  };
+}
+
 export function serializeReport(r: any) {
   return {
     id: r.id,
