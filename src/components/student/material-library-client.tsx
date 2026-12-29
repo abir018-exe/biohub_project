@@ -5,6 +5,7 @@ import {
   AlertCircle,
   ArrowRight,
   FileText,
+  Lock,
   Maximize2,
   Minimize2,
   Presentation,
@@ -77,15 +78,15 @@ export function MaterialLibraryClient({
   const pdfCount = items.filter((i) => i.type === 'PDF').length;
 
   return (
-    <div className="space-y-7 animate-in">
+    <div className="space-y-5 sm:space-y-7 animate-in">
       {/* Header & Search */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">{heading}</h1>
-          <p className="text-muted-foreground text-sm sm:text-base mt-1">{subheading}</p>
+          <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">{heading}</h1>
+          <p className="text-muted-foreground text-xs sm:text-base mt-1">{subheading}</p>
         </div>
         <div className="relative w-full md:w-[290px]">
-          <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-3.5" />
+          <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-3 sm:top-3.5" />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -126,13 +127,13 @@ export function MaterialLibraryClient({
       )}
 
       {/* Grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
         {filteredItems.map((item) => {
           const isPpt = item.type === 'PPT';
           return (
             <Card
               key={`${item.type}-${item.id}`}
-              className="p-5 flex flex-col justify-between hover:-translate-y-0.5 group"
+              className="p-4 sm:p-5 flex flex-col justify-between hover:-translate-y-0.5 group"
             >
               <div>
                 <div className="flex items-start justify-between mb-4">
@@ -272,15 +273,26 @@ export function MaterialLibraryClient({
                 )}
 
                 {activeItem.embedUrl ? (
-                  <iframe
-                    src={activeItem.embedUrl}
-                    title={activeItem.title}
-                    onLoad={() => setIframeLoaded(true)}
-                    className="w-full h-full border-0 bg-white"
-                    allow="autoplay; fullscreen"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
+                  <div className="relative w-full h-full">
+                    <iframe
+                      src={activeItem.embedUrl}
+                      title={activeItem.title}
+                      onLoad={() => setIframeLoaded(true)}
+                      className="w-full h-full border-0 bg-white"
+                      allow="autoplay; fullscreen"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      allowFullScreen
+                    />
+                    {/* Cover and block Google Drive's built-in top-right pop-out button so files stay inside the portal */}
+                    <div
+                      aria-hidden="true"
+                      onContextMenu={(e) => e.preventDefault()}
+                      title="Protected In-Portal Viewer"
+                      className="absolute top-1.5 right-2 sm:top-2 sm:right-4 z-10 w-[56px] h-[50px] sm:w-[60px] sm:h-[54px] rounded-lg bg-[#1b1b1b] border border-white/10 shadow-sm flex items-center justify-center select-none pointer-events-auto cursor-default"
+                    >
+                      <Lock className="w-4 h-4 text-white/55" />
+                    </div>
+                  </div>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center p-8 text-center">
                     <AlertCircle className="w-10 h-10 text-destructive mb-3" />
