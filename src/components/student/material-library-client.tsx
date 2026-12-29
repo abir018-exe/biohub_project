@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertCircle,
@@ -8,9 +8,13 @@ import {
   ArrowRight,
   FileText,
   Lock,
+  Move,
   Presentation,
+  RotateCcw,
   Search,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,6 +32,9 @@ export interface StudentMaterialItem {
   fileUrl: string;
   embedUrl: string | null;
 }
+
+const ZOOM_LEVELS = [0.75, 1, 1.25, 1.5, 1.75, 2, 2.5] as const;
+const DEFAULT_ZOOM_INDEX = 1; // 100%
 
 export function MaterialLibraryClient({
   heading,
@@ -50,6 +57,18 @@ export function MaterialLibraryClient({
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'PPT' | 'PDF'>('ALL');
   const [activeItem, setActiveItem] = useState<StudentMaterialItem | null>(null);
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState<number>(DEFAULT_ZOOM_INDEX);
+  const [isPanMode, setIsPanMode] = useState(false);
+  const viewerScrollRef = useRef<HTMLDivElement | null>(null);
+  const panStateRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startScrollLeft: number;
+    startScrollTop: number;
+  } | null>(null);
+
+  const zoom = ZOOM_LEVELS[zoomIndex] ?? 1;
 
   useEffect(() => {
     if (!activeItem) return;
@@ -80,7 +99,29 @@ export function MaterialLibraryClient({
 
   const openViewer = (item: StudentMaterialItem) => {
     setIframeLoaded(false);
+    setZoomIndex(DEFAULT_ZOOM_INDEX);
+    setIsPanMode(false);
     setActiveItem(item);
+  };
+
+  const applyZoomIndex = (nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, nextIndex));
+    const prevZoom = ZOOM_LEVELS[zoomIndex] ?? 1;
+    const nextZoom = ZOOM_LEVELS[clamped] ?? 1;
+    setZoomIndex(clamped);
+    if (nextZoom <= 1) {
+      setIsPanMode(false);
+    }
+
+    requestAnimationFrame(() => {
+      const container = viewerScrollRef.current;
+      if (!container) return;
+      if (nextZoom <= 1) {
+        container.scrollTo({ left: 0, top: 0 });
+      } else if (prevZoom <= 1 && nextZoom > 1) {
+        container.scrollLeft = Math.max(0, (container.scrollWidth - container.clientWidth) / 2);
+      }
+    });
   };
 
   const pptCount = items.filter((i) => i.type === 'PPT').length;
@@ -269,7 +310,7 @@ export function MaterialLibraryClient({
             {/* Full-Screen Embedded Viewer */}
             <div className="relative flex-1 bg-[#1b1b1b] overflow-hidden">
               {!iframeLoaded && activeItem.embedUrl && (
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/95 gap-3">
+                <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-background/95 gap-3">
                   <BioHubSpinner size="md" label="Loading document" />
                   <p className="text-xs text-muted-foreground">
                     Opening full screen inside BioHub Portal...
@@ -278,24 +319,86 @@ export function MaterialLibraryClient({
               )}
 
               {activeItem.embedUrl ? (
-                <div className="relative w-full h-full">
-                  <iframe
-                    src={activeItem.embedUrl}
-                    title={activeItem.title}
-                    onLoad={() => setIframeLoaded(true)}
-                    className="w-full h-full border-0 bg-[#1b1b1b]"
-                    allow="autoplay; fullscreen"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
-                  {/* Cover and block Google Drive's built-in top-right pop-out button so files stay inside the portal */}
+                <div
+                  ref={viewerScrollRef}
+                  className="relative w-full h-full overflow-auto bg-[#1b1b1b]"
+                >
                   <div
-                    aria-hidden="true"
-                    onContextMenu={(e) => e.preventDefault()}
-                    title="Protected In-Portal Viewer"
-                    className="absolute top-1.5 right-1.5 sm:top-2 sm:right-4 z-10 w-[68px] h-[58px] sm:w-[64px] sm:h-[56px] rounded-lg bg-[#1b1b1b] border border-white/10 shadow-sm flex items-center justify-center select-none pointer-events-auto cursor-default"
+                    className="relative"
+                    style={{
+                      width: `${zoom * 100}%`,
+                      height: `${zoom * 100}%`,
+                    }}
                   >
-                    <Lock className="w-4 h-4 text-white/55" />
+                    <div
+                      className="relative origin-top-left"
+                      style={
+                        zoom === 1
+                          ? { width: '100%', height: '100%' }
+                          : {
+                              width: `${100 / zoom}%`,
+                              height: `${100 / zoom}%`,
+                              transform: `scale(${zoom})`,
+                              transformOrigin: 'top left',
+                            }
+                      }
+                    >
+                      <iframe
+                        src={activeItem.embedUrl}
+                        title={activeItem.title}
+                        onLoad={() => setIframeLoaded(true)}
+                        className="w-full h-full border-0 bg-[#1b1b1b]"
+                        allow="autoplay; fullscreen"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        allowFullScreen
+                      />
+                      {/* Cover and block Google Drive's built-in top-right pop-out button so files stay inside the portal */}
+                      <div
+                        aria-hidden="true"
+                        onContextMenu={(e) => e.preventDefault()}
+                        title="Protected In-Portal Viewer"
+                        className="absolute top-1.5 right-1.5 sm:top-2 sm:right-4 z-10 w-[68px] h-[58px] sm:w-[64px] sm:h-[56px] rounded-lg bg-[#1b1b1b] border border-white/10 shadow-sm flex items-center justify-center select-none pointer-events-auto cursor-default"
+                      >
+                        <Lock className="w-4 h-4 text-white/55" />
+                      </div>
+                    </div>
+
+                    {/* Touch/Mouse drag-to-pan layer when Pan Mode is enabled on zoomed documents */}
+                    {zoom > 1 && isPanMode && (
+                      <div
+                        aria-label="Drag to pan zoomed document"
+                        onPointerDown={(e) => {
+                          const container = viewerScrollRef.current;
+                          if (!container) return;
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          panStateRef.current = {
+                            pointerId: e.pointerId,
+                            startX: e.clientX,
+                            startY: e.clientY,
+                            startScrollLeft: container.scrollLeft,
+                            startScrollTop: container.scrollTop,
+                          };
+                        }}
+                        onPointerMove={(e) => {
+                          const state = panStateRef.current;
+                          const container = viewerScrollRef.current;
+                          if (!state || !container || state.pointerId !== e.pointerId) return;
+                          container.scrollLeft = state.startScrollLeft - (e.clientX - state.startX);
+                          container.scrollTop = state.startScrollTop - (e.clientY - state.startY);
+                        }}
+                        onPointerUp={(e) => {
+                          if (panStateRef.current?.pointerId === e.pointerId) {
+                            panStateRef.current = null;
+                          }
+                        }}
+                        onPointerCancel={(e) => {
+                          if (panStateRef.current?.pointerId === e.pointerId) {
+                            panStateRef.current = null;
+                          }
+                        }}
+                        className="absolute inset-0 z-20 cursor-grab active:cursor-grabbing touch-none bg-transparent"
+                      />
+                    )}
                   </div>
                 </div>
               ) : (
@@ -311,11 +414,78 @@ export function MaterialLibraryClient({
               )}
             </div>
 
-            {/* Subtle Footer Note */}
-            <div className="bg-navy/95 border-t border-white/10 px-3 sm:px-5 py-1.5 text-[10px] sm:text-[11px] text-white/70 flex items-center justify-between shrink-0">
-              <span>Viewing securely inside BioHub Student Panel</span>
-              <span className="hidden sm:inline">
-                If preview asks for access, ask Admin to enable Viewer link sharing
+            {/* Bottom Zoom Toolbar & Security Note */}
+            <div className="bg-navy border-t border-white/15 px-3 sm:px-5 py-2 text-white flex items-center justify-between gap-2 shrink-0">
+              <span className="hidden md:inline text-[11px] text-white/70">
+                Viewing securely inside BioHub Student Panel
+              </span>
+
+              {activeItem.embedUrl && (
+                <div className="flex items-center justify-center sm:justify-start gap-1.5 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => applyZoomIndex(zoomIndex - 1)}
+                    disabled={zoomIndex <= 0}
+                    aria-label="Zoom out"
+                    title="Zoom out"
+                    className="inline-flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
+                  >
+                    <ZoomOut className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => applyZoomIndex(DEFAULT_ZOOM_INDEX)}
+                    title={zoom === 1 ? 'Current zoom level' : 'Tap to reset to 100%'}
+                    className="px-2.5 h-9 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold tabular-nums text-white min-w-[54px] transition-colors"
+                  >
+                    {Math.round(zoom * 100)}%
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => applyZoomIndex(zoomIndex + 1)}
+                    disabled={zoomIndex >= ZOOM_LEVELS.length - 1}
+                    aria-label="Zoom in"
+                    title="Zoom in"
+                    className="inline-flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:pointer-events-none text-white transition-colors"
+                  >
+                    <ZoomIn className="w-4 h-4" />
+                  </button>
+
+                  {zoom > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setIsPanMode((prev) => !prev)}
+                        aria-pressed={isPanMode}
+                        title={isPanMode ? 'Switch back to document scroll' : 'Drag to move around zoomed page'}
+                        className={`inline-flex items-center gap-1 px-2.5 h-9 sm:h-8 rounded-lg text-xs font-bold transition-colors ml-1 ${
+                          isPanMode
+                            ? 'bg-lime text-navy shadow-sm'
+                            : 'bg-white/10 text-white hover:bg-white/20'
+                        }`}
+                      >
+                        <Move className="w-3.5 h-3.5" />
+                        <span>{isPanMode ? 'Panning' : 'Move'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => applyZoomIndex(DEFAULT_ZOOM_INDEX)}
+                        aria-label="Reset zoom"
+                        title="Reset zoom"
+                        className="inline-flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/85 transition-colors"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
+              <span className="hidden lg:inline text-[11px] text-white/60">
+                Protected In-Portal Viewer
               </span>
             </div>
           </div>,
