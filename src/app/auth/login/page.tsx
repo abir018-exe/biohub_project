@@ -116,44 +116,44 @@ export default function LoginPage() {
   const isAdminPortal = portal === 'admin';
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-5xl grid lg:grid-cols-12 rounded-3xl overflow-hidden bg-white border border-border/80 shadow-elevated animate-in">
+    <div className="min-h-screen bg-background flex items-center justify-center p-3 sm:p-6 lg:p-8">
+      <div className="w-full max-w-5xl grid lg:grid-cols-12 rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-border/80 shadow-elevated animate-in">
         {/* Left Scientific Brand Panel */}
-        <div className="lg:col-span-5 relative bg-royal-gradient text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden">
+        <div className="lg:col-span-5 relative bg-royal-gradient text-white p-5 sm:p-10 flex flex-col justify-between overflow-hidden">
           <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
           <DnaHelixIllustration className="hidden lg:block absolute -right-6 bottom-6 w-44 h-72 opacity-25" />
 
           <div className="relative">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-white/80 hover:text-lime transition-colors mb-8"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-white/80 hover:text-lime transition-colors mb-4 sm:mb-8"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to BioHub
             </Link>
 
-            <div className="flex items-center gap-3.5 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
+            <div className="flex items-center gap-3 mb-4 sm:mb-6">
+              <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
                 <img
                   src="/images/biohub-logo.jpg?v=2"
                   alt="BioHub Logo"
-                  className="w-full h-full object-contain rounded-xl"
+                  className="w-full h-full object-contain rounded-lg sm:rounded-xl"
                 />
               </div>
               <div>
-                <span className="font-heading font-extrabold text-xl tracking-tight block leading-none">
+                <span className="font-heading font-extrabold text-lg sm:text-xl tracking-tight block leading-none">
                   BioHub
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-skycyan">
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-skycyan">
                   Biology LMS
                 </span>
               </div>
             </div>
 
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight mb-3">
+            <h2 className="font-heading text-lg sm:text-3xl font-extrabold leading-tight mb-1.5 sm:mb-3">
               {isAdminPortal ? 'Institute Admin Workspace' : 'Your Biology Learning Workspace'}
             </h2>
-            <p className="text-sm text-white/75 leading-relaxed">
+            <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
               {isAdminPortal
                 ? 'Manage student admissions, courses, batches, live classes, study materials, fees, and mock tests.'
                 : 'Access live classes, chapter-wise PPTs, notes, video lectures, and NEET mock tests from one unified portal.'}
@@ -173,35 +173,35 @@ export default function LoginPage() {
         </div>
 
         {/* Right Form Panel */}
-        <div className="lg:col-span-7 p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
+        <div className="lg:col-span-7 p-4 sm:p-10 lg:p-12 flex flex-col justify-center">
           <div className="max-w-md w-full mx-auto">
             {/* Portal Selector: Student Login vs Admin Login */}
-            <div className="mb-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
+            <div className="mb-4 sm:mb-6">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                 Select Login Portal
               </p>
-              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3" role="tablist" aria-label="Select Login Portal">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3" role="tablist" aria-label="Select Login Portal">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={!isAdminPortal}
                   onClick={() => handlePortalSelect('student')}
-                  className={`flex items-center gap-3 p-3.5 rounded-2xl border text-left transition-all duration-200 ${
+                  className={`flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 ${
                     !isAdminPortal
                       ? 'border-primary bg-primary-light/80 text-navy shadow-sm ring-2 ring-primary/15'
                       : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-navy'
                   }`}
                 >
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       !isAdminPortal ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-sm leading-tight">User Login</div>
-                    <div className="text-[11px] opacity-75 truncate">Learning Portal</div>
+                    <div className="font-heading font-bold text-xs sm:text-sm leading-tight">User Login</div>
+                    <div className="text-[10px] sm:text-[11px] opacity-75 truncate">Learning Portal</div>
                   </div>
                 </button>
 
@@ -210,32 +210,32 @@ export default function LoginPage() {
                   role="tab"
                   aria-selected={isAdminPortal}
                   onClick={() => handlePortalSelect('admin')}
-                  className={`flex items-center gap-3 p-3.5 rounded-2xl border text-left transition-all duration-200 ${
+                  className={`flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 ${
                     isAdminPortal
                       ? 'border-navy bg-navy text-white shadow-sm ring-2 ring-navy/20'
                       : 'border-border bg-white text-muted-foreground hover:border-navy/40 hover:text-navy'
                   }`}
                 >
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isAdminPortal ? 'bg-lime text-navy' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-sm leading-tight">Admin Login</div>
-                    <div className="text-[11px] opacity-75 truncate">Admin &amp; Teacher</div>
+                    <div className="font-heading font-bold text-xs sm:text-sm leading-tight">Admin Login</div>
+                    <div className="text-[10px] sm:text-[11px] opacity-75 truncate">Admin &amp; Teacher</div>
                   </div>
                 </button>
               </div>
             </div>
 
-            <div className="mb-6">
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">
+            <div className="mb-4 sm:mb-6">
+              <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">
                 {isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
               </h1>
-              <p className="text-sm text-muted-foreground mt-1">
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                 {isAdminPortal
                   ? 'Sign in to your admin or faculty account'
                   : 'Sign in with Google to access your student account'}

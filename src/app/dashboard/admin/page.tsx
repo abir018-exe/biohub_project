@@ -43,23 +43,23 @@ export default async function AdminDashboardPage() {
     ]);
 
   return (
-    <div className="space-y-8 animate-in">
+    <div className="space-y-5 sm:space-y-8 animate-in">
       {/* Admin Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-navy-gradient text-white p-6 sm:p-8 shadow-elevated">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-navy-gradient text-white p-4 sm:p-8 shadow-elevated">
         <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
-        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-lime text-xs font-bold mb-3">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/10 border border-white/15 text-lime text-[11px] sm:text-xs font-bold mb-2 sm:mb-3">
               <Microscope className="w-3.5 h-3.5" />
               Institute Control Center
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white">Dashboard Overview</h1>
-            <p className="text-white/75 text-sm sm:text-base mt-1">Manage your Biology coaching institute</p>
+            <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-white">Dashboard Overview</h1>
+            <p className="text-white/75 text-xs sm:text-base mt-0.5 sm:mt-1">Manage your Biology coaching institute</p>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/dashboard/admin/settings" prefetch={false}>
-              <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/20 bg-white/10 text-sm font-semibold text-white hover:bg-lime hover:text-navy hover:border-lime transition-all duration-200">
-                <Settings className="w-4 h-4" />
+              <button className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-white/20 bg-white/10 text-xs sm:text-sm font-semibold text-white hover:bg-lime hover:text-navy hover:border-lime transition-all duration-200">
+                <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 Settings
               </button>
             </Link>
@@ -68,36 +68,36 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         <StatCard
           title="Total Students"
           value={totalStudents}
-          icon={<Users className="h-5 w-5" />}
+          icon={<Users className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-primary-light text-primary"
         />
         <StatCard
           title="Courses"
           value={totalCourses}
-          icon={<GraduationCap className="h-5 w-5" />}
+          icon={<GraduationCap className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-navy text-lime"
         />
         <StatCard
           title="Batches"
           value={totalBatches}
-          icon={<Play className="h-5 w-5" />}
+          icon={<Play className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-cyan-light text-navy"
         />
         <StatCard
           title="Total Revenue"
           value={formatCurrency(Number(totalRevenue._sum.amount || 0))}
-          icon={<CreditCard className="h-5 w-5" />}
+          icon={<CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-lime text-navy"
           variant="soft"
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
           <Card className="overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Recent Students</CardTitle>
@@ -270,12 +270,12 @@ function StatCard({
   variant?: 'default' | 'soft';
 }) {
   return (
-    <Card variant={variant} className="p-5 hover:-translate-y-0.5">
-      <div className={`w-11 h-11 rounded-xl ${iconBg} flex items-center justify-center mb-3.5`}>
+    <Card variant={variant} className="p-3.5 sm:p-5 hover:-translate-y-0.5">
+      <div className={`w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl ${iconBg} flex items-center justify-center mb-2 sm:mb-3.5`}>
         {icon}
       </div>
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
-      <div className="text-2xl font-heading font-extrabold text-navy mt-1 tabular-nums">{value}</div>
+      <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">{title}</h3>
+      <div className="text-lg sm:text-2xl font-heading font-extrabold text-navy mt-0.5 sm:mt-1 tabular-nums truncate">{value}</div>
     </Card>
   );
 }

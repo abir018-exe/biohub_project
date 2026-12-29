@@ -30,27 +30,27 @@ export function Footer() {
       <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.04]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-skycyan/40 to-transparent" />
 
-      <div className="relative section-container py-12 sm:py-16 lg:py-20">
-        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-10 mb-14">
-          <div className="min-[420px]:col-span-2">
-            <Link href="/" prefetch={false} className="inline-flex items-center gap-3.5 mb-5 group" aria-label="BioHub Home">
-              <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
+      <div className="relative section-container py-9 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8 lg:gap-10 mb-8 sm:mb-14">
+          <div className="col-span-2">
+            <Link href="/" prefetch={false} className="inline-flex items-center gap-3 mb-4 group" aria-label="BioHub Home">
+              <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
                 <img
                   src="/images/biohub-logo.jpg?v=2"
                   alt="BioHub Logo"
-                  className="w-full h-full object-contain rounded-xl"
+                  className="w-full h-full object-contain rounded-lg sm:rounded-xl"
                 />
               </div>
               <div>
-                <span className="font-heading font-extrabold text-2xl tracking-tight text-white block leading-none">
+                <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-white block leading-none">
                   BioHub
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-skycyan">
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-skycyan">
                   Biology LMS
                 </span>
               </div>
             </Link>
-            <p className="text-white/70 text-sm leading-relaxed max-w-xs mb-7">
+            <p className="text-white/70 text-xs sm:text-sm leading-relaxed max-w-xs mb-5 sm:mb-7">
               Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online and offline coaching with expert guidance.
             </p>
             <div className="flex gap-2.5">

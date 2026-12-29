@@ -58,45 +58,45 @@ export default function PrivacyPolicyPage() {
       <PublicNavbar />
 
       <main>
-        <section className="pt-8 pb-16 lg:pt-12 lg:pb-24">
+        <section className="pt-4 pb-10 sm:pt-8 sm:pb-16 lg:pt-12 lg:pb-24">
           <div className="section-container max-w-5xl">
-            <div className="relative overflow-hidden rounded-3xl bg-navy text-white p-8 sm:p-12 mb-10 shadow-elevated">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-navy text-white p-5 sm:p-12 mb-6 sm:mb-10 shadow-elevated">
               <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
               <div className="relative">
-                <nav className="flex items-center gap-2 text-xs sm:text-sm text-white/70 mb-5">
+                <nav className="flex items-center gap-2 text-[11px] sm:text-sm text-white/70 mb-3 sm:mb-5">
                   <Link href="/" className="hover:text-lime transition-colors">
                     Home
                   </Link>
                   <span>/</span>
                   <span className="text-lime font-semibold">Privacy Policy</span>
                 </nav>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-skycyan text-xs font-bold uppercase tracking-wider mb-4">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 sm:px-3 rounded-full bg-white/10 text-skycyan text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3 sm:mb-4">
                   <Shield className="w-3.5 h-3.5" />
                   Legal &amp; Data Protection
                 </div>
                 <h1 className="heading-xl text-white">Privacy Policy</h1>
-                <p className="text-white/75 text-sm sm:text-base mt-3 max-w-2xl leading-relaxed">
+                <p className="text-white/75 text-xs sm:text-base mt-2 sm:mt-3 max-w-2xl leading-relaxed">
                   How BioHub Biology LMS handles your personal details, Google Sign-In credentials, and academic learning data.
                 </p>
-                <p className="text-xs text-white/60 mt-4">Last updated: December 28, 2026</p>
+                <p className="text-[11px] sm:text-xs text-white/60 mt-3 sm:mt-4">Last updated: December 28, 2026</p>
               </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {SECTIONS.map((section) => (
                 <article
                   key={section.title}
-                  className="rounded-2xl sm:rounded-3xl bg-white border border-border/80 shadow-card p-6 sm:p-8"
+                  className="rounded-2xl sm:rounded-3xl bg-white border border-border/80 shadow-card p-4 sm:p-8"
                 >
-                  <div className="flex items-center gap-3.5 mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
-                      <section.icon className="w-5 h-5" />
+                  <div className="flex items-center gap-3 mb-3 sm:mb-4">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-light text-primary flex items-center justify-center shrink-0">
+                      <section.icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <h2 className="font-heading font-bold text-lg sm:text-xl text-navy">
+                    <h2 className="font-heading font-bold text-base sm:text-xl text-navy">
                       {section.title}
                     </h2>
                   </div>
-                  <ul className="space-y-3 text-sm sm:text-[15px] text-muted-foreground leading-relaxed pl-1">
+                  <ul className="space-y-2.5 sm:space-y-3 text-xs sm:text-[15px] text-muted-foreground leading-relaxed pl-1">
                     {section.items.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />

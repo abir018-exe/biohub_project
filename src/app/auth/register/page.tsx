@@ -33,49 +33,49 @@ export default function RegisterPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center py-8 px-4 sm:px-6 lg:py-12">
+    <div className="min-h-screen bg-background flex items-center justify-center py-5 px-3 sm:py-8 sm:px-6 lg:py-12">
       <div className="w-full max-w-xl">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-primary transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             Back to BioHub
           </Link>
-          <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0 shadow-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0 shadow-sm">
               <img
                 src="/images/biohub-logo.jpg?v=2"
                 alt="BioHub Logo"
                 className="w-full h-full object-contain rounded-lg"
               />
             </div>
-            <span className="font-heading font-extrabold text-navy">BioHub</span>
+            <span className="font-heading font-extrabold text-sm sm:text-base text-navy">BioHub</span>
           </div>
         </div>
 
         <Card className="overflow-hidden shadow-elevated border-border/80">
-          <div className="relative bg-royal-gradient text-white px-6 py-7 sm:px-8">
+          <div className="relative bg-royal-gradient text-white px-5 py-5 sm:px-8 sm:py-7">
             <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
             <div className="relative">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-lime text-[11px] font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:py-1 rounded-full bg-white/10 text-lime text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1.5 sm:mb-2">
                 <Sparkles className="w-3 h-3" />
                 Registration Portal
               </div>
-              <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white">
+              <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-white">
                 User Registration
               </h1>
-              <p className="text-sm text-white/80 mt-1">
+              <p className="text-xs sm:text-sm text-white/80 mt-1">
                 Create your student account quickly using Google
               </p>
             </div>
           </div>
 
-          <CardContent className="p-6 sm:p-8 space-y-6">
-            <div className="space-y-3">
+          <CardContent className="p-4 sm:p-8 space-y-4 sm:space-y-6">
+            <div className="space-y-2.5 sm:space-y-3">
               {ONBOARDING_STEPS.map((step) => (
-                <div key={step} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                <div key={step} className="flex items-start gap-2 sm:gap-2.5 text-xs sm:text-sm text-muted-foreground">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <span>{step}</span>
                 </div>

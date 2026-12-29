@@ -108,27 +108,27 @@ export default async function StudentDashboardPage() {
   const attendancePct = totalAttendance > 0 ? Math.round((presentAttendance / totalAttendance) * 100) : null;
 
   return (
-    <div className="space-y-8 animate-in">
+    <div className="space-y-5 sm:space-y-8 animate-in">
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-royal-gradient text-white p-6 sm:p-8 shadow-elevated">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-royal-gradient text-white p-4 sm:p-8 shadow-elevated">
         <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
-        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 sm:gap-5">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-lime text-xs font-bold mb-3">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/10 border border-white/15 text-lime text-[11px] sm:text-xs font-bold mb-2 sm:mb-3">
               <Microscope className="w-3.5 h-3.5" />
               Student Portal
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-white tracking-tight">
               Welcome back, {user.name || 'Student'}
             </h1>
-            <p className="text-white/80 text-sm sm:text-base mt-1">
+            <p className="text-white/80 text-xs sm:text-base mt-0.5 sm:mt-1">
               Here&apos;s what&apos;s happening with your Biology studies today.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/dashboard/student/profile" prefetch={false}>
-              <button className="flex items-center gap-3 px-4 py-2.5 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm text-sm font-semibold text-white hover:bg-white hover:text-navy transition-all duration-200">
-                <div className="h-8 w-8 rounded-xl bg-lime flex items-center justify-center text-navy text-xs font-extrabold">
+              <button className="flex items-center gap-2.5 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm text-xs sm:text-sm font-semibold text-white hover:bg-white hover:text-navy transition-all duration-200">
+                <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg sm:rounded-xl bg-lime flex items-center justify-center text-navy text-[11px] sm:text-xs font-extrabold">
                   {user.name ? user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase() : '?'}
                 </div>
                 <span>{user.name || 'Profile'}</span>
@@ -139,66 +139,66 @@ export default async function StudentDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         <StatCard
           title="Current Batch"
           value={enrollments[0]?.batch.name || 'All Students'}
-          icon={<Users className="h-5 w-5" />}
+          icon={<Users className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-navy text-lime"
           variant="soft"
         />
         <StatCard
           title="Attendance"
           value={attendancePct !== null ? `${attendancePct}%` : '—'}
-          icon={<Activity className="h-5 w-5" />}
+          icon={<Activity className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-primary-light text-primary"
           trend={totalAttendance > 0 ? `${presentAttendance}/${totalAttendance}` : undefined}
         />
         <StatCard
           title="Pending Balance"
           value={formatCurrency(pendingBalance)}
-          icon={<CreditCard className="h-5 w-5" />}
+          icon={<CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg={pendingBalance > 0 ? 'bg-destructive-light text-destructive' : 'bg-success-light text-success'}
         />
         <StatCard
           title="Notifications"
           value={unreadCount}
-          icon={<Bell className="h-5 w-5" />}
+          icon={<Bell className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-lime text-navy"
         />
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         <QuickActionCard
           title="Live Classes"
           description="Join your upcoming live classes"
-          icon={<Play className="h-5 w-5" />}
+          icon={<Play className="h-4 w-4 sm:h-5 sm:w-5" />}
           href="/dashboard/student/live-classes"
         />
         <QuickActionCard
           title="Study Materials"
           description="PPTs, notes and learning resources"
-          icon={<BookOpen className="h-5 w-5" />}
+          icon={<BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />}
           href="/dashboard/student/study-materials"
         />
         <QuickActionCard
           title="Mock Tests"
           description="Practice NEET-style tests"
-          icon={<ClipboardList className="h-5 w-5" />}
+          icon={<ClipboardList className="h-4 w-4 sm:h-5 sm:w-5" />}
           href="/dashboard/student/mock-tests"
         />
         <QuickActionCard
           title="Results & Reports"
           description="View test performance & report cards"
-          icon={<FileText className="h-5 w-5" />}
+          icon={<FileText className="h-4 w-4 sm:h-5 sm:w-5" />}
           href="/dashboard/student/results"
         />
       </div>
 
       {/* Upcoming Live Classes & Recent Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+        <div className="lg:col-span-2 space-y-4 sm:space-y-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
               <CardTitle className="text-lg text-navy">Upcoming Live Classes</CardTitle>
@@ -422,19 +422,19 @@ function StatCard({
   variant?: 'default' | 'soft';
 }) {
   return (
-    <Card variant={variant} className="p-5 hover:-translate-y-0.5">
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <div className={`w-11 h-11 rounded-xl ${iconBg} flex items-center justify-center shrink-0`}>
+    <Card variant={variant} className="p-3.5 sm:p-5 hover:-translate-y-0.5">
+      <div className="flex items-start justify-between gap-2 sm:gap-3 mb-2 sm:mb-4">
+        <div className={`w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl ${iconBg} flex items-center justify-center shrink-0`}>
           {icon}
         </div>
         {trend && (
-          <span className="px-2.5 py-1 rounded-full bg-accent-light text-navy text-[11px] font-bold">
+          <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-accent-light text-navy text-[10px] sm:text-[11px] font-bold">
             {trend}
           </span>
         )}
       </div>
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
-      <div className="text-2xl font-heading font-extrabold text-navy mt-1 tabular-nums truncate">{value}</div>
+      <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">{title}</h3>
+      <div className="text-lg sm:text-2xl font-heading font-extrabold text-navy mt-0.5 sm:mt-1 tabular-nums truncate">{value}</div>
     </Card>
   );
 }
@@ -452,15 +452,15 @@ function QuickActionCard({
 }) {
   return (
     <Link href={href} prefetch={false} className="block group">
-      <Card className="p-5 h-full hover:-translate-y-0.5 hover:border-primary/40 transition-all">
-        <div className="w-11 h-11 rounded-xl bg-primary-light text-primary flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
+      <Card className="p-3.5 sm:p-5 h-full hover:-translate-y-0.5 hover:border-primary/40 transition-all">
+        <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-primary-light text-primary flex items-center justify-center mb-2.5 sm:mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
           {icon}
         </div>
-        <h3 className="font-heading font-bold text-navy text-base mb-1 flex items-center justify-between">
-          <span>{title}</span>
-          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+        <h3 className="font-heading font-bold text-navy text-xs sm:text-base mb-0.5 sm:mb-1 flex items-center justify-between gap-1">
+          <span className="truncate">{title}</span>
+          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+        <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed line-clamp-2">{description}</p>
       </Card>
     </Link>
   );

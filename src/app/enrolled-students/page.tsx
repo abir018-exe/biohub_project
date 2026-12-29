@@ -96,24 +96,24 @@ export default async function EnrolledStudentsPage() {
       <PublicNavbar />
 
       <main>
-        <section className="pt-8 pb-16 lg:pt-12 lg:pb-24">
+        <section className="pt-4 pb-10 sm:pt-8 sm:pb-16 lg:pt-12 lg:pb-24">
           <div className="section-container">
-            <div className="relative overflow-hidden rounded-3xl bg-navy text-white p-8 sm:p-12 mb-10 shadow-elevated">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-navy text-white p-5 sm:p-12 mb-6 sm:mb-10 shadow-elevated">
               <CellularLatticePattern className="absolute inset-0 text-white opacity-[0.06]" />
               <div className="relative">
-                <nav className="flex items-center gap-2 text-xs sm:text-sm text-white/70 mb-5">
+                <nav className="flex items-center gap-2 text-[11px] sm:text-sm text-white/70 mb-3 sm:mb-5">
                   <Link href="/" className="hover:text-lime transition-colors">
                     Home
                   </Link>
                   <span>/</span>
                   <span className="text-lime font-semibold">Enrolled Students</span>
                 </nav>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-skycyan text-xs font-bold uppercase tracking-wider mb-4">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 sm:px-3 rounded-full bg-white/10 text-skycyan text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-3 sm:mb-4">
                   <Users className="w-3.5 h-3.5" />
                   Student Directory
                 </div>
                 <h1 className="heading-xl text-white">Enrolled Students</h1>
-                <p className="text-white/75 text-sm sm:text-base mt-3 max-w-2xl leading-relaxed">
+                <p className="text-white/75 text-xs sm:text-base mt-2 sm:mt-3 max-w-2xl leading-relaxed">
                   Students currently enrolled across BioHub Biology batches for Classes 9–12 and competitive tracks.
                 </p>
               </div>
