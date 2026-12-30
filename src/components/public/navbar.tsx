@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, Phone, Mail, MapPin, Leaf, ArrowRight, LayoutDashboard } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { ThemeSwitch } from '@/components/theme/theme-switch';
 
 const NAV_LINKS = [
   { name: 'Home', href: '/' },
@@ -72,7 +73,7 @@ export function PublicNavbar() {
       <div className="section-container">
         <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[76px]">
           <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0" aria-label="BioHub Home">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl bg-white border border-border/70 p-0.5 shadow-sm overflow-hidden transition-transform duration-200 group-hover:scale-105 shrink-0">
+            <div className="biohub-logo-frame w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl sm:rounded-2xl bg-white border border-border/70 p-0.5 shadow-sm overflow-hidden transition-transform duration-200 group-hover:scale-105 shrink-0">
               <img
                 src="/images/biohub-logo.jpg?v=2"
                 alt="BioHub Logo"
@@ -109,6 +110,7 @@ export function PublicNavbar() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-3">
+            <ThemeSwitch showLabels />
             {isSignedIn ? (
               <Link href={dashboardHref}>
                 <Button size="sm" className="h-10 px-5 rounded-xl bg-primary text-white hover:bg-primary-hover shadow-sm hover:shadow-glow">
@@ -135,9 +137,10 @@ export function PublicNavbar() {
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
+            <ThemeSwitch compact />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl border border-border bg-white text-navy hover:bg-primary-light/60 transition-colors"
+              className="p-2.5 rounded-xl border border-border bg-card text-navy hover:bg-primary-light/60 transition-colors"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -168,6 +171,13 @@ export function PublicNavbar() {
                 </Link>
               );
             })}
+
+            <div className="pt-3 mt-2 border-t border-border flex items-center justify-between gap-3 px-1">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                Appearance
+              </span>
+              <ThemeSwitch showLabels />
+            </div>
 
             <div className="pt-4 mt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
               {isSignedIn ? (

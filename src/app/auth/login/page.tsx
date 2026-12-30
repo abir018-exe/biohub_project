@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CellularLatticePattern, DnaHelixIllustration } from '@/components/ui/bio-decorations';
+import { ThemeSwitch } from '@/components/theme/theme-switch';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -133,7 +134,7 @@ export default function LoginPage() {
             </Link>
 
             <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
+              <div className="biohub-logo-frame w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
                 <img
                   src="/images/biohub-logo.jpg?v=2"
                   alt="BioHub Logo"
@@ -177,9 +178,12 @@ export default function LoginPage() {
           <div className="max-w-md w-full mx-auto">
             {/* Portal Selector: Student Login vs Admin Login */}
             <div className="mb-4 sm:mb-6">
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
-                Select Login Portal
-              </p>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Select Login Portal
+                </p>
+                <ThemeSwitch compact showLabels />
+              </div>
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3" role="tablist" aria-label="Select Login Portal">
                 <button
                   type="button"

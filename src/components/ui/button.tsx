@@ -38,7 +38,7 @@ const variants = {
   destructive:
     'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm',
   outline:
-    'border border-border bg-white text-foreground hover:border-primary/40 hover:bg-primary-light/60 hover:text-primary',
+    'border border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary-light/60 hover:text-primary',
   ghost:
     'bg-transparent text-foreground hover:bg-primary-light/70 hover:text-primary',
   link: 'text-primary underline-offset-4 hover:underline',

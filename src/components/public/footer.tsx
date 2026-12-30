@@ -34,7 +34,7 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8 lg:gap-10 mb-8 sm:mb-14">
           <div className="col-span-2">
             <Link href="/" prefetch={false} className="inline-flex items-center gap-3 mb-4 group" aria-label="BioHub Home">
-              <div className="w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
+              <div className="biohub-logo-frame w-11 h-11 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-white p-1 shadow-md overflow-hidden shrink-0">
                 <img
                   src="/images/biohub-logo.jpg?v=2"
                   alt="BioHub Logo"

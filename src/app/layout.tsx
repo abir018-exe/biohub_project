@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Inter, Manrope } from 'next/font/google';
 import '@/styles/globals.css';
 import { NavigationLoader } from '@/components/ui/navigation-loader';
+import { ThemeProvider, THEME_INIT_SCRIPT } from '@/components/theme/theme-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -35,12 +36,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${manrope.variable} font-sans`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${manrope.variable} font-sans`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <Suspense fallback={null}>
-          <NavigationLoader />
-        </Suspense>
-        {children}
+        <ThemeProvider>
+          <Suspense fallback={null}>
+            <NavigationLoader />
+          </Suspense>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

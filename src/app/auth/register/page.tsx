@@ -7,6 +7,7 @@ import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 import { GoogleLoginSection } from '@/components/auth/google-login-button';
+import { ThemeSwitch } from '@/components/theme/theme-switch';
 
 const ONBOARDING_STEPS = [
   'Sign up in one click using your Google account',
@@ -43,15 +44,18 @@ export default function RegisterPage() {
             <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             Back to BioHub
           </Link>
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0 shadow-sm">
-              <img
-                src="/images/biohub-logo.jpg?v=2"
-                alt="BioHub Logo"
-                className="w-full h-full object-contain rounded-lg"
-              />
+          <div className="flex items-center gap-2.5">
+            <ThemeSwitch compact />
+            <div className="flex items-center gap-2">
+              <div className="biohub-logo-frame w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0 shadow-sm">
+                <img
+                  src="/images/biohub-logo.jpg?v=2"
+                  alt="BioHub Logo"
+                  className="w-full h-full object-contain rounded-lg"
+                />
+              </div>
+              <span className="font-heading font-extrabold text-sm sm:text-base text-navy">BioHub</span>
             </div>
-            <span className="font-heading font-extrabold text-sm sm:text-base text-navy">BioHub</span>
           </div>
         </div>
 

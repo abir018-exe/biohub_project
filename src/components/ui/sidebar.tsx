@@ -27,6 +27,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { ThemeSwitch } from '@/components/theme/theme-switch';
 import {
   Dialog,
   DialogContent,
@@ -108,7 +109,7 @@ function SidebarContent({
     <div className="flex h-full flex-col bg-navy text-white">
       <div className="px-5 py-5 border-b border-white/10">
         <Link href={dashboardHref} prefetch={false} className="flex items-center gap-3 group" onClick={onNavigate}>
-          <div className="h-12 w-12 rounded-2xl bg-white p-0.5 shadow-sm overflow-hidden shrink-0">
+          <div className="biohub-logo-frame h-12 w-12 rounded-2xl bg-white p-0.5 shadow-sm overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
               alt="BioHub Logo"
@@ -132,7 +133,13 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="p-4 border-t border-white/10 mt-auto">
+      <div className="p-4 border-t border-white/10 mt-auto space-y-3">
+        <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.05] border border-white/10">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
+            Theme
+          </span>
+          <ThemeSwitch surface="dark" compact showLabels />
+        </div>
         <div className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-white/[0.06] border border-white/10">
           <div className="h-9 w-9 rounded-xl bg-lime flex items-center justify-center text-navy text-xs font-extrabold shrink-0">
             {badgeText}
@@ -181,7 +188,7 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
       {/* Mobile Top Bar + Slide-over Drawer */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-[52px] sm:h-16 bg-white/95 backdrop-blur-md border-b border-border px-3 sm:px-4 flex items-center justify-between shadow-card">
         <Link href={props.dashboardHref} prefetch={false} className="flex items-center gap-2 min-w-0">
-          <div className="h-8 w-8 sm:h-11 sm:w-11 rounded-lg sm:rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
+          <div className="biohub-logo-frame h-8 w-8 sm:h-11 sm:w-11 rounded-lg sm:rounded-xl bg-white border border-border/70 p-0.5 overflow-hidden shrink-0">
             <img
               src="/images/biohub-logo.jpg?v=2"
               alt="BioHub Logo"
@@ -197,14 +204,17 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
             </span>
           </div>
         </Link>
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="p-1.5 sm:p-2.5 rounded-xl border border-border bg-white text-navy hover:bg-primary-light transition-colors shrink-0"
-          aria-label="Open navigation menu"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeSwitch compact />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="p-1.5 sm:p-2.5 rounded-xl border border-border bg-card text-navy hover:bg-primary-light transition-colors shrink-0"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
