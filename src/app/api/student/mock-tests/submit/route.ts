@@ -2,12 +2,13 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { canStudentAccessBatch } from '@/lib/media';
 
 export async function POST(req: Request) {
   try {
     const session = await getPortalSession('student');
     const user = session?.user as any;
-    if (!user) {
+    if (!user?.id) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -28,8 +29,16 @@ export async function POST(req: Request) {
       include: { questions: true },
     });
 
-    if (!test) {
+    if (!test || !test.isPublished || test.testMode !== 'ONLINE') {
       return NextResponse.json({ message: 'Test not found' }, { status: 404 });
+    }
+
+    const hasAccess = await canStudentAccessBatch(user.id, test.batchId);
+    if (!hasAccess) {
+      return NextResponse.json(
+        { message: 'Only students enrolled in this batch can attempt this mock test.' },
+        { status: 403 }
+      );
     }
 
     const timedOutSet = new Set<string>(Array.isArray(timedOutQuestionIds) ? timedOutQuestionIds : []);

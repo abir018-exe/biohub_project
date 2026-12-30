@@ -21,7 +21,12 @@ import {
 import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
 import { syncStudentBatchFees } from '@/lib/fees';
-import { getStudentContentWhere, getStudentAudienceContext } from '@/lib/media';
+import {
+  getStudentAccessContext,
+  getStudentAudienceContext,
+  getStudentContentWhere,
+} from '@/lib/media';
+import { BatchAccessRequiredCard } from '@/components/student/batch-access-banner';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,9 +38,19 @@ export default async function StudentDashboardPage() {
     await syncStudentBatchFees(user.id);
   }
 
-  const [contentWhere, audienceCtx] = user.id
-    ? await Promise.all([getStudentContentWhere(user.id), getStudentAudienceContext(user.id)])
-    : [{ isPublished: true }, { batchIds: [], notificationOr: [{ userId: null, batchId: null }], announcementOr: [{ batchId: null }] }];
+  const [access, contentWhere, audienceCtx] = user.id
+    ? await Promise.all([
+        getStudentAccessContext(user.id),
+        getStudentContentWhere(user.id),
+        getStudentAudienceContext(user.id),
+      ])
+    : [
+        null,
+        { id: '__NO_BATCH_ACCESS__' },
+        { batchIds: [], notificationOr: [{ userId: null, batchId: null }], announcementOr: [{ batchId: null }] },
+      ];
+
+  const hasBatchAccess = Boolean(access?.isEnrolledStudent);
 
   const [
     enrollments,
@@ -142,7 +157,7 @@ export default async function StudentDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         <StatCard
           title="Current Batch"
-          value={enrollments[0]?.batch.name || 'All Students'}
+          value={enrollments[0]?.batch.name || 'Not Enrolled'}
           icon={<Users className="h-4 w-4 sm:h-5 sm:w-5" />}
           iconBg="bg-navy text-lime"
           variant="soft"
@@ -167,6 +182,10 @@ export default async function StudentDashboardPage() {
           iconBg="bg-lime text-navy"
         />
       </div>
+
+      {!hasBatchAccess && (
+        <BatchAccessRequiredCard sectionName="video lectures, study materials, and mock tests" />
+      )}
 
       {/* Quick Actions */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">

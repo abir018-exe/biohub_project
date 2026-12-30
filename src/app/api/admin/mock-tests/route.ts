@@ -89,8 +89,11 @@ export async function POST(req: Request) {
       questions = [],
     } = body;
 
-    if (!title || !category) {
-      return NextResponse.json({ message: 'Test title and category are required' }, { status: 400 });
+    if (!title || !category || !batchId) {
+      return NextResponse.json(
+        { message: 'Test title, category, and target batch are required' },
+        { status: 400 }
+      );
     }
 
     if (!Array.isArray(questions) || questions.length === 0) {

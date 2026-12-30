@@ -1,51 +1,63 @@
 import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
-import { getStudentContentWhere } from '@/lib/media';
+import { getStudentAccessContext, getStudentContentWhere } from '@/lib/media';
 import { Card } from '@/components/ui/card';
 import { ClipboardList, Clock, AlertCircle, FileQuestion } from 'lucide-react';
 import Link from 'next/link';
+import { BatchAccessRequiredCard } from '@/components/student/batch-access-banner';
 
 export const dynamic = 'force-dynamic';
 
 export default async function MockTestsPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
-  const studentWhere = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
+  const access = user.id ? await getStudentAccessContext(user.id) : null;
+  const hasAccess = Boolean(access?.isEnrolledStudent);
+  const studentWhere =
+    user.id && hasAccess ? await getStudentContentWhere(user.id) : { id: '__NO_BATCH_ACCESS__' };
 
-  const tests = await prisma.mockTest.findMany({
-    where: {
-      ...studentWhere,
-      testMode: 'ONLINE',
-    },
-    include: {
-      _count: { select: { attempts: { where: { userId: user.id } }, questions: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const tests = hasAccess
+    ? await prisma.mockTest.findMany({
+        where: {
+          ...studentWhere,
+          testMode: 'ONLINE',
+        },
+        include: {
+          _count: { select: { attempts: { where: { userId: user.id } }, questions: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+    : [];
 
   return (
-    <div className="space-y-8 animate-in">
+    <div className="space-y-6 sm:space-y-8 animate-in">
       <div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">Mock Tests</h1>
-        <p className="text-muted-foreground text-sm sm:text-base mt-1">
-          Practice NEET-style tests and track your progress
+        <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">Mock Tests</h1>
+        <p className="text-muted-foreground text-xs sm:text-base mt-1">
+          Practice NEET-style tests assigned to your enrolled batch
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {tests.map((test) => (
-          <TestCard key={test.id} test={test} />
-        ))}
-        {tests.length === 0 && (
-          <div className="sm:col-span-2 lg:col-span-3 card p-12 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
-              <ClipboardList className="h-7 w-7" />
+      {!hasAccess ? (
+        <BatchAccessRequiredCard sectionName="mock tests" />
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {tests.map((test) => (
+            <TestCard key={test.id} test={test} />
+          ))}
+          {tests.length === 0 && (
+            <div className="sm:col-span-2 lg:col-span-3 card p-12 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
+                <ClipboardList className="h-7 w-7" />
+              </div>
+              <h3 className="font-heading font-bold text-navy text-lg mb-2">No mock tests available</h3>
+              <p className="text-muted-foreground text-sm">
+                Mock tests for your batch will be published by your instructor.
+              </p>
             </div>
-            <h3 className="font-heading font-bold text-navy text-lg mb-2">No mock tests available</h3>
-            <p className="text-muted-foreground text-sm">Mock tests will be published by your instructor.</p>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

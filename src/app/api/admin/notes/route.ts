@@ -22,8 +22,11 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { title, description, fileUrl, category, batchId, isPublished = true } = body;
 
-    if (!title || !fileUrl || !category) {
-      return NextResponse.json({ message: 'Title, Google Drive link, and category are required' }, { status: 400 });
+    if (!title || !fileUrl || !category || !batchId) {
+      return NextResponse.json(
+        { message: 'Title, Google Drive link, category, and target batch are required' },
+        { status: 400 }
+      );
     }
 
     const validDriveUrl = validateGoogleDriveUrl(String(fileUrl));

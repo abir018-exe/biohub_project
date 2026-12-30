@@ -1,11 +1,16 @@
 import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
 import { formatDate } from '@/lib/utils';
-import { getGoogleDriveEmbedUrl, getStudentContentWhere } from '@/lib/media';
+import {
+  getGoogleDriveEmbedUrl,
+  getStudentAccessContext,
+  getStudentContentWhere,
+} from '@/lib/media';
 import {
   MaterialLibraryClient,
   type StudentMaterialItem,
 } from '@/components/student/material-library-client';
+import { BatchAccessRequiredCard } from '@/components/student/batch-access-banner';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +18,22 @@ export default async function StudyMaterialsPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
-  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
+  const access = user.id ? await getStudentAccessContext(user.id) : null;
+  if (!access?.isEnrolledStudent) {
+    return (
+      <div className="space-y-5 sm:space-y-7 animate-in">
+        <div>
+          <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">Study Materials</h1>
+          <p className="text-muted-foreground text-xs sm:text-base mt-1">
+            Batch-specific PPTs, PDF notes, and learning resources
+          </p>
+        </div>
+        <BatchAccessRequiredCard sectionName="study materials" />
+      </div>
+    );
+  }
+
+  const whereClause = await getStudentContentWhere(user.id);
   const [ppts, notes] = await Promise.all([
     prisma.ppt.findMany({
       where: whereClause,

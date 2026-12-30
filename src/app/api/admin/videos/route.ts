@@ -22,8 +22,11 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { title, description, videoUrl, duration, category, batchId, isPublished = true } = body;
 
-    if (!title || !videoUrl || !category) {
-      return NextResponse.json({ message: 'Title, YouTube link, and category are required' }, { status: 400 });
+    if (!title || !videoUrl || !category || !batchId) {
+      return NextResponse.json(
+        { message: 'Title, YouTube link, category, and target batch are required' },
+        { status: 400 }
+      );
     }
 
     const yt = validateYouTubeUrl(String(videoUrl));

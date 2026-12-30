@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function StudentCalendarPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
-  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
+  const whereClause = user.id ? await getStudentContentWhere(user.id) : { id: '__NO_BATCH_ACCESS__' };
 
   const classes = await prisma.liveClass.findMany({
     where: whereClause,

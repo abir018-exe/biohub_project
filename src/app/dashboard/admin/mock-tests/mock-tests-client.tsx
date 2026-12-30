@@ -109,8 +109,8 @@ export function MockTestsClient({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [instructions, setInstructions] = useState('');
-  const [category, setCategory] = useState('CLASS_11');
-  const [batchId, setBatchId] = useState('');
+  const [category, setCategory] = useState(batches[0]?.category || 'CLASS_11');
+  const [batchId, setBatchId] = useState(batches[0]?.id || '');
   const [duration, setDuration] = useState('30');
   const [negativeMarking, setNegativeMarking] = useState(false);
   const [passMarks, setPassMarks] = useState('');
@@ -139,8 +139,8 @@ export function MockTestsClient({
     setTitle('');
     setDescription('');
     setInstructions('');
-    setCategory('CLASS_11');
-    setBatchId('');
+    setCategory(batches[0]?.category || 'CLASS_11');
+    setBatchId(batches[0]?.id || '');
     setDuration('30');
     setNegativeMarking(false);
     setPassMarks('');
@@ -360,14 +360,15 @@ export function MockTestsClient({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="mt-batch">Batch (Optional)</Label>
+                <Label htmlFor="mt-batch">Target Batch *</Label>
                 <select
                   id="mt-batch"
+                  required
                   className="input"
                   value={batchId}
                   onChange={(e) => handleBatchChange(e.target.value)}
                 >
-                  <option value="">-- All Batches in Category --</option>
+                  <option value="">-- Select Target Batch --</option>
                   {batches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name} ({b.code})

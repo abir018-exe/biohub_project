@@ -69,17 +69,6 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ message: 'Please enter a valid date of birth' }, { status: 400 });
     }
 
-    let validPreferredBatchId: string | null = null;
-    if (data.preferredBatchId && data.preferredBatchId.trim()) {
-      const batchExists = await prisma.batch.findUnique({
-        where: { id: data.preferredBatchId.trim() },
-        select: { id: true, isActive: true },
-      });
-      if (batchExists?.isActive) {
-        validPreferredBatchId = batchExists.id;
-      }
-    }
-
     const updatedUser = await prisma.user.update({
       where: { id: sessionUser.id },
       data: {
@@ -90,7 +79,6 @@ export async function PUT(req: NextRequest) {
         guardianPhone: data.guardianPhone,
         academicCategory: data.academicCategory,
         preferredMode: data.preferredMode,
-        preferredBatchId: validPreferredBatchId ?? undefined,
         address: data.address,
       },
       select: {

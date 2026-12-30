@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
+import { canStudentAccessBatch } from '@/lib/media';
 import { notFound } from 'next/navigation';
 import { AttemptClient } from './attempt-client';
 
@@ -7,7 +8,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function MockTestAttemptPage({ params }: { params: { id: string } }) {
   const session = await getPortalSession('student');
-  if (!session?.user) {
+  const user = session?.user as any;
+  if (!user?.id) {
     notFound();
   }
 
@@ -21,6 +23,11 @@ export default async function MockTestAttemptPage({ params }: { params: { id: st
   });
 
   if (!test || !test.isPublished || test.testMode !== 'ONLINE') {
+    notFound();
+  }
+
+  const hasAccess = await canStudentAccessBatch(user.id, test.batchId);
+  if (!hasAccess) {
     notFound();
   }
 

@@ -131,13 +131,15 @@ const getStudentUserScope = cache(async (userId: string) => {
   return prisma.user.findUnique({
     where: { id: userId },
     select: {
+      isApproved: true,
+      isActive: true,
       academicCategory: true,
       preferredBatchId: true,
       enrollments: {
         where: { isActive: true },
         select: {
           batchId: true,
-          batch: { select: { category: true } },
+          batch: { select: { id: true, name: true, category: true } },
         },
       },
     },
@@ -145,10 +147,10 @@ const getStudentUserScope = cache(async (userId: string) => {
 });
 
 /**
- * Builds a Prisma `where` clause for published study content visible to a student
- * based on their active batch enrollments, preferredBatchId, and academicCategory.
+ * Resolves whether a signed-in account is an active, approved batch-enrolled student
+ * and returns the list of batch IDs they are enrolled in.
  */
-export async function getStudentContentWhere(userId: string) {
+export async function getStudentAccessContext(userId: string) {
   const user = await getStudentUserScope(userId);
 
   const batchIds = Array.from(
@@ -158,26 +160,45 @@ export async function getStudentContentWhere(userId: string) {
     ])
   );
 
-  const categories = Array.from(
-    new Set([
-      ...(user?.academicCategory ? [user.academicCategory] : []),
-      ...(user?.enrollments.map((e) => e.batch?.category).filter(Boolean) as any[]),
-    ])
-  );
+  const isEnrolledStudent = Boolean(user?.isActive && user?.isApproved && batchIds.length > 0);
 
-  // Anything published with batchId = null ("All Students / All Batches") is visible to all students.
-  // Batch-specific items are visible to students enrolled in (or assigned to) that batch,
-  // or matching the student's academic category when the student isn't assigned to any batch yet.
-  const orConditions: any[] = [{ batchId: null }];
-  if (batchIds.length > 0) {
-    orConditions.push({ batchId: { in: batchIds } });
-  } else if (categories.length > 0) {
-    orConditions.push({ category: { in: categories } });
+  return {
+    isEnrolledStudent,
+    isApproved: Boolean(user?.isApproved),
+    isActive: Boolean(user?.isActive),
+    hasBatch: batchIds.length > 0,
+    batchIds,
+  };
+}
+
+/**
+ * Checks whether a student has batch-level access to a specific resource's batchId.
+ * Normal users (not enrolled in any batch) and students from other batches are denied.
+ */
+export async function canStudentAccessBatch(
+  userId: string | null | undefined,
+  contentBatchId: string | null | undefined
+): Promise<boolean> {
+  if (!userId || !contentBatchId) return false;
+  const access = await getStudentAccessContext(userId);
+  return access.isEnrolledStudent && access.batchIds.includes(contentBatchId);
+}
+
+/**
+ * Builds a strict Prisma `where` clause so ONLY batch-enrolled students can see
+ * published content assigned specifically to their enrolled batch(es).
+ * Normal signed-in users without a batch receive zero records.
+ */
+export async function getStudentContentWhere(userId: string) {
+  const access = await getStudentAccessContext(userId);
+
+  if (!access.isEnrolledStudent || access.batchIds.length === 0) {
+    return { id: '__NO_BATCH_ACCESS__' };
   }
 
   return {
     isPublished: true,
-    OR: orConditions,
+    batchId: { in: access.batchIds },
   };
 }
 

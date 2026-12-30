@@ -4,7 +4,8 @@ import { Card } from '@/components/ui/card';
 import { Play, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
-import { getStudentContentWhere } from '@/lib/media';
+import { getStudentAccessContext, getStudentContentWhere } from '@/lib/media';
+import { BatchAccessRequiredCard } from '@/components/student/batch-access-banner';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,36 +13,48 @@ export default async function VideosPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
-  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
-  const videos = await prisma.video.findMany({
-    where: whereClause,
-    include: { batch: true, chapter: true },
-    orderBy: { uploadDate: 'desc' },
-  });
+  const access = user.id ? await getStudentAccessContext(user.id) : null;
+  const hasAccess = Boolean(access?.isEnrolledStudent);
+  const whereClause =
+    user.id && hasAccess ? await getStudentContentWhere(user.id) : { id: '__NO_BATCH_ACCESS__' };
+
+  const videos = hasAccess
+    ? await prisma.video.findMany({
+        where: whereClause,
+        include: { batch: true, chapter: true },
+        orderBy: { uploadDate: 'desc' },
+      })
+    : [];
 
   return (
-    <div className="space-y-8 animate-in">
+    <div className="space-y-6 sm:space-y-8 animate-in">
       <div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">Video Lectures</h1>
-        <p className="text-muted-foreground text-sm sm:text-base mt-1">
-          Watch chapter-wise video lectures
+        <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">Video Lectures</h1>
+        <p className="text-muted-foreground text-xs sm:text-base mt-1">
+          Watch chapter-wise video lectures for your enrolled batch
         </p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {videos.map((video) => (
-          <VideoCard key={video.id} video={video} />
-        ))}
-        {videos.length === 0 && (
-          <div className="sm:col-span-2 lg:col-span-3 card p-12 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
-              <Play className="h-7 w-7" />
+      {!hasAccess ? (
+        <BatchAccessRequiredCard sectionName="video lectures" />
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {videos.map((video) => (
+            <VideoCard key={video.id} video={video} />
+          ))}
+          {videos.length === 0 && (
+            <div className="sm:col-span-2 lg:col-span-3 card p-12 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
+                <Play className="h-7 w-7" />
+              </div>
+              <h3 className="font-heading font-bold text-navy text-lg mb-2">No video lectures available</h3>
+              <p className="text-muted-foreground text-sm">
+                Video lectures for your batch will appear here once published.
+              </p>
             </div>
-            <h3 className="font-heading font-bold text-navy text-lg mb-2">No video lectures available</h3>
-            <p className="text-muted-foreground text-sm">Video lectures will appear here once published.</p>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

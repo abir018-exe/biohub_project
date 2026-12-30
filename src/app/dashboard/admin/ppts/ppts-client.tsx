@@ -44,7 +44,7 @@ export function PptsClient({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('CLASS_11');
-  const [batchId, setBatchId] = useState('');
+  const [batchId, setBatchId] = useState(batches[0]?.id || '');
   const [driveUrl, setDriveUrl] = useState('');
 
   const filteredPpts = ppts.filter((p) => {
@@ -191,9 +191,9 @@ export function PptsClient({
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Batch (Optional)</Label>
-                    <select className="input" value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-                      <option value="">-- All Batches --</option>
+                    <Label>Target Batch *</Label>
+                    <select required className="input" value={batchId} onChange={(e) => setBatchId(e.target.value)}>
+                      <option value="">-- Select Batch --</option>
                       {batches.map((b) => (
                         <option key={b.id} value={b.id}>
                           {b.name}

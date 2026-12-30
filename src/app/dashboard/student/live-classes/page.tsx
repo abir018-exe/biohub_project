@@ -4,7 +4,8 @@ import { Card } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/utils';
 import { Play, Video, Calendar, Link as LinkIcon, Users, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { getStudentContentWhere } from '@/lib/media';
+import { getStudentAccessContext, getStudentContentWhere } from '@/lib/media';
+import { BatchAccessRequiredCard } from '@/components/student/batch-access-banner';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,38 +13,48 @@ export default async function LiveClassesPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
-  const whereClause = user.id ? await getStudentContentWhere(user.id) : { isPublished: true };
-  const liveClasses = await prisma.liveClass.findMany({
-    where: whereClause,
-    include: { batch: true },
-    orderBy: { scheduledAt: 'asc' },
-  });
+  const access = user.id ? await getStudentAccessContext(user.id) : null;
+  const hasAccess = Boolean(access?.isEnrolledStudent);
+  const whereClause =
+    user.id && hasAccess ? await getStudentContentWhere(user.id) : { id: '__NO_BATCH_ACCESS__' };
+
+  const liveClasses = hasAccess
+    ? await prisma.liveClass.findMany({
+        where: whereClause,
+        include: { batch: true },
+        orderBy: { scheduledAt: 'asc' },
+      })
+    : [];
 
   return (
-    <div className="space-y-8 animate-in">
+    <div className="space-y-6 sm:space-y-8 animate-in">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">Live Classes</h1>
-          <p className="text-muted-foreground text-sm sm:text-base mt-1">
-            Join your scheduled online and offline classes
+          <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">Live Classes</h1>
+          <p className="text-muted-foreground text-xs sm:text-base mt-1">
+            Join scheduled online and offline classes for your enrolled batch
           </p>
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {liveClasses.map((cls) => (
-          <LiveClassCard key={cls.id} cls={cls} />
-        ))}
-        {liveClasses.length === 0 && (
-          <div className="md:col-span-2 lg:col-span-3 card p-12 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
-              <Video className="h-7 w-7" />
+      {!hasAccess ? (
+        <BatchAccessRequiredCard sectionName="live classes" />
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {liveClasses.map((cls) => (
+            <LiveClassCard key={cls.id} cls={cls} />
+          ))}
+          {liveClasses.length === 0 && (
+            <div className="md:col-span-2 lg:col-span-3 card p-12 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-4">
+                <Video className="h-7 w-7" />
+              </div>
+              <h3 className="font-heading font-bold text-navy text-lg mb-2">No live classes scheduled</h3>
+              <p className="text-muted-foreground text-sm">Check back later for upcoming classes.</p>
             </div>
-            <h3 className="font-heading font-bold text-navy text-lg mb-2">No live classes scheduled</h3>
-            <p className="text-muted-foreground text-sm">Check back later for upcoming classes.</p>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
