@@ -23,6 +23,7 @@ interface PptItem {
   batchId?: string | null;
   uploadDate: string | Date;
   isPublished: boolean;
+  isDemo?: boolean;
   batch: { name: string } | null;
   chapter: { name: string } | null;
 }
@@ -49,6 +50,7 @@ export function PptsClient({
   const [batchId, setBatchId] = useState(batches[0]?.id || '');
   const [driveUrl, setDriveUrl] = useState('');
   const [isPublished, setIsPublished] = useState(true);
+  const [isDemo, setIsDemo] = useState(false);
 
   const openCreateModal = () => {
     setEditingPpt(null);
@@ -58,6 +60,7 @@ export function PptsClient({
     setBatchId(batches[0]?.id || '');
     setDriveUrl('');
     setIsPublished(true);
+    setIsDemo(false);
     setError(null);
     setIsOpen(true);
   };
@@ -67,9 +70,10 @@ export function PptsClient({
     setTitle(p.title);
     setDescription(p.description || '');
     setCategory(p.category);
-    setBatchId(p.batchId || batches[0]?.id || '');
+    setBatchId(p.batchId || (p.isDemo ? '' : batches[0]?.id || ''));
     setDriveUrl(p.fileUrl);
     setIsPublished(p.isPublished);
+    setIsDemo(Boolean(p.isDemo));
     setError(null);
     setIsOpen(true);
   };
@@ -107,6 +111,7 @@ export function PptsClient({
           batchId: batchId || null,
           fileUrl: trimmedUrl,
           isPublished,
+          isDemo,
         }),
       });
 
@@ -233,9 +238,9 @@ export function PptsClient({
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Target Batch *</Label>
-                    <select required className="input" value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-                      <option value="">-- Select Batch --</option>
+                    <Label>{isDemo ? 'Batch (Optional for Demo)' : 'Target Batch *'}</Label>
+                    <select required={!isDemo} className="input" value={batchId} onChange={(e) => setBatchId(e.target.value)}>
+                      <option value="">{isDemo ? '-- Demo Only (Non-Enrolled Users) --' : '-- Select Batch --'}</option>
                       {batches.map((b) => (
                         <option key={b.id} value={b.id}>
                           {b.name}
@@ -258,15 +263,26 @@ export function PptsClient({
                     Set Google Drive sharing to &ldquo;Anyone with the link → Viewer&rdquo; so students can open it.
                   </p>
                 </div>
-                <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isPublished}
-                    onChange={(e) => setIsPublished(e.target.checked)}
-                    className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
-                  />
-                  <span>Published (visible to enrolled batch students)</span>
-                </label>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isDemo}
+                      onChange={(e) => setIsDemo(e.target.checked)}
+                      className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <span>Show in Demo Section (Free for non-enrolled users)</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isPublished}
+                      onChange={(e) => setIsPublished(e.target.checked)}
+                      className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <span>Published (visible to enrolled batch students)</span>
+                  </label>
+                </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={saving}>
                     Cancel
@@ -296,14 +312,23 @@ export function PptsClient({
           <tbody className="divide-y divide-border/60">
             {filteredPpts.map((p) => (
               <tr key={p.id} className="hover:bg-primary-light/30 transition-colors">
-                <td className="p-4 font-semibold text-navy">{p.title}</td>
+                <td className="p-4 font-semibold text-navy">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>{p.title}</span>
+                    {p.isDemo && (
+                      <span className="px-2 py-0.5 rounded-full bg-lime text-navy text-[10px] font-extrabold uppercase">
+                        Demo
+                      </span>
+                    )}
+                  </div>
+                </td>
                 <td className="p-4">
                   <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-primary-light text-primary border-primary/15">
                     {p.category.replace('_', ' ')}
                   </span>
                 </td>
                 <td className="p-4 text-muted-foreground">
-                  {p.batch?.name || p.chapter?.name || 'All students'}
+                  {p.batch?.name || p.chapter?.name || (p.isDemo ? 'Demo Library' : 'Unassigned')}
                 </td>
                 <td className="p-4 text-muted-foreground tabular-nums">
                   {new Date(p.uploadDate).toLocaleDateString()}

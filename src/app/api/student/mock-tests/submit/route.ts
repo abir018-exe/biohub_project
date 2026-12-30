@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Test not found' }, { status: 404 });
     }
 
-    const hasAccess = await canStudentAccessBatch(user.id, test.batchId);
+    const hasAccess = await canStudentAccessBatch(user.id, test.batchId, test.isDemo);
     if (!hasAccess) {
       return NextResponse.json(
         { message: 'Only students enrolled in this batch can attempt this mock test.' },

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { validateYouTubeUrl } from '@/lib/media';
@@ -20,11 +21,12 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, videoUrl, duration, category, batchId, isPublished = true } = body;
+    const { title, description, videoUrl, duration, category, batchId, isPublished = true, isDemo = false } = body;
+    const demoFlag = Boolean(isDemo);
 
-    if (!title || !videoUrl || !category || !batchId) {
+    if (!title || !videoUrl || !category || (!demoFlag && !batchId)) {
       return NextResponse.json(
-        { message: 'Title, YouTube link, category, and target batch are required' },
+        { message: 'Title, YouTube link, category, and target batch (unless marked as Demo) are required' },
         { status: 400 }
       );
     }
@@ -47,10 +49,14 @@ export async function POST(req: Request) {
         category,
         batchId: batchId || null,
         isPublished: Boolean(isPublished),
+        isDemo: demoFlag,
         uploadedById: user.id,
       },
       include: { batch: true, chapter: true },
     });
+
+    revalidatePath('/dashboard/student/demo');
+    revalidatePath('/dashboard/admin/demo');
 
     if (isPublished) {
       await prisma.notification.create({
@@ -79,11 +85,31 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const { id, title, description, videoUrl, duration, category, batchId, isPublished } = body;
+    const { id, title, description, videoUrl, duration, category, batchId, isPublished, isDemo } = body;
 
-    if (!id || !title || !videoUrl || !category || !batchId) {
+    if (!id) {
+      return NextResponse.json({ message: 'Video ID is required' }, { status: 400 });
+    }
+
+    // Quick toggle for demo/publish without re-submitting full form
+    if (title === undefined && videoUrl === undefined) {
+      const video = await prisma.video.update({
+        where: { id },
+        data: {
+          ...(typeof isDemo === 'boolean' ? { isDemo } : {}),
+          ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+        },
+        include: { batch: true, chapter: true },
+      });
+      revalidatePath('/dashboard/student/demo');
+      revalidatePath('/dashboard/admin/demo');
+      return NextResponse.json({ success: true, video });
+    }
+
+    const demoFlag = typeof isDemo === 'boolean' ? isDemo : false;
+    if (!title || !videoUrl || !category || (!demoFlag && !batchId)) {
       return NextResponse.json(
-        { message: 'ID, title, YouTube link, category, and target batch are required' },
+        { message: 'ID, title, YouTube link, category, and target batch (unless marked as Demo) are required' },
         { status: 400 }
       );
     }
@@ -105,12 +131,15 @@ export async function PATCH(req: Request) {
         thumbnailUrl: yt.thumbnailUrl,
         duration: duration ? Number(duration) : null,
         category,
-        batchId: String(batchId),
+        batchId: batchId ? String(batchId) : null,
         ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+        ...(typeof isDemo === 'boolean' ? { isDemo } : {}),
       },
       include: { batch: true, chapter: true },
     });
 
+    revalidatePath('/dashboard/student/demo');
+    revalidatePath('/dashboard/admin/demo');
     return NextResponse.json({ success: true, video });
   } catch (error) {
     console.error('Update Video error:', error);

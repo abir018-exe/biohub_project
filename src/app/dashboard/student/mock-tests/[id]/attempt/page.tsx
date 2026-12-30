@@ -26,7 +26,7 @@ export default async function MockTestAttemptPage({ params }: { params: { id: st
     notFound();
   }
 
-  const hasAccess = await canStudentAccessBatch(user.id, test.batchId);
+  const hasAccess = await canStudentAccessBatch(user.id, test.batchId, test.isDemo);
   if (!hasAccess) {
     notFound();
   }

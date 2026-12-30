@@ -268,6 +268,7 @@ model Ppt {
   topic     Topic?           @relation(fields: [topicId], references: [id])
 
   isPublished    Boolean  @default(true)
+  isDemo         Boolean  @default(false)
   isDownloadable Boolean  @default(true)
   uploadDate     DateTime @default(now())
 
@@ -275,6 +276,7 @@ model Ppt {
   uploadedBy   User   @relation(fields: [uploadedById], references: [id])
 
   @@index([category, isPublished])
+  @@index([isDemo, isPublished])
 }
 
 model Note {
@@ -296,6 +298,7 @@ model Note {
   topic     Topic?           @relation(fields: [topicId], references: [id])
 
   isPublished    Boolean  @default(true)
+  isDemo         Boolean  @default(false)
   isDownloadable Boolean  @default(true)
   uploadDate     DateTime @default(now())
 
@@ -303,6 +306,7 @@ model Note {
   uploadedBy   User   @relation(fields: [uploadedById], references: [id])
 
   @@index([category, isPublished])
+  @@index([isDemo, isPublished])
 }
 
 // ============================================================
@@ -328,6 +332,7 @@ model Video {
   topic     Topic?           @relation(fields: [topicId], references: [id])
 
   isPublished    Boolean  @default(true)
+  isDemo         Boolean  @default(false)
   isDownloadable Boolean  @default(false)
   uploadDate     DateTime @default(now())
 
@@ -337,6 +342,7 @@ model Video {
   progress VideoProgress[]
 
   @@index([category, isPublished])
+  @@index([isDemo, isPublished])
 }
 
 model VideoProgress {
@@ -421,6 +427,7 @@ model MockTest {
   endDate   DateTime?
 
   isPublished Boolean @default(true)
+  isDemo      Boolean @default(false)
 
   createdById String
   createdBy   User     @relation(fields: [createdById], references: [id])
@@ -431,6 +438,7 @@ model MockTest {
   announcements Announcement[]
 
   @@index([category, isPublished])
+  @@index([isDemo, isPublished])
 }
 
 model Question {

@@ -24,6 +24,7 @@ interface VideoItem {
   batchId?: string | null;
   uploadDate: string | Date;
   isPublished: boolean;
+  isDemo?: boolean;
   batch: { name: string } | null;
   chapter: { name: string } | null;
 }
@@ -51,6 +52,7 @@ export function VideosClient({
   const [durationMinutes, setDurationMinutes] = useState('45');
   const [videoUrl, setVideoUrl] = useState('');
   const [isPublished, setIsPublished] = useState(true);
+  const [isDemo, setIsDemo] = useState(false);
 
   const openCreateModal = () => {
     setEditingVideo(null);
@@ -61,6 +63,7 @@ export function VideosClient({
     setDurationMinutes('45');
     setVideoUrl('');
     setIsPublished(true);
+    setIsDemo(false);
     setError(null);
     setIsOpen(true);
   };
@@ -70,10 +73,11 @@ export function VideosClient({
     setTitle(v.title);
     setDescription(v.description || '');
     setCategory(v.category);
-    setBatchId(v.batchId || batches[0]?.id || '');
+    setBatchId(v.batchId || (v.isDemo ? '' : batches[0]?.id || ''));
     setDurationMinutes(v.duration ? String(Math.max(1, Math.round(v.duration / 60))) : '45');
     setVideoUrl(v.videoUrl);
     setIsPublished(v.isPublished);
+    setIsDemo(Boolean(v.isDemo));
     setError(null);
     setIsOpen(true);
   };
@@ -112,6 +116,7 @@ export function VideosClient({
           videoUrl: trimmed,
           duration: Number(durationMinutes) * 60,
           isPublished,
+          isDemo,
         }),
       });
 
@@ -238,9 +243,9 @@ export function VideosClient({
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Target Batch *</Label>
-                    <select required className="input" value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-                      <option value="">-- Select Batch --</option>
+                    <Label>{isDemo ? 'Batch (Optional for Demo)' : 'Target Batch *'}</Label>
+                    <select required={!isDemo} className="input" value={batchId} onChange={(e) => setBatchId(e.target.value)}>
+                      <option value="">{isDemo ? '-- Demo Only (Non-Enrolled Users) --' : '-- Select Batch --'}</option>
                       {batches.map((b) => (
                         <option key={b.id} value={b.id}>
                           {b.name}
@@ -277,15 +282,26 @@ export function VideosClient({
                   </p>
                 </div>
 
-                <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={isPublished}
-                    onChange={(e) => setIsPublished(e.target.checked)}
-                    className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
-                  />
-                  <span>Published (visible to enrolled batch students)</span>
-                </label>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isDemo}
+                      onChange={(e) => setIsDemo(e.target.checked)}
+                      className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <span>Show in Demo Section (Free for non-enrolled users)</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isPublished}
+                      onChange={(e) => setIsPublished(e.target.checked)}
+                      className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                    />
+                    <span>Published (visible to enrolled batch students)</span>
+                  </label>
+                </div>
 
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={saving}>
@@ -316,14 +332,23 @@ export function VideosClient({
           <tbody className="divide-y divide-border/60">
             {filteredVideos.map((v) => (
               <tr key={v.id} className="hover:bg-primary-light/30 transition-colors">
-                <td className="p-4 font-semibold text-navy">{v.title}</td>
+                <td className="p-4 font-semibold text-navy">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span>{v.title}</span>
+                    {v.isDemo && (
+                      <span className="px-2 py-0.5 rounded-full bg-lime text-navy text-[10px] font-extrabold uppercase">
+                        Demo
+                      </span>
+                    )}
+                  </div>
+                </td>
                 <td className="p-4">
                   <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-primary-light text-primary border-primary/15">
                     {v.category.replace('_', ' ')}
                   </span>
                 </td>
                 <td className="p-4 text-muted-foreground">
-                  {v.batch?.name || v.chapter?.name || 'All students'}
+                  {v.batch?.name || v.chapter?.name || (v.isDemo ? 'Demo Library' : 'Unassigned')}
                 </td>
                 <td className="p-4 text-muted-foreground tabular-nums">
                   {v.duration ? Math.floor(v.duration / 60) + ' min' : '—'}

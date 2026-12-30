@@ -3,7 +3,11 @@ import { MockTestsClient } from './mock-tests-client';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminMockTestsPage() {
+export default async function AdminMockTestsPage({
+  searchParams,
+}: {
+  searchParams?: { demo?: string };
+}) {
   const [tests, batches] = await Promise.all([
     prisma.mockTest.findMany({
       include: {
@@ -35,6 +39,7 @@ export default async function AdminMockTestsPage() {
     passMarks: t.passMarks,
     testMode: t.testMode,
     isPublished: t.isPublished,
+    isDemo: Boolean(t.isDemo),
     createdAt: t.createdAt.toISOString(),
     batch: t.batch ? { id: t.batch.id, name: t.batch.name } : null,
     chapter: t.chapter ? { id: t.chapter.id, name: t.chapter.name } : null,
@@ -55,5 +60,11 @@ export default async function AdminMockTestsPage() {
     _count: t._count,
   }));
 
-  return <MockTestsClient initialTests={serializedTests} batches={batches} />;
+  return (
+    <MockTestsClient
+      initialTests={serializedTests}
+      batches={batches}
+      defaultDemo={searchParams?.demo === '1'}
+    />
+  );
 }

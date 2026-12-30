@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Lock, GraduationCap, ArrowRight } from 'lucide-react';
+import { Lock, GraduationCap, ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export function BatchAccessRequiredCard({ sectionName }: { sectionName: string }) {
@@ -12,15 +12,23 @@ export function BatchAccessRequiredCard({ sectionName }: { sectionName: string }
         Batch Enrollment Required
       </h2>
       <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto leading-relaxed mb-6">
-        Only students enrolled in a specific batch can access {sectionName}. Join a batch or ask Admin to assign your account to a batch.
+        Only students enrolled in a specific batch can access {sectionName}. Join a batch or try free demo content below.
       </p>
-      <Link href="/dashboard/student/courses" prefetch={false}>
-        <Button className="gap-2">
-          <GraduationCap className="w-4 h-4" />
-          <span>View &amp; Join Batches</span>
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-      </Link>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
+        <Link href="/dashboard/student/courses" prefetch={false}>
+          <Button className="gap-2 w-full sm:w-auto">
+            <GraduationCap className="w-4 h-4" />
+            <span>View &amp; Join Batches</span>
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+        </Link>
+        <Link href="/dashboard/student/demo" prefetch={false}>
+          <Button variant="outline" className="gap-2 w-full sm:w-auto">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span>Try Free Demo</span>
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }

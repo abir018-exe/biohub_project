@@ -21,6 +21,7 @@ import {
   Menu,
   X,
   Trophy,
+  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -52,6 +53,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
   { label: 'Notes', href: '/dashboard/admin/notes', icon: FileText },
   { label: 'Videos', href: '/dashboard/admin/videos', icon: Play },
   { label: 'Mock Tests', href: '/dashboard/admin/mock-tests', icon: ClipboardList },
+  { label: 'Demo Content', href: '/dashboard/admin/demo', icon: Sparkles },
   { label: 'Results', href: '/dashboard/admin/results', icon: BarChart3 },
   { label: 'Toppers', href: '/dashboard/admin/toppers', icon: Trophy },
   { label: 'Fees', href: '/dashboard/admin/fees', icon: CreditCard },
@@ -65,6 +67,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
 const STUDENT_SIDEBAR_ITEMS: SidebarItem[] = [
   { label: 'Dashboard', href: '/dashboard/student', icon: LayoutDashboard },
   { label: 'My Courses', href: '/dashboard/student/courses', icon: GraduationCap },
+  { label: 'Demo Library', href: '/dashboard/student/demo', icon: Sparkles },
   { label: 'Live Classes', href: '/dashboard/student/live-classes', icon: Play },
   { label: 'Study Materials', href: '/dashboard/student/study-materials', icon: FileText },
   { label: 'PPT Library', href: '/dashboard/student/ppts', icon: Upload },

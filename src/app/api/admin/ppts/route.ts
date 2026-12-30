@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { validateGoogleDriveUrl } from '@/lib/media';
@@ -20,11 +21,12 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, fileUrl, category, batchId, isPublished = true } = body;
+    const { title, description, fileUrl, category, batchId, isPublished = true, isDemo = false } = body;
+    const demoFlag = Boolean(isDemo);
 
-    if (!title || !fileUrl || !category || !batchId) {
+    if (!title || !fileUrl || !category || (!demoFlag && !batchId)) {
       return NextResponse.json(
-        { message: 'Title, Google Drive link, category, and target batch are required' },
+        { message: 'Title, Google Drive link, category, and target batch (unless marked as Demo) are required' },
         { status: 400 }
       );
     }
@@ -47,10 +49,14 @@ export async function POST(req: Request) {
         category,
         batchId: batchId || null,
         isPublished: Boolean(isPublished),
+        isDemo: demoFlag,
         uploadedById: user.id,
       },
       include: { batch: true, chapter: true },
     });
+
+    revalidatePath('/dashboard/student/demo');
+    revalidatePath('/dashboard/admin/demo');
 
     if (isPublished) {
       await prisma.notification.create({
@@ -79,11 +85,30 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const { id, title, description, fileUrl, category, batchId, isPublished } = body;
+    const { id, title, description, fileUrl, category, batchId, isPublished, isDemo } = body;
 
-    if (!id || !title || !fileUrl || !category || !batchId) {
+    if (!id) {
+      return NextResponse.json({ message: 'PPT ID is required' }, { status: 400 });
+    }
+
+    if (title === undefined && fileUrl === undefined) {
+      const ppt = await prisma.ppt.update({
+        where: { id },
+        data: {
+          ...(typeof isDemo === 'boolean' ? { isDemo } : {}),
+          ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+        },
+        include: { batch: true, chapter: true },
+      });
+      revalidatePath('/dashboard/student/demo');
+      revalidatePath('/dashboard/admin/demo');
+      return NextResponse.json({ success: true, ppt });
+    }
+
+    const demoFlag = typeof isDemo === 'boolean' ? isDemo : false;
+    if (!title || !fileUrl || !category || (!demoFlag && !batchId)) {
       return NextResponse.json(
-        { message: 'ID, title, Google Drive link, category, and target batch are required' },
+        { message: 'ID, title, Google Drive link, category, and target batch (unless marked as Demo) are required' },
         { status: 400 }
       );
     }
@@ -103,12 +128,15 @@ export async function PATCH(req: Request) {
         description: description ? String(description).trim() : null,
         fileUrl: validDriveUrl,
         category,
-        batchId: String(batchId),
+        batchId: batchId ? String(batchId) : null,
         ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+        ...(typeof isDemo === 'boolean' ? { isDemo } : {}),
       },
       include: { batch: true, chapter: true },
     });
 
+    revalidatePath('/dashboard/student/demo');
+    revalidatePath('/dashboard/admin/demo');
     return NextResponse.json({ success: true, ppt });
   } catch (error) {
     console.error('Update PPT error:', error);

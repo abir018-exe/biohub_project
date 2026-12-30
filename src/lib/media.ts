@@ -172,14 +172,18 @@ export async function getStudentAccessContext(userId: string) {
 }
 
 /**
- * Checks whether a student has batch-level access to a specific resource's batchId.
- * Normal users (not enrolled in any batch) and students from other batches are denied.
+ * Checks whether a student/user can access a specific video or mock test.
+ * Published demo items are accessible to any signed-in student/user; batch-specific
+ * items require active, approved enrollment in that matching batch.
  */
 export async function canStudentAccessBatch(
   userId: string | null | undefined,
-  contentBatchId: string | null | undefined
+  contentBatchId: string | null | undefined,
+  isDemo = false
 ): Promise<boolean> {
-  if (!userId || !contentBatchId) return false;
+  if (!userId) return false;
+  if (isDemo) return true;
+  if (!contentBatchId) return false;
   const access = await getStudentAccessContext(userId);
   return access.isEnrolledStudent && access.batchIds.includes(contentBatchId);
 }

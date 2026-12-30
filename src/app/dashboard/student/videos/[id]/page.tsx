@@ -3,7 +3,7 @@ import { getPortalSession } from '@/lib/auth';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { getYouTubeEmbedUrl, canStudentAccessBatch } from '@/lib/media';
+import { getYouTubeEmbedUrl, canStudentAccessBatch, getStudentAccessContext } from '@/lib/media';
 import { ArrowLeft, Clock, CheckCircle, Play } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -21,10 +21,14 @@ export default async function VideoWatchPage({ params }: { params: { id: string 
     notFound();
   }
 
-  const hasAccess = await canStudentAccessBatch(user.id, video.batchId);
+  const hasAccess = await canStudentAccessBatch(user.id, video.batchId, video.isDemo);
   if (!hasAccess) {
     notFound();
   }
+
+  const access = user.id ? await getStudentAccessContext(user.id) : null;
+  const backHref = video.isDemo && !access?.isEnrolledStudent ? '/dashboard/student/demo' : '/dashboard/student/videos';
+  const backLabel = video.isDemo && !access?.isEnrolledStudent ? 'Back to Demo Library' : 'Back to Video Lectures';
 
   const progress = await prisma.videoProgress.findUnique({
     where: {
@@ -39,11 +43,11 @@ export default async function VideoWatchPage({ params }: { params: { id: string 
     <div className="space-y-6 max-w-5xl mx-auto animate-in">
       <div className="bg-white rounded-2xl border border-border/80 p-5 sm:p-6 shadow-card">
         <Link
-          href="/dashboard/student/videos"
+          href={backHref}
           className="inline-flex items-center text-xs sm:text-sm font-semibold text-primary hover:underline mb-3 gap-1.5"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Video Lectures
+          {backLabel}
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>

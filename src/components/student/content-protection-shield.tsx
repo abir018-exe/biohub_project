@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 
 const PROTECTED_PREFIXES = [
+  '/dashboard/student/demo',
   '/dashboard/student/live-classes',
   '/dashboard/student/study-materials',
   '/dashboard/student/ppts',

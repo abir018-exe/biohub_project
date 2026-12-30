@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 
@@ -26,6 +27,7 @@ function serializeMockTest(t: any) {
     passMarks: t.passMarks,
     testMode: t.testMode,
     isPublished: t.isPublished,
+    isDemo: Boolean(t.isDemo),
     createdAt: t.createdAt instanceof Date ? t.createdAt.toISOString() : t.createdAt,
     batch: t.batch ? { id: t.batch.id, name: t.batch.name } : null,
     chapter: t.chapter ? { id: t.chapter.id, name: t.chapter.name } : null,
@@ -117,12 +119,14 @@ export async function POST(req: Request) {
       negativeMarking = false,
       passMarks,
       isPublished = true,
+      isDemo = false,
       questions = [],
     } = body;
+    const demoFlag = Boolean(isDemo);
 
-    if (!title || !category || !batchId) {
+    if (!title || !category || (!demoFlag && !batchId)) {
       return NextResponse.json(
-        { message: 'Test title, category, and target batch are required' },
+        { message: 'Test title, category, and target batch (unless marked as Demo) are required' },
         { status: 400 }
       );
     }
@@ -151,6 +155,7 @@ export async function POST(req: Request) {
         totalQuestions: sanitizedQuestions.length,
         totalMarks,
         isPublished: Boolean(isPublished),
+        isDemo: demoFlag,
         createdById: admin.id,
         questions: {
           create: sanitizedQuestions,
@@ -176,6 +181,8 @@ export async function POST(req: Request) {
       });
     }
 
+    revalidatePath('/dashboard/student/demo');
+    revalidatePath('/dashboard/admin/demo');
     return NextResponse.json({ success: true, test: serializeMockTest(created) }, { status: 201 });
   } catch (error: any) {
     console.error('Create mock test error:', error);
@@ -205,6 +212,7 @@ export async function PATCH(req: Request) {
       batchId,
       negativeMarking,
       passMarks,
+      isDemo,
       questions,
     } = body;
 
@@ -214,9 +222,10 @@ export async function PATCH(req: Request) {
 
     // Full edit payload when questions array or full test metadata is provided
     if (Array.isArray(questions)) {
-      if (!title || !category || !batchId) {
+      const demoFlag = typeof isDemo === 'boolean' ? isDemo : false;
+      if (!title || !category || (!demoFlag && !batchId)) {
         return NextResponse.json(
-          { message: 'Test title, category, and target batch are required' },
+          { message: 'Test title, category, and target batch (unless marked as Demo) are required' },
           { status: 400 }
         );
       }
@@ -277,7 +286,7 @@ export async function PATCH(req: Request) {
             description: description ? String(description).trim() : null,
             instructions: instructions ? String(instructions).trim() : null,
             category,
-            batchId: String(batchId),
+            batchId: batchId ? String(batchId) : null,
             duration: Math.max(1, Number(duration) || 60),
             negativeMarking: Boolean(negativeMarking),
             passMarks:
@@ -285,6 +294,7 @@ export async function PATCH(req: Request) {
                 ? Number(passMarks)
                 : null,
             ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+            ...(typeof isDemo === 'boolean' ? { isDemo } : {}),
             ...(isOfflineExam ? {} : { totalQuestions: sanitized.length, totalMarks }),
           },
           include: {
@@ -296,14 +306,17 @@ export async function PATCH(req: Request) {
         });
       });
 
+      revalidatePath('/dashboard/student/demo');
+      revalidatePath('/dashboard/admin/demo');
       return NextResponse.json({ success: true, test: serializeMockTest(updated) });
     }
 
-    // Partial update (e.g., publish status toggle)
+    // Partial update (e.g., publish or demo status toggle)
     const updated = await prisma.mockTest.update({
       where: { id },
       data: {
         isPublished: typeof isPublished === 'boolean' ? isPublished : undefined,
+        isDemo: typeof isDemo === 'boolean' ? isDemo : undefined,
         duration: duration !== undefined ? Math.max(1, Number(duration) || 60) : undefined,
         title: title !== undefined ? String(title).trim() : undefined,
       },
@@ -315,6 +328,8 @@ export async function PATCH(req: Request) {
       },
     });
 
+    revalidatePath('/dashboard/student/demo');
+    revalidatePath('/dashboard/admin/demo');
     return NextResponse.json({ success: true, test: serializeMockTest(updated) });
   } catch (error: any) {
     console.error('Update mock test error:', error);

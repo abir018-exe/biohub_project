@@ -42,6 +42,7 @@ interface AdminTestItem {
   passMarks: number | null;
   testMode: string;
   isPublished: boolean;
+  isDemo?: boolean;
   createdAt: string;
   batch: { id: string; name: string } | null;
   chapter: { id: string; name: string } | null;
@@ -95,13 +96,15 @@ const emptyQuestion = (type: 'MCQ' | 'BROAD' = 'MCQ'): QuestionDraft => ({
 export function MockTestsClient({
   initialTests,
   batches,
+  defaultDemo = false,
 }: {
   initialTests: AdminTestItem[];
   batches: BatchOption[];
+  defaultDemo?: boolean;
 }) {
   const router = useRouter();
   const [tests, setTests] = useState<AdminTestItem[]>(initialTests);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(defaultDemo);
   const [editingTest, setEditingTest] = useState<AdminTestItem | null>(null);
   const [viewTest, setViewTest] = useState<AdminTestItem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -112,11 +115,12 @@ export function MockTestsClient({
   const [description, setDescription] = useState('');
   const [instructions, setInstructions] = useState('');
   const [category, setCategory] = useState(batches[0]?.category || 'CLASS_11');
-  const [batchId, setBatchId] = useState(batches[0]?.id || '');
+  const [batchId, setBatchId] = useState(defaultDemo ? '' : batches[0]?.id || '');
   const [duration, setDuration] = useState('30');
   const [negativeMarking, setNegativeMarking] = useState(false);
   const [passMarks, setPassMarks] = useState('');
   const [isPublished, setIsPublished] = useState(true);
+  const [isDemo, setIsDemo] = useState(defaultDemo);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion('MCQ')]);
 
   const handleBatchChange = (newBatchId: string) => {
@@ -148,6 +152,7 @@ export function MockTestsClient({
     setNegativeMarking(false);
     setPassMarks('');
     setIsPublished(true);
+    setIsDemo(false);
     setQuestions([emptyQuestion('MCQ')]);
     setError(null);
   };
@@ -158,11 +163,12 @@ export function MockTestsClient({
     setDescription(t.description || '');
     setInstructions(t.instructions || '');
     setCategory(t.category);
-    setBatchId(t.batchId || batches[0]?.id || '');
+    setBatchId(t.batchId || (t.isDemo ? '' : batches[0]?.id || ''));
     setDuration(String(t.duration || 30));
     setNegativeMarking(Boolean(t.negativeMarking));
     setPassMarks(t.passMarks !== null && t.passMarks !== undefined ? String(t.passMarks) : '');
     setIsPublished(Boolean(t.isPublished));
+    setIsDemo(Boolean(t.isDemo));
     setQuestions(
       t.questions.length > 0
         ? t.questions.map((q) => ({
@@ -211,6 +217,7 @@ export function MockTestsClient({
           negativeMarking,
           passMarks: passMarks === '' ? null : Number(passMarks),
           isPublished,
+          isDemo,
           questions:
             isEdit && editingTest?.testMode === 'OFFLINE'
               ? []
@@ -319,7 +326,14 @@ export function MockTestsClient({
             {tests.map((t) => (
               <tr key={t.id} className="hover:bg-primary-light/30 transition-colors">
                 <td className="p-4">
-                  <div className="font-semibold text-navy">{t.title}</div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-navy">{t.title}</span>
+                    {t.isDemo && (
+                      <span className="px-2 py-0.5 rounded-full bg-lime text-navy text-[10px] font-extrabold uppercase">
+                        Demo
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-muted-foreground">
                     {t.testMode === 'OFFLINE' ? 'Offline Exam' : 'Online Test'} • {t.totalMarks} marks
                   </div>
@@ -330,7 +344,7 @@ export function MockTestsClient({
                   </span>
                 </td>
                 <td className="p-4 text-muted-foreground">
-                  {t.batch?.name || t.chapter?.name || 'All in category'}
+                  {t.batch?.name || t.chapter?.name || (t.isDemo ? 'Demo Library' : 'Unassigned')}
                 </td>
                 <td className="p-4 text-muted-foreground tabular-nums">{t.duration} min</td>
                 <td className="p-4 font-semibold text-navy tabular-nums">{t.totalQuestions}</td>
@@ -425,15 +439,15 @@ export function MockTestsClient({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="mt-batch">Target Batch *</Label>
+                <Label htmlFor="mt-batch">{isDemo ? 'Batch (Optional for Demo)' : 'Target Batch *'}</Label>
                 <select
                   id="mt-batch"
-                  required
+                  required={!isDemo}
                   className="input"
                   value={batchId}
                   onChange={(e) => handleBatchChange(e.target.value)}
                 >
-                  <option value="">-- Select Target Batch --</option>
+                  <option value="">{isDemo ? '-- Demo Only (Non-Enrolled Users) --' : '-- Select Target Batch --'}</option>
                   {batches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name} ({b.code})
@@ -522,6 +536,15 @@ export function MockTestsClient({
                   className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
                 />
                 <span>Publish Immediately</span>
+              </label>
+              <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isDemo}
+                  onChange={(e) => setIsDemo(e.target.checked)}
+                  className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                />
+                <span>Show in Demo Section (Free for non-enrolled users)</span>
               </label>
             </div>
 
