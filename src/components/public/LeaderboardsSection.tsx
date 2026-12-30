@@ -25,10 +25,18 @@ export interface PublicMockTestAttempt {
   rank: number;
 }
 
+export interface PublicMockTestBatch {
+  key: string;
+  name: string;
+  category: string;
+}
+
 export interface PublicMockTestLeaderboard {
   id: string;
   title: string;
   category: string;
+  batchKey: string;
+  batchName: string;
   testMode: string;
   totalMarks: number;
   createdAt: string;
@@ -63,15 +71,70 @@ function getRankStyle(rank: number) {
   return 'bg-muted text-navy';
 }
 
+function MockTestAttemptRow({ entry }: { entry: PublicMockTestAttempt }) {
+  return (
+    <div className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-border/70 bg-background/50 hover:border-primary/30 hover:bg-primary-light/25 transition-colors">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div
+          className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center font-heading font-extrabold text-[11px] sm:text-xs shrink-0 ${getRankStyle(
+            entry.rank
+          )}`}
+        >
+          #{entry.rank}
+        </div>
+
+        {entry.studentImage ? (
+          <img
+            src={entry.studentImage}
+            alt={entry.studentName}
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover ring-2 ring-primary/15 shrink-0"
+          />
+        ) : (
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-navy text-lime font-heading font-bold text-[11px] sm:text-xs flex items-center justify-center shrink-0">
+            {getInitials(entry.studentName)}
+          </div>
+        )}
+
+        <div className="min-w-0">
+          <p className="font-heading font-bold text-navy text-xs sm:text-sm truncate">
+            {entry.studentName}
+          </p>
+          <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
+            {entry.academicCategory
+              ? entry.academicCategory.replace(/_/g, ' ')
+              : 'BioHub Student'}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span className="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-primary-light text-primary text-[11px] sm:text-xs font-extrabold tabular-nums">
+          {entry.score}/{entry.totalMarks}
+        </span>
+        <span
+          className={`px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-extrabold tabular-nums ${
+            entry.rank === 1 ? 'bg-lime text-navy' : 'bg-muted text-navy'
+          }`}
+        >
+          {Math.round(entry.percentage)}%
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function LeaderboardsSection({
   annualToppers,
   mockTestLeaderboards,
+  mockTestBatches,
 }: {
   annualToppers: PublicAnnualTopper[];
   mockTestLeaderboards: PublicMockTestLeaderboard[];
+  mockTestBatches: PublicMockTestBatch[];
 }) {
   const [selectedClass, setSelectedClass] = useState<string>('ALL');
-  const [selectedTestId, setSelectedTestId] = useState<string>(mockTestLeaderboards[0]?.id || '');
+  const [selectedBatchKey, setSelectedBatchKey] = useState<string>('ALL');
+  const [selectedTestId, setSelectedTestId] = useState<string>('');
 
   const visibleToppers = useMemo(() => {
     const filtered =
@@ -81,8 +144,44 @@ export function LeaderboardsSection({
     return filtered.slice(0, 8);
   }, [annualToppers, selectedClass]);
 
-  const activeMockTest =
-    mockTestLeaderboards.find((t) => t.id === selectedTestId) || mockTestLeaderboards[0] || null;
+  const batchList = useMemo(() => {
+    const map = new Map<string, PublicMockTestBatch>();
+    for (const batch of mockTestBatches) {
+      map.set(batch.key, batch);
+    }
+    for (const test of mockTestLeaderboards) {
+      if (!map.has(test.batchKey)) {
+        map.set(test.batchKey, {
+          key: test.batchKey,
+          name: test.batchName,
+          category: test.category,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [mockTestBatches, mockTestLeaderboards]);
+
+  const latestByBatch = useMemo(() => {
+    const grouped = new Map<string, PublicMockTestLeaderboard>();
+    for (const test of mockTestLeaderboards) {
+      if (test.entries.length > 0 && !grouped.has(test.batchKey)) {
+        grouped.set(test.batchKey, test);
+      }
+    }
+    return Array.from(grouped.values());
+  }, [mockTestLeaderboards]);
+
+  const selectedBatchTests = useMemo(() => {
+    if (selectedBatchKey === 'ALL') return [];
+    return mockTestLeaderboards.filter(
+      (t) => t.batchKey === selectedBatchKey && t.entries.length > 0
+    );
+  }, [mockTestLeaderboards, selectedBatchKey]);
+
+  const activeBatchTest =
+    selectedBatchTests.find((t) => t.id === selectedTestId) || selectedBatchTests[0] || null;
+
+  const selectedBatchMeta = batchList.find((b) => b.key === selectedBatchKey) || null;
 
   return (
     <section className="py-10 sm:py-16 lg:py-24 bg-[#EAF2FF]/45 border-y border-primary/10 relative">
@@ -229,23 +328,40 @@ export function LeaderboardsSection({
                 </span>
               </div>
 
-              {mockTestLeaderboards.length > 1 && (
+              {batchList.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-3 sm:mt-4">
-                  {mockTestLeaderboards.map((test) => {
-                    const active = activeMockTest?.id === test.id;
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedBatchKey('ALL');
+                      setSelectedTestId('');
+                    }}
+                    className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all ${
+                      selectedBatchKey === 'ALL'
+                        ? 'bg-lime text-navy shadow-sm'
+                        : 'bg-white/15 text-white/85 hover:bg-white/25 hover:text-white'
+                    }`}
+                  >
+                    All Batches
+                  </button>
+                  {batchList.map((batch) => {
+                    const active = selectedBatchKey === batch.key;
                     return (
                       <button
-                        key={test.id}
+                        key={batch.key}
                         type="button"
-                        onClick={() => setSelectedTestId(test.id)}
+                        onClick={() => {
+                          setSelectedBatchKey(batch.key);
+                          setSelectedTestId('');
+                        }}
                         className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all max-w-[160px] sm:max-w-[200px] truncate ${
                           active
                             ? 'bg-lime text-navy shadow-sm'
                             : 'bg-white/15 text-white/85 hover:bg-white/25 hover:text-white'
                         }`}
-                        title={test.title}
+                        title={batch.name}
                       >
-                        {test.title}
+                        {batch.name}
                       </button>
                     );
                   })}
@@ -254,83 +370,124 @@ export function LeaderboardsSection({
             </div>
 
             <div className="p-3.5 sm:p-6">
-              {!activeMockTest || activeMockTest.entries.length === 0 ? (
+              {selectedBatchKey === 'ALL' ? (
+                latestByBatch.length === 0 ? (
+                  <div className="py-7 sm:py-10 px-4 text-center rounded-2xl bg-background/70 border border-dashed border-border">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-2.5 sm:mb-3">
+                      <ClipboardList className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </div>
+                    <p className="font-heading font-bold text-navy text-xs sm:text-base">
+                      No published mock test results yet
+                    </p>
+                    <p className="text-[11px] sm:text-sm text-muted-foreground mt-1">
+                      Top performers will populate here automatically after mock test results are published.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4 sm:space-y-5">
+                    {latestByBatch.map((test) => {
+                      const previewEntries =
+                        latestByBatch.length > 1 ? test.entries.slice(0, 3) : test.entries;
+                      return (
+                        <div
+                          key={test.batchKey}
+                          className="rounded-2xl border border-border/80 bg-white p-3 sm:p-4 shadow-sm"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-border/70">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-navy text-lime text-[10px] sm:text-[11px] font-bold">
+                                  {test.batchName}
+                                </span>
+                                <span className="text-[10px] sm:text-[11px] font-semibold text-muted-foreground">
+                                  {test.testMode} • Max Marks: {test.totalMarks}
+                                </span>
+                              </div>
+                              <p className="font-heading font-bold text-navy text-xs sm:text-sm truncate">
+                                {test.title}
+                              </p>
+                            </div>
+                            {latestByBatch.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedBatchKey(test.batchKey);
+                                  setSelectedTestId(test.id);
+                                }}
+                                className="text-[11px] sm:text-xs font-bold text-primary hover:underline shrink-0"
+                              >
+                                Full batch board →
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            {previewEntries.map((entry) => (
+                              <MockTestAttemptRow key={entry.id} entry={entry} />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : !activeBatchTest ? (
                 <div className="py-7 sm:py-10 px-4 text-center rounded-2xl bg-background/70 border border-dashed border-border">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-2.5 sm:mb-3">
                     <ClipboardList className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <p className="font-heading font-bold text-navy text-xs sm:text-base">
-                    No published mock test results yet
+                    No published mock test results for{' '}
+                    {selectedBatchMeta?.name || 'this batch'} yet
                   </p>
                   <p className="text-[11px] sm:text-sm text-muted-foreground mt-1">
-                    Top performers will populate here automatically after mock test results are published.
+                    Top performers for this batch will appear here automatically once results are published.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3 sm:space-y-4">
+                  {selectedBatchTests.length > 1 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedBatchTests.map((test) => {
+                        const active = activeBatchTest.id === test.id;
+                        return (
+                          <button
+                            key={test.id}
+                            type="button"
+                            onClick={() => setSelectedTestId(test.id)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all max-w-[180px] truncate ${
+                              active
+                                ? 'bg-navy text-lime shadow-sm'
+                                : 'bg-muted text-navy hover:bg-primary-light hover:text-primary'
+                            }`}
+                            title={test.title}
+                          >
+                            {test.title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 sm:pb-3 border-b border-border/70">
                     <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-navy text-lime text-[10px] sm:text-[11px] font-bold">
+                          {activeBatchTest.batchName}
+                        </span>
+                      </div>
                       <p className="font-heading font-bold text-navy text-xs sm:text-base truncate">
-                        {activeMockTest.title}
+                        {activeBatchTest.title}
                       </p>
                       <p className="text-[11px] sm:text-xs text-muted-foreground">
-                        {activeMockTest.category.replace(/_/g, ' ')} • {activeMockTest.testMode} • Max Marks: {activeMockTest.totalMarks}
+                        {activeBatchTest.category.replace(/_/g, ' ')} • {activeBatchTest.testMode} • Max Marks: {activeBatchTest.totalMarks}
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-2.5 sm:space-y-3">
-                    {activeMockTest.entries.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-border/70 bg-background/50 hover:border-primary/30 hover:bg-primary-light/25 transition-colors"
-                      >
-                        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-                          <div
-                            className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center font-heading font-extrabold text-[11px] sm:text-xs shrink-0 ${getRankStyle(
-                              entry.rank
-                            )}`}
-                          >
-                            #{entry.rank}
-                          </div>
-
-                          {entry.studentImage ? (
-                            <img
-                              src={entry.studentImage}
-                              alt={entry.studentName}
-                              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover ring-2 ring-primary/15 shrink-0"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-navy text-lime font-heading font-bold text-[11px] sm:text-xs flex items-center justify-center shrink-0">
-                              {getInitials(entry.studentName)}
-                            </div>
-                          )}
-
-                          <div className="min-w-0">
-                            <p className="font-heading font-bold text-navy text-xs sm:text-sm truncate">
-                              {entry.studentName}
-                            </p>
-                            <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
-                              {entry.academicCategory
-                                ? entry.academicCategory.replace(/_/g, ' ')
-                                : 'BioHub Student'}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                          <span className="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-primary-light text-primary text-[11px] sm:text-xs font-extrabold tabular-nums">
-                            {entry.score}/{entry.totalMarks}
-                          </span>
-                          <span
-                            className={`px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-extrabold tabular-nums ${
-                              entry.rank === 1 ? 'bg-lime text-navy' : 'bg-muted text-navy'
-                            }`}
-                          >
-                            {Math.round(entry.percentage)}%
-                          </span>
-                        </div>
-                      </div>
+                    {activeBatchTest.entries.map((entry) => (
+                      <MockTestAttemptRow key={entry.id} entry={entry} />
                     ))}
                   </div>
                 </div>

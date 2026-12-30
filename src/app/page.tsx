@@ -27,6 +27,7 @@ import { Footer } from '@/components/public/footer';
 import {
   LeaderboardsSection,
   type PublicAnnualTopper,
+  type PublicMockTestBatch,
   type PublicMockTestLeaderboard,
 } from '@/components/public/LeaderboardsSection';
 import {
@@ -151,12 +152,27 @@ const TRUST_BADGES = [
   { icon: Users, text: 'Alumni network', desc: 'Connect with achievers' },
 ];
 
+function formatAcademicCategoryLabel(category: string) {
+  const labels: Record<string, string> = {
+    CLASS_9: 'Class 9',
+    CLASS_10: 'Class 10',
+    CLASS_11: 'Class 11',
+    CLASS_12: 'Class 12',
+    NEET: 'NEET',
+    CUET: 'CUET',
+    JENPUS: 'JENPUS',
+    GRADUATION: 'Graduation',
+  };
+  return labels[category] || category.replace(/_/g, ' ');
+}
+
 export default async function HomePage() {
   let annualToppers: PublicAnnualTopper[] = [];
   let mockTestLeaderboards: PublicMockTestLeaderboard[] = [];
+  let mockTestBatches: PublicMockTestBatch[] = [];
 
   try {
-    const [toppersRows, recentPublishedTests] = await Promise.all([
+    const [toppersRows, activeBatches, recentPublishedTests] = await Promise.all([
       prisma.annualTopper.findMany({
         where: {
           isPublished: true,
@@ -165,12 +181,28 @@ export default async function HomePage() {
         orderBy: [{ classLevel: 'asc' }, { rank: 'asc' }, { updatedAt: 'desc' }],
         take: 32,
       }),
+      prisma.batch.findMany({
+        where: { isActive: true },
+        select: {
+          id: true,
+          name: true,
+          category: true,
+        },
+        orderBy: [{ category: 'asc' }, { name: 'asc' }],
+      }),
       prisma.mockTest.findMany({
         where: {
           isPublished: true,
           attempts: { some: { submittedAt: { not: null } } },
         },
         include: {
+          batch: {
+            select: {
+              id: true,
+              name: true,
+              category: true,
+            },
+          },
           attempts: {
             where: { submittedAt: { not: null } },
             include: {
@@ -187,7 +219,7 @@ export default async function HomePage() {
           },
         },
         orderBy: { createdAt: 'desc' },
-        take: 3,
+        take: 100,
       }),
     ]);
 
@@ -202,33 +234,57 @@ export default async function HomePage() {
       photoUrl: t.photoUrl,
     }));
 
-    mockTestLeaderboards = recentPublishedTests.map((test) => ({
-      id: test.id,
-      title: test.title,
-      category: test.category,
-      testMode: test.testMode || 'ONLINE',
-      totalMarks: test.totalMarks,
-      createdAt: test.createdAt.toISOString(),
-      entries: test.attempts.map((a, idx) => {
-        const total = a.totalMarks || test.totalMarks || 100;
-        const pct =
-          a.percentage !== null && a.percentage !== undefined
-            ? Number(a.percentage)
-            : total > 0
-            ? (a.score / total) * 100
-            : 0;
-        return {
-          id: a.id,
-          studentName: a.user?.name || 'Student',
-          studentImage: a.user?.image || null,
-          academicCategory: a.user?.academicCategory || null,
-          score: a.score,
-          totalMarks: total,
-          percentage: pct,
-          rank: a.rank ?? idx + 1,
-        };
-      }),
+    mockTestBatches = activeBatches.map((b) => ({
+      key: `batch:${b.id}`,
+      name: b.name,
+      category: b.category,
     }));
+
+    // Keep up to 3 most recent published mock tests per batch/category so no single batch crowds out others
+    const countsByGroup = new Map<string, number>();
+    mockTestLeaderboards = recentPublishedTests
+      .filter((test) => {
+        const key = test.batch ? `batch:${test.batch.id}` : `cat:${test.category}`;
+        const count = countsByGroup.get(key) || 0;
+        if (count >= 3) return false;
+        countsByGroup.set(key, count + 1);
+        return true;
+      })
+      .map((test) => {
+        const batchKey = test.batch ? `batch:${test.batch.id}` : `cat:${test.category}`;
+        const batchName = test.batch
+          ? test.batch.name
+          : formatAcademicCategoryLabel(test.category);
+        return {
+          id: test.id,
+          title: test.title,
+          category: test.category,
+          batchKey,
+          batchName,
+          testMode: test.testMode || 'ONLINE',
+          totalMarks: test.totalMarks,
+          createdAt: test.createdAt.toISOString(),
+          entries: test.attempts.map((a, idx) => {
+            const total = a.totalMarks || test.totalMarks || 100;
+            const pct =
+              a.percentage !== null && a.percentage !== undefined
+                ? Number(a.percentage)
+                : total > 0
+                ? (a.score / total) * 100
+                : 0;
+            return {
+              id: a.id,
+              studentName: a.user?.name || 'Student',
+              studentImage: a.user?.image || null,
+              academicCategory: a.user?.academicCategory || null,
+              score: a.score,
+              totalMarks: total,
+              percentage: pct,
+              rank: a.rank ?? idx + 1,
+            };
+          }),
+        };
+      });
   } catch (err) {
     console.error('Failed to load homepage leaderboards:', err);
   }
@@ -588,6 +644,7 @@ export default async function HomePage() {
         <LeaderboardsSection
           annualToppers={annualToppers}
           mockTestLeaderboards={mockTestLeaderboards}
+          mockTestBatches={mockTestBatches}
         />
 
         {/* Teacher Section */}
