@@ -71,6 +71,53 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  const user = await checkAdmin();
+  if (!user) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const { id, title, description, videoUrl, duration, category, batchId, isPublished } = body;
+
+    if (!id || !title || !videoUrl || !category || !batchId) {
+      return NextResponse.json(
+        { message: 'ID, title, YouTube link, category, and target batch are required' },
+        { status: 400 }
+      );
+    }
+
+    const yt = validateYouTubeUrl(String(videoUrl));
+    if (!yt) {
+      return NextResponse.json(
+        { message: 'Please enter a valid YouTube video URL (e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...)' },
+        { status: 400 }
+      );
+    }
+
+    const video = await prisma.video.update({
+      where: { id },
+      data: {
+        title: String(title).trim(),
+        description: description ? String(description).trim() : null,
+        videoUrl: yt.url,
+        thumbnailUrl: yt.thumbnailUrl,
+        duration: duration ? Number(duration) : null,
+        category,
+        batchId: String(batchId),
+        ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+      },
+      include: { batch: true, chapter: true },
+    });
+
+    return NextResponse.json({ success: true, video });
+  } catch (error) {
+    console.error('Update Video error:', error);
+    return NextResponse.json({ message: 'Failed to update video' }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   const user = await checkAdmin();
   if (!user) {

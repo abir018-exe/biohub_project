@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Search, ExternalLink, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Search, ExternalLink, Trash2, Loader2, Pencil } from 'lucide-react';
 
 interface Batch {
   id: string;
@@ -20,6 +20,7 @@ interface NoteItem {
   description: string | null;
   fileUrl: string;
   category: string;
+  batchId?: string | null;
   uploadDate: string | Date;
   isPublished: boolean;
   batch: { name: string } | null;
@@ -37,6 +38,7 @@ export function NotesClient({
   const [notes, setNotes] = useState<NoteItem[]>(initialNotes);
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [editingNote, setEditingNote] = useState<NoteItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +48,31 @@ export function NotesClient({
   const [category, setCategory] = useState('CLASS_11');
   const [batchId, setBatchId] = useState(batches[0]?.id || '');
   const [driveUrl, setDriveUrl] = useState('');
+  const [isPublished, setIsPublished] = useState(true);
+
+  const openCreateModal = () => {
+    setEditingNote(null);
+    setTitle('');
+    setDescription('');
+    setCategory('CLASS_11');
+    setBatchId(batches[0]?.id || '');
+    setDriveUrl('');
+    setIsPublished(true);
+    setError(null);
+    setIsOpen(true);
+  };
+
+  const openEditModal = (n: NoteItem) => {
+    setEditingNote(n);
+    setTitle(n.title);
+    setDescription(n.description || '');
+    setCategory(n.category);
+    setBatchId(n.batchId || batches[0]?.id || '');
+    setDriveUrl(n.fileUrl);
+    setIsPublished(n.isPublished);
+    setError(null);
+    setIsOpen(true);
+  };
 
   const filteredNotes = notes.filter((n) => {
     const q = search.toLowerCase();
@@ -68,16 +95,18 @@ export function NotesClient({
     setSaving(true);
 
     try {
+      const isEdit = Boolean(editingNote);
       const res = await fetch('/api/admin/notes', {
-        method: 'POST',
+        method: isEdit ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { id: editingNote!.id } : {}),
           title,
           description,
           category,
           batchId: batchId || null,
           fileUrl: trimmedUrl,
-          isPublished: true,
+          isPublished,
         }),
       });
 
@@ -86,8 +115,13 @@ export function NotesClient({
         throw new Error(data.message || 'Failed to save note link');
       }
 
-      setNotes([data.note, ...notes]);
+      if (isEdit) {
+        setNotes((prev) => prev.map((n) => (n.id === editingNote!.id ? data.note : n)));
+      } else {
+        setNotes([data.note, ...notes]);
+      }
       setIsOpen(false);
+      setEditingNote(null);
       setTitle('');
       setDescription('');
       setDriveUrl('');
@@ -141,16 +175,24 @@ export function NotesClient({
             />
           </div>
 
-          <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+              setIsOpen(open);
+              if (!open) setEditingNote(null);
+            }}
+          >
             <DialogTrigger asChild>
-              <Button>
+              <Button onClick={openCreateModal}>
                 <Plus className="h-4 w-4" />
                 Add Notes Link
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[480px]">
               <DialogHeader>
-                <DialogTitle>Add Notes Google Drive Link</DialogTitle>
+                <DialogTitle>
+                  {editingNote ? 'Edit Study Notes' : 'Add Notes Google Drive Link'}
+                </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                 {error && (
@@ -216,12 +258,21 @@ export function NotesClient({
                     Set Google Drive sharing to &ldquo;Anyone with the link → Viewer&rdquo; so students can open it.
                   </p>
                 </div>
+                <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isPublished}
+                    onChange={(e) => setIsPublished(e.target.checked)}
+                    className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                  />
+                  <span>Published (visible to enrolled batch students)</span>
+                </label>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={saving}>
                     Cancel
                   </Button>
                   <Button type="submit" disabled={saving}>
-                    {saving ? 'Saving...' : 'Save & Publish'}
+                    {saving ? 'Saving...' : editingNote ? 'Save Changes' : 'Save & Publish'}
                   </Button>
                 </div>
               </form>
@@ -269,16 +320,25 @@ export function NotesClient({
                   </span>
                 </td>
                 <td className="p-4 text-right">
-                  <div className="inline-flex items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5">
                     <a
                       href={n.fileUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1"
+                      className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1 mr-1"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       Open Drive
                     </a>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-navy hover:text-primary"
+                      onClick={() => openEditModal(n)}
+                      title="Edit Notes"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
                     <Button
                       size="icon"
                       variant="ghost"

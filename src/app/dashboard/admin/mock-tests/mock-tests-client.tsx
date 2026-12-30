@@ -12,9 +12,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Plus, Trash2, Eye, Clock, FileQuestion, Loader2, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2, Eye, Clock, FileQuestion, Loader2, CheckCircle2, Pencil } from 'lucide-react';
 
 interface QuestionDraft {
+  id?: string;
   questionType: 'MCQ' | 'BROAD';
   question: string;
   optionA: string;
@@ -101,6 +102,7 @@ export function MockTestsClient({
   const router = useRouter();
   const [tests, setTests] = useState<AdminTestItem[]>(initialTests);
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingTest, setEditingTest] = useState<AdminTestItem | null>(null);
   const [viewTest, setViewTest] = useState<AdminTestItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -136,6 +138,7 @@ export function MockTestsClient({
   };
 
   const resetForm = () => {
+    setEditingTest(null);
     setTitle('');
     setDescription('');
     setInstructions('');
@@ -149,16 +152,56 @@ export function MockTestsClient({
     setError(null);
   };
 
+  const openEditTest = (t: AdminTestItem) => {
+    setEditingTest(t);
+    setTitle(t.title);
+    setDescription(t.description || '');
+    setInstructions(t.instructions || '');
+    setCategory(t.category);
+    setBatchId(t.batchId || batches[0]?.id || '');
+    setDuration(String(t.duration || 30));
+    setNegativeMarking(Boolean(t.negativeMarking));
+    setPassMarks(t.passMarks !== null && t.passMarks !== undefined ? String(t.passMarks) : '');
+    setIsPublished(Boolean(t.isPublished));
+    setQuestions(
+      t.questions.length > 0
+        ? t.questions.map((q) => ({
+            id: q.id,
+            questionType: q.questionType === 'BROAD' ? 'BROAD' : 'MCQ',
+            question: q.question,
+            optionA: q.optionA || '',
+            optionB: q.optionB || '',
+            optionC: q.optionC || '',
+            optionD: q.optionD || '',
+            correctAnswer: (['A', 'B', 'C', 'D'].includes(q.correctAnswer)
+              ? q.correctAnswer
+              : 'A') as 'A' | 'B' | 'C' | 'D',
+            marks: String(q.marks || 1),
+            timeLimitSeconds:
+              q.timeLimitSeconds !== null && q.timeLimitSeconds !== undefined
+                ? String(q.timeLimitSeconds)
+                : '',
+            explanation: q.explanation || '',
+          }))
+        : [emptyQuestion('MCQ')]
+    );
+    setError(null);
+    setCreateOpen(true);
+  };
+
   const handleCreateTest = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSaving(true);
 
+    const isEdit = Boolean(editingTest);
+
     try {
       const res = await fetch('/api/admin/mock-tests', {
-        method: 'POST',
+        method: isEdit ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { id: editingTest!.id, totalMarks: editingTest!.totalMarks } : {}),
           title,
           description,
           instructions,
@@ -168,26 +211,33 @@ export function MockTestsClient({
           negativeMarking,
           passMarks: passMarks === '' ? null : Number(passMarks),
           isPublished,
-          questions: questions.map((q) => ({
-            ...q,
-            marks: Number(q.marks) || 1,
-            timeLimitSeconds: q.timeLimitSeconds === '' ? null : Number(q.timeLimitSeconds),
-          })),
+          questions:
+            isEdit && editingTest?.testMode === 'OFFLINE'
+              ? []
+              : questions.map((q) => ({
+                  ...q,
+                  marks: Number(q.marks) || 1,
+                  timeLimitSeconds: q.timeLimitSeconds === '' ? null : Number(q.timeLimitSeconds),
+                })),
         }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.message || 'Failed to create test');
+        setError(data.message || (isEdit ? 'Failed to update test' : 'Failed to create test'));
         return;
       }
 
-      setTests((prev) => [data.test, ...prev]);
+      if (isEdit) {
+        setTests((prev) => prev.map((t) => (t.id === editingTest!.id ? data.test : t)));
+      } else {
+        setTests((prev) => [data.test, ...prev]);
+      }
       setCreateOpen(false);
       resetForm();
       router.refresh();
     } catch {
-      setError('Network error while creating test');
+      setError(isEdit ? 'Network error while updating test' : 'Network error while creating test');
     } finally {
       setSaving(false);
     }
@@ -308,6 +358,15 @@ export function MockTestsClient({
                     <Button
                       size="icon"
                       variant="ghost"
+                      className="h-8 w-8 text-navy hover:text-primary"
+                      onClick={() => openEditTest(t)}
+                      title="Edit Test"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
                       className="h-8 w-8 text-destructive hover:text-destructive"
                       disabled={busyId === t.id}
                       onClick={() => handleDelete(t)}
@@ -330,11 +389,17 @@ export function MockTestsClient({
         </table>
       </div>
 
-      {/* Create Test Modal */}
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      {/* Create / Edit Test Modal */}
+      <Dialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) setEditingTest(null);
+        }}
+      >
         <DialogContent className="sm:max-w-[780px] max-h-[92vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Create Mock Test</DialogTitle>
+            <DialogTitle>{editingTest ? 'Edit Mock Test' : 'Create Mock Test'}</DialogTitle>
             <DialogDescription>
               Set fixed total test duration and per-question timing for each MCQ or Broad question.
             </DialogDescription>
@@ -460,7 +525,8 @@ export function MockTestsClient({
               </label>
             </div>
 
-            {/* Questions Builder */}
+            {/* Questions Builder (hidden only for legacy offline exams without online questions) */}
+            {(!editingTest || editingTest.testMode !== 'OFFLINE') && (
             <div className="space-y-3 pt-2 border-t border-border">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -611,6 +677,7 @@ export function MockTestsClient({
                 ))}
               </div>
             </div>
+            )}
 
             <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <Button type="button" variant="outline" onClick={() => setCreateOpen(false)} disabled={saving}>
@@ -622,6 +689,8 @@ export function MockTestsClient({
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Saving Test...
                   </>
+                ) : editingTest ? (
+                  'Save Changes'
                 ) : (
                   'Publish Mock Test'
                 )}

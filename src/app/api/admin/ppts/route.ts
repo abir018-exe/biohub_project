@@ -71,6 +71,51 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  const user = await checkAdmin();
+  if (!user) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    const body = await req.json();
+    const { id, title, description, fileUrl, category, batchId, isPublished } = body;
+
+    if (!id || !title || !fileUrl || !category || !batchId) {
+      return NextResponse.json(
+        { message: 'ID, title, Google Drive link, category, and target batch are required' },
+        { status: 400 }
+      );
+    }
+
+    const validDriveUrl = validateGoogleDriveUrl(String(fileUrl));
+    if (!validDriveUrl) {
+      return NextResponse.json(
+        { message: 'Please enter a valid Google Drive link (https://drive.google.com/... or https://docs.google.com/...)' },
+        { status: 400 }
+      );
+    }
+
+    const ppt = await prisma.ppt.update({
+      where: { id },
+      data: {
+        title: String(title).trim(),
+        description: description ? String(description).trim() : null,
+        fileUrl: validDriveUrl,
+        category,
+        batchId: String(batchId),
+        ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+      },
+      include: { batch: true, chapter: true },
+    });
+
+    return NextResponse.json({ success: true, ppt });
+  } catch (error) {
+    console.error('Update PPT error:', error);
+    return NextResponse.json({ message: 'Failed to update presentation' }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   const user = await checkAdmin();
   if (!user) {

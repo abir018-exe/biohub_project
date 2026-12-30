@@ -68,6 +68,37 @@ export async function GET() {
   return NextResponse.json(tests.map(serializeMockTest));
 }
 
+function sanitizeMockTestQuestions(questions: any[]) {
+  return questions.map((q: any, idx: number) => {
+    const qType = q.questionType === 'BROAD' ? 'BROAD' : 'MCQ';
+    if (!q.question || !String(q.question).trim()) {
+      throw new Error(`Question #${idx + 1} text is required`);
+    }
+    if (qType === 'MCQ' && (!q.optionA || !q.optionB || !q.optionC || !q.optionD)) {
+      throw new Error(`Question #${idx + 1} (MCQ) requires all four options A, B, C, and D`);
+    }
+    const timeSec =
+      q.timeLimitSeconds !== undefined && q.timeLimitSeconds !== '' && q.timeLimitSeconds !== null
+        ? Math.max(5, Number(q.timeLimitSeconds) || 0)
+        : null;
+
+    return {
+      id: typeof q.id === 'string' && q.id.trim() ? q.id.trim() : undefined,
+      questionType: qType,
+      question: String(q.question).trim(),
+      optionA: qType === 'MCQ' ? String(q.optionA).trim() : '',
+      optionB: qType === 'MCQ' ? String(q.optionB).trim() : '',
+      optionC: qType === 'MCQ' ? String(q.optionC).trim() : '',
+      optionD: qType === 'MCQ' ? String(q.optionD).trim() : '',
+      correctAnswer: qType === 'MCQ' ? String(q.correctAnswer || 'A').toUpperCase() : '',
+      marks: Math.max(1, Number(q.marks) || 1),
+      timeLimitSeconds: timeSec,
+      explanation: q.explanation ? String(q.explanation).trim() : null,
+      order: idx + 1,
+    };
+  });
+}
+
 export async function POST(req: Request) {
   const admin = await checkAdmin();
   if (!admin) {
@@ -103,34 +134,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const sanitizedQuestions = questions.map((q: any, idx: number) => {
-      const qType = q.questionType === 'BROAD' ? 'BROAD' : 'MCQ';
-      if (!q.question || !String(q.question).trim()) {
-        throw new Error(`Question #${idx + 1} text is required`);
-      }
-      if (qType === 'MCQ' && (!q.optionA || !q.optionB || !q.optionC || !q.optionD)) {
-        throw new Error(`Question #${idx + 1} (MCQ) requires all four options A, B, C, and D`);
-      }
-      const timeSec =
-        q.timeLimitSeconds !== undefined && q.timeLimitSeconds !== '' && q.timeLimitSeconds !== null
-          ? Math.max(5, Number(q.timeLimitSeconds) || 0)
-          : null;
-
-      return {
-        questionType: qType,
-        question: String(q.question).trim(),
-        optionA: qType === 'MCQ' ? String(q.optionA).trim() : '',
-        optionB: qType === 'MCQ' ? String(q.optionB).trim() : '',
-        optionC: qType === 'MCQ' ? String(q.optionC).trim() : '',
-        optionD: qType === 'MCQ' ? String(q.optionD).trim() : '',
-        correctAnswer: qType === 'MCQ' ? String(q.correctAnswer || 'A').toUpperCase() : '',
-        marks: Math.max(1, Number(q.marks) || 1),
-        timeLimitSeconds: timeSec,
-        explanation: q.explanation ? String(q.explanation).trim() : null,
-        order: idx + 1,
-      };
-    });
-
+    const sanitizedQuestions = sanitizeMockTestQuestions(questions).map(({ id: _id, ...rest }) => rest);
     const totalMarks = sanitizedQuestions.reduce((sum: number, q: any) => sum + q.marks, 0);
 
     const created = await prisma.mockTest.create({
@@ -190,11 +194,112 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const { id, isPublished, duration, title } = body;
+    const {
+      id,
+      isPublished,
+      duration,
+      title,
+      description,
+      instructions,
+      category,
+      batchId,
+      negativeMarking,
+      passMarks,
+      questions,
+    } = body;
+
     if (!id) {
       return NextResponse.json({ message: 'Test ID is required' }, { status: 400 });
     }
 
+    // Full edit payload when questions array or full test metadata is provided
+    if (Array.isArray(questions)) {
+      if (!title || !category || !batchId) {
+        return NextResponse.json(
+          { message: 'Test title, category, and target batch are required' },
+          { status: 400 }
+        );
+      }
+
+      const existingTest = await prisma.mockTest.findUnique({
+        where: { id },
+        select: { testMode: true },
+      });
+      if (!existingTest) {
+        return NextResponse.json({ message: 'Mock test not found' }, { status: 404 });
+      }
+
+      const isOfflineExam = existingTest.testMode === 'OFFLINE';
+      if (!isOfflineExam && questions.length === 0) {
+        return NextResponse.json(
+          { message: 'Please add at least one MCQ or Broad question' },
+          { status: 400 }
+        );
+      }
+
+      const sanitized = sanitizeMockTestQuestions(questions);
+      const totalMarks = isOfflineExam
+        ? Number(body.totalMarks) || 100
+        : sanitized.reduce((sum, q) => sum + q.marks, 0);
+
+      const updated = await prisma.$transaction(async (tx) => {
+        if (!isOfflineExam) {
+          const keptIds = sanitized
+            .map((q) => q.id)
+            .filter((qId): qId is string => Boolean(qId));
+
+          await tx.question.deleteMany({
+            where: {
+              testId: id,
+              ...(keptIds.length > 0 ? { id: { notIn: keptIds } } : {}),
+            },
+          });
+
+          for (const q of sanitized) {
+            const { id: qId, ...qData } = q;
+            if (qId) {
+              await tx.question.update({
+                where: { id: qId },
+                data: qData,
+              });
+            } else {
+              await tx.question.create({
+                data: { ...qData, testId: id },
+              });
+            }
+          }
+        }
+
+        return tx.mockTest.update({
+          where: { id },
+          data: {
+            title: String(title).trim(),
+            description: description ? String(description).trim() : null,
+            instructions: instructions ? String(instructions).trim() : null,
+            category,
+            batchId: String(batchId),
+            duration: Math.max(1, Number(duration) || 60),
+            negativeMarking: Boolean(negativeMarking),
+            passMarks:
+              passMarks !== undefined && passMarks !== '' && passMarks !== null
+                ? Number(passMarks)
+                : null,
+            ...(typeof isPublished === 'boolean' ? { isPublished } : {}),
+            ...(isOfflineExam ? {} : { totalQuestions: sanitized.length, totalMarks }),
+          },
+          include: {
+            batch: true,
+            chapter: true,
+            questions: { orderBy: { order: 'asc' } },
+            _count: { select: { attempts: true } },
+          },
+        });
+      });
+
+      return NextResponse.json({ success: true, test: serializeMockTest(updated) });
+    }
+
+    // Partial update (e.g., publish status toggle)
     const updated = await prisma.mockTest.update({
       where: { id },
       data: {
@@ -211,9 +316,12 @@ export async function PATCH(req: Request) {
     });
 
     return NextResponse.json({ success: true, test: serializeMockTest(updated) });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Update mock test error:', error);
-    return NextResponse.json({ message: 'Failed to update mock test' }, { status: 500 });
+    return NextResponse.json(
+      { message: error?.message || 'Failed to update mock test' },
+      { status: 400 }
+    );
   }
 }
 

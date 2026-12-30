@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Search, Play, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Search, Play, Trash2, Loader2, Pencil } from 'lucide-react';
 
 interface Batch {
   id: string;
@@ -21,6 +21,7 @@ interface VideoItem {
   videoUrl: string;
   duration: number | null;
   category: string;
+  batchId?: string | null;
   uploadDate: string | Date;
   isPublished: boolean;
   batch: { name: string } | null;
@@ -38,6 +39,7 @@ export function VideosClient({
   const [videos, setVideos] = useState<VideoItem[]>(initialVideos);
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [editingVideo, setEditingVideo] = useState<VideoItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +50,33 @@ export function VideosClient({
   const [batchId, setBatchId] = useState(batches[0]?.id || '');
   const [durationMinutes, setDurationMinutes] = useState('45');
   const [videoUrl, setVideoUrl] = useState('');
+  const [isPublished, setIsPublished] = useState(true);
+
+  const openCreateModal = () => {
+    setEditingVideo(null);
+    setTitle('');
+    setDescription('');
+    setCategory('CLASS_11');
+    setBatchId(batches[0]?.id || '');
+    setDurationMinutes('45');
+    setVideoUrl('');
+    setIsPublished(true);
+    setError(null);
+    setIsOpen(true);
+  };
+
+  const openEditModal = (v: VideoItem) => {
+    setEditingVideo(v);
+    setTitle(v.title);
+    setDescription(v.description || '');
+    setCategory(v.category);
+    setBatchId(v.batchId || batches[0]?.id || '');
+    setDurationMinutes(v.duration ? String(Math.max(1, Math.round(v.duration / 60))) : '45');
+    setVideoUrl(v.videoUrl);
+    setIsPublished(v.isPublished);
+    setError(null);
+    setIsOpen(true);
+  };
 
   const filteredVideos = videos.filter((v) => {
     const q = search.toLowerCase();
@@ -70,17 +99,19 @@ export function VideosClient({
     setSaving(true);
 
     try {
+      const isEdit = Boolean(editingVideo);
       const res = await fetch('/api/admin/videos', {
-        method: 'POST',
+        method: isEdit ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ...(isEdit ? { id: editingVideo!.id } : {}),
           title,
           description,
           category,
           batchId: batchId || null,
           videoUrl: trimmed,
           duration: Number(durationMinutes) * 60,
-          isPublished: true,
+          isPublished,
         }),
       });
 
@@ -89,8 +120,13 @@ export function VideosClient({
         throw new Error(data.message || 'Failed to save video lecture');
       }
 
-      setVideos([data.video, ...videos]);
+      if (isEdit) {
+        setVideos((prev) => prev.map((v) => (v.id === editingVideo!.id ? data.video : v)));
+      } else {
+        setVideos([data.video, ...videos]);
+      }
       setIsOpen(false);
+      setEditingVideo(null);
       setTitle('');
       setDescription('');
       setVideoUrl('');
@@ -144,16 +180,24 @@ export function VideosClient({
             />
           </div>
 
-          <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+              setIsOpen(open);
+              if (!open) setEditingVideo(null);
+            }}
+          >
             <DialogTrigger asChild>
-              <Button>
+              <Button onClick={openCreateModal}>
                 <Plus className="h-4 w-4" />
                 Add YouTube Video
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>Add YouTube Video Lecture</DialogTitle>
+                <DialogTitle>
+                  {editingVideo ? 'Edit Video Lecture' : 'Add YouTube Video Lecture'}
+                </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                 {error && (
@@ -233,12 +277,22 @@ export function VideosClient({
                   </p>
                 </div>
 
+                <label className="flex items-center gap-2 text-sm text-navy cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isPublished}
+                    onChange={(e) => setIsPublished(e.target.checked)}
+                    className="w-4 h-4 rounded border-input text-primary focus:ring-primary"
+                  />
+                  <span>Published (visible to enrolled batch students)</span>
+                </label>
+
                 <div className="flex justify-end gap-2 pt-2">
                   <Button type="button" variant="outline" onClick={() => setIsOpen(false)} disabled={saving}>
                     Cancel
                   </Button>
                   <Button type="submit" disabled={saving}>
-                    {saving ? 'Saving...' : 'Add Video Lecture'}
+                    {saving ? 'Saving...' : editingVideo ? 'Save Changes' : 'Add Video Lecture'}
                   </Button>
                 </div>
               </form>
@@ -286,16 +340,25 @@ export function VideosClient({
                   </span>
                 </td>
                 <td className="p-4 text-right">
-                  <div className="inline-flex items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5">
                     <a
                       href={v.videoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1"
+                      className="inline-flex items-center text-xs font-bold text-primary hover:underline gap-1 mr-1"
                     >
                       <Play className="h-3.5 w-3.5" />
                       YouTube
                     </a>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-navy hover:text-primary"
+                      onClick={() => openEditModal(v)}
+                      title="Edit Video"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
                     <Button
                       size="icon"
                       variant="ghost"
