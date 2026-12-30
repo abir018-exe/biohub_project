@@ -314,17 +314,17 @@ export default async function HomePage() {
                       decoding="async"
                       className="w-full h-[220px] sm:h-[360px] lg:h-[400px] object-cover object-top"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent" />
-                    <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-4 sm:left-4 sm:right-4 rounded-xl bg-white/95 backdrop-blur-md p-2.5 sm:p-4 text-navy shadow-lg border border-white">
-                      <div className="flex items-start gap-2.5 sm:gap-3">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-lime flex items-center justify-center text-navy shrink-0 mt-0.5">
+                    <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/35 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-3.5 sm:p-5">
+                      <div className="flex items-start gap-2.5 sm:gap-3.5">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-lime flex items-center justify-center text-navy shrink-0 mt-0.5 shadow-lg">
                           <Microscope className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-heading font-bold text-xs sm:text-base text-navy leading-tight">
+                          <p className="font-heading font-bold text-sm sm:text-base text-white leading-tight">
                             Sourav Gunin
                           </p>
-                          <p className="text-[10px] sm:text-xs font-medium text-muted-foreground mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed">
+                          <p className="text-[11px] sm:text-xs font-medium text-white/85 mt-0.5 sm:mt-1 leading-snug sm:leading-relaxed">
                             B.Sc Zoology(1st Class), M.Sc Zoology(1st Class), B.Ed(1st Class), CTET qualified, M.Ed(Appearing)
                           </p>
                         </div>
