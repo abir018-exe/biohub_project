@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
+import {
+  generatePkcePair,
+  GOOGLE_OAUTH_STATE_COOKIE,
+  signOAuthState,
+} from '@/lib/google-oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,76 +21,64 @@ function getOrigin(request: NextRequest): string {
 export async function GET(request: NextRequest) {
   const origin = getOrigin(request);
   const { searchParams } = new URL(request.url);
-  const intent = searchParams.get('intent') === 'register' ? 'register' : 'login';
+  const intent: 'login' | 'register' =
+    searchParams.get('intent') === 'register' ? 'register' : 'login';
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const publishableKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
-
-  if (!url || !publishableKey) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
     const errTarget = new URL(intent === 'register' ? '/auth/register' : '/auth/login', origin);
-    errTarget.searchParams.set('google_error', 'Supabase Auth is not configured.');
+    if (intent !== 'register') errTarget.searchParams.set('portal', 'student');
+    errTarget.searchParams.set('google_error', 'Google OAuth client ID is not configured.');
     return NextResponse.redirect(errTarget);
   }
 
-  const pendingCookies: Array<{
-    name: string;
-    value: string;
-    options?: Parameters<NextResponse['cookies']['set']>[2];
-  }> = [];
-
-  // Start from a clean cookie slate (getAll returns []) so stale Supabase refresh tokens
-  // never trigger background refresh errors or overwrite the fresh PKCE code verifier.
-  const supabase = createServerClient(url, publishableKey, {
-    cookies: {
-      getAll() {
-        return [];
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          pendingCookies.push({ name, value, options });
-        });
-      },
-    },
+  const redirectUri = `${origin}/auth/callback`;
+  const { state, codeVerifier, codeChallenge } = generatePkcePair();
+  const signedCookie = signOAuthState({
+    state,
+    codeVerifier,
+    intent,
+    redirectUri,
+    exp: Date.now() + 10 * 60 * 1000,
   });
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${origin}/auth/callback`,
-      queryParams: {
-        access_type: 'offline',
-        prompt: 'select_account',
-      },
-    },
-  });
-
-  if (error || !data?.url) {
+  if (!signedCookie) {
     const errTarget = new URL(intent === 'register' ? '/auth/register' : '/auth/login', origin);
-    if (intent !== 'register') {
-      errTarget.searchParams.set('portal', 'student');
-    }
-    errTarget.searchParams.set('google_error', error?.message || 'Unable to start Google sign-in.');
+    if (intent !== 'register') errTarget.searchParams.set('portal', 'student');
+    errTarget.searchParams.set('google_error', 'Auth secret is not configured.');
     return NextResponse.redirect(errTarget);
   }
 
-  const response = NextResponse.redirect(data.url, { status: 303 });
+  const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  authUrl.searchParams.set('client_id', clientId);
+  authUrl.searchParams.set('redirect_uri', redirectUri);
+  authUrl.searchParams.set('response_type', 'code');
+  authUrl.searchParams.set('scope', 'openid email profile');
+  authUrl.searchParams.set('state', state);
+  authUrl.searchParams.set('code_challenge', codeChallenge);
+  authUrl.searchParams.set('code_challenge_method', 'S256');
+  authUrl.searchParams.set('prompt', 'select_account');
+
+  const response = NextResponse.redirect(authUrl.toString(), { status: 303 });
   response.headers.set('Cache-Control', 'private, no-cache, no-store, must-revalidate, max-age=0');
 
-  // Expire any stale Supabase auth cookies before applying fresh PKCE verifier cookies
-  const freshCookieNames = new Set(pendingCookies.map((c) => c.name));
+  const isSecure =
+    origin.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
+
+  // Clean up any legacy Supabase auth cookies so nothing stale lingers
   for (const existing of request.cookies.getAll()) {
-    if (existing.name.startsWith('sb-') && !freshCookieNames.has(existing.name)) {
+    if (existing.name.startsWith('sb-')) {
       response.cookies.set(existing.name, '', { path: '/', maxAge: 0 });
     }
   }
 
-  pendingCookies.forEach(({ name, value, options }) => {
-    response.cookies.set(name, value, options);
+  response.cookies.set(GOOGLE_OAUTH_STATE_COOKIE, signedCookie, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isSecure,
+    path: '/',
+    maxAge: 600,
   });
-
-  const isSecure =
-    origin.startsWith('https://') || request.headers.get('x-forwarded-proto') === 'https';
 
   response.cookies.set(AUTH_INTENT_COOKIE, intent, {
     httpOnly: true,

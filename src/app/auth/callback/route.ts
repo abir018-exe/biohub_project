@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { encode } from 'next-auth/jwt';
 import { prisma } from '@/lib/db';
 import { PORTAL_SESSION_MAX_AGE, STUDENT_SESSION_COOKIE } from '@/lib/auth';
-import { createSupabaseRouteClient } from '@/lib/supabase/server';
+import { GOOGLE_OAUTH_STATE_COOKIE, verifyOAuthState } from '@/lib/google-oauth';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +29,7 @@ function redirectWithError(
   url.searchParams.set('google_error', message);
   const response = NextResponse.redirect(url);
   response.cookies.delete(AUTH_INTENT_COOKIE);
+  response.cookies.delete(GOOGLE_OAUTH_STATE_COOKIE);
   return response;
 }
 
@@ -38,6 +39,7 @@ function redirectAlreadyRegistered(origin: string, email: string): NextResponse 
   url.searchParams.set('email', email);
   const response = NextResponse.redirect(url);
   response.cookies.delete(AUTH_INTENT_COOKIE);
+  response.cookies.delete(GOOGLE_OAUTH_STATE_COOKIE);
   return response;
 }
 
@@ -45,9 +47,12 @@ export async function GET(request: NextRequest) {
   const origin = getOrigin(request);
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
-  const flowId = searchParams.get('sb_flow_id');
+  const returnedState = searchParams.get('state');
   const oauthError = searchParams.get('error_description') || searchParams.get('error');
+
+  const storedState = verifyOAuthState(request.cookies.get(GOOGLE_OAUTH_STATE_COOKIE)?.value);
   const authIntent: 'login' | 'register' =
+    storedState?.intent === 'register' ||
     searchParams.get('intent') === 'register' ||
     request.cookies.get(AUTH_INTENT_COOKIE)?.value === 'register'
       ? 'register'
@@ -57,53 +62,63 @@ export async function GET(request: NextRequest) {
     return redirectWithError(origin, authIntent, oauthError);
   }
 
-  if (!code) {
+  if (!code || !returnedState || !storedState || returnedState !== storedState.state) {
     return redirectWithError(
       origin,
       authIntent,
-      'Google sign-in did not return an authorization code.'
+      'Your Google sign-in session expired or was invalid. Please try again.'
     );
   }
 
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const secret = process.env.NEXTAUTH_SECRET;
+
+  if (!clientId || !clientSecret || !secret) {
+    return redirectWithError(origin, authIntent, 'Google authentication is not configured.');
+  }
+
   try {
-    const { supabase, applyCookies } = createSupabaseRouteClient(request);
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: storedState.redirectUri,
+        grant_type: 'authorization_code',
+        code_verifier: storedState.codeVerifier,
+      }),
+    });
 
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(
-      code,
-      flowId ? { flowId } : undefined
-    );
-    if (exchangeError) {
-      return applyCookies(
-        redirectWithError(origin, authIntent, exchangeError.message || 'Failed to verify Google login.')
+    const tokenData = await tokenRes.json().catch(() => ({}));
+    if (!tokenRes.ok || !tokenData?.access_token) {
+      return redirectWithError(
+        origin,
+        authIntent,
+        tokenData?.error_description || 'Failed to verify Google login. Please try again.'
       );
     }
 
-    const {
-      data: { user: supabaseUser },
-      error: userError,
-    } = await supabase.auth.getUser();
+    const userInfoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const profile = await userInfoRes.json().catch(() => ({}));
 
-    if (userError || !supabaseUser?.email) {
-      await supabase.auth.signOut({ scope: 'local' });
-      return applyCookies(
-        redirectWithError(
-          origin,
-          authIntent,
-          'Unable to read your Google email address. Please try again.'
-        )
+    if (!userInfoRes.ok || !profile?.email || profile.email_verified === false) {
+      return redirectWithError(
+        origin,
+        authIntent,
+        'Unable to verify your Google email address. Please try again.'
       );
     }
 
-    const normalizedEmail = supabaseUser.email.trim().toLowerCase();
-    const metadata = supabaseUser.user_metadata || {};
+    const normalizedEmail = String(profile.email).trim().toLowerCase();
     const displayName =
-      (typeof metadata.full_name === 'string' && metadata.full_name.trim()) ||
-      (typeof metadata.name === 'string' && metadata.name.trim()) ||
+      (typeof profile.name === 'string' && profile.name.trim()) ||
       normalizedEmail.split('@')[0];
-    const avatarUrl =
-      (typeof metadata.avatar_url === 'string' && metadata.avatar_url) ||
-      (typeof metadata.picture === 'string' && metadata.picture) ||
-      null;
+    const avatarUrl = typeof profile.picture === 'string' && profile.picture ? profile.picture : null;
 
     let dbUser = await prisma.user.findFirst({
       where: {
@@ -116,29 +131,22 @@ export async function GET(request: NextRequest) {
 
     if (dbUser) {
       if (dbUser.role === 'ADMIN' || dbUser.role === 'TEACHER') {
-        await supabase.auth.signOut({ scope: 'local' });
-        return applyCookies(
-          redirectWithError(
-            origin,
-            authIntent,
-            'This email belongs to an Admin or Teacher account. Please use Admin Login.'
-          )
+        return redirectWithError(
+          origin,
+          authIntent,
+          'This email belongs to an Admin or Teacher account. Please use Admin Login.'
         );
       }
 
       if (authIntent === 'register') {
-        await supabase.auth.signOut({ scope: 'local' });
-        return applyCookies(redirectAlreadyRegistered(origin, normalizedEmail));
+        return redirectAlreadyRegistered(origin, normalizedEmail);
       }
 
       if (!dbUser.isActive) {
-        await supabase.auth.signOut({ scope: 'local' });
-        return applyCookies(
-          redirectWithError(
-            origin,
-            authIntent,
-            'Your account has been deactivated. Please contact admin.'
-          )
+        return redirectWithError(
+          origin,
+          authIntent,
+          'Your account has been deactivated. Please contact admin.'
         );
       }
 
@@ -169,14 +177,6 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const secret = process.env.NEXTAUTH_SECRET;
-    if (!secret) {
-      await supabase.auth.signOut({ scope: 'local' });
-      return applyCookies(
-        redirectWithError(origin, authIntent, 'Auth secret is not configured.')
-      );
-    }
-
     const jwt = await encode({
       secret,
       maxAge: PORTAL_SESSION_MAX_AGE,
@@ -191,11 +191,9 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    await supabase.auth.signOut({ scope: 'local' });
-
     const response = NextResponse.redirect(new URL('/dashboard/student', origin));
-    applyCookies(response);
     response.cookies.delete(AUTH_INTENT_COOKIE);
+    response.cookies.delete(GOOGLE_OAUTH_STATE_COOKIE);
     for (const existing of request.cookies.getAll()) {
       if (existing.name.startsWith('sb-')) {
         response.cookies.set(existing.name, '', { path: '/', maxAge: 0 });
