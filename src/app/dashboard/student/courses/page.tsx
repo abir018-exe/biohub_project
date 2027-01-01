@@ -104,7 +104,10 @@ export default async function StudentCoursesPage() {
 function CourseCard({ enrollment }: { enrollment: any }) {
   const batch = enrollment.batch;
   const course = enrollment.course;
-  const isNeet = course.category.includes('NEET');
+  const category = (course?.category || batch?.category || 'COURSE') as string;
+  const title = course?.name || batch?.name || 'Enrolled Batch';
+  const description = course?.description || batch?.description || '';
+  const isNeet = category.includes('NEET');
 
   return (
     <Card className="p-6 flex flex-col justify-between hover:-translate-y-0.5 group">
@@ -117,7 +120,7 @@ function CourseCard({ enrollment }: { enrollment: any }) {
                 : 'bg-primary-light text-primary border border-primary/15'
             }`}
           >
-            {course.category}
+            {category.replace(/_/g, ' ')}
           </span>
           <span
             className={`text-xs font-bold px-3 py-1 rounded-full ${
@@ -131,19 +134,23 @@ function CourseCard({ enrollment }: { enrollment: any }) {
         </div>
 
         <h3 className="font-heading font-bold text-navy text-lg mb-2 group-hover:text-primary transition-colors">
-          {course.name}
+          {title}
         </h3>
-        <p className="text-muted-foreground text-sm leading-relaxed mb-5">{course.description}</p>
+        {description && (
+          <p className="text-muted-foreground text-sm leading-relaxed mb-5">{description}</p>
+        )}
 
         <div className="space-y-2.5 mb-6 p-3.5 rounded-xl bg-background border border-border/60">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm text-foreground">
             <Users className="h-4 w-4 text-primary shrink-0" />
             <span className="font-medium truncate">{batch.name}</span>
           </div>
-          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-muted-foreground">
-            <Clock className="h-4 w-4 text-primary shrink-0" />
-            <span>{course.duration || 'Duration not specified'}</span>
-          </div>
+          {course?.duration && (
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-muted-foreground">
+              <Clock className="h-4 w-4 text-primary shrink-0" />
+              <span>{course.duration}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -155,7 +162,7 @@ function CourseCard({ enrollment }: { enrollment: any }) {
           <Play className="h-4 w-4 mr-1.5" /> Videos
         </Link>
         <Link
-          href="/dashboard/study-materials"
+          href="/dashboard/student/study-materials"
           className="flex items-center justify-center py-2.5 px-3 rounded-xl border border-border bg-white text-sm font-semibold text-navy hover:bg-primary-light hover:text-primary hover:border-primary/30 transition-colors"
         >
           <GraduationCap className="h-4 w-4 mr-1.5" /> Materials

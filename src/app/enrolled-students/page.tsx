@@ -72,19 +72,25 @@ export default async function EnrolledStudentsPage() {
             },
           },
           orderBy: { enrolledAt: 'desc' },
-          take: 1,
         },
       },
       orderBy: { name: 'asc' },
     });
 
     students = rows.map((row) => {
-      const activeBatch = row.enrollments[0]?.batch ?? row.preferredBatch ?? null;
+      const batchList = row.enrollments.map((e) => e.batch).filter(Boolean);
+      const activeBatch = batchList[0] ?? row.preferredBatch ?? null;
+      const batchNames = Array.from(
+        new Set([
+          ...batchList.map((b) => b.name),
+          ...(row.preferredBatch?.name ? [row.preferredBatch.name] : []),
+        ])
+      );
       return {
         id: row.id,
         name: row.name?.trim() || 'BioHub Student',
         classLabel: formatClassLabel(row.academicCategory || activeBatch?.category),
-        batchName: activeBatch?.name || 'Assigned Batch',
+        batchName: batchNames.join(', ') || 'Assigned Batch',
         batchMode: activeBatch?.mode || null,
       };
     });

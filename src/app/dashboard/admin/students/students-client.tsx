@@ -510,7 +510,12 @@ export function StudentsClient({
                   </span>
                 </td>
                 <td className="p-4 text-muted-foreground">
-                  {s.enrollments[0]?.batch?.name || s.preferredBatch?.name || 'Not assigned'}
+                  {Array.from(
+                    new Set([
+                      ...s.enrollments.filter((e) => e.isActive !== false && e.batch?.name).map((e) => e.batch!.name),
+                      ...(s.preferredBatch?.name ? [s.preferredBatch.name] : []),
+                    ])
+                  ).join(', ') || 'Not assigned'}
                 </td>
                 <td className="p-4">
                   <span
@@ -721,11 +726,18 @@ export function StudentsClient({
                     />
                     <DetailField
                       icon={<Users className="h-4 w-4" />}
-                      label="Current Enrolled Batch"
+                      label="Current Enrolled Batch(es)"
                       value={
-                        detailStudent.enrollments[0]?.batch?.name ||
-                        detailStudent.preferredBatch?.name ||
-                        'Not assigned'
+                        Array.from(
+                          new Set([
+                            ...detailStudent.enrollments
+                              .filter((e) => e.isActive !== false && e.batch?.name)
+                              .map((e) => e.batch!.name),
+                            ...(detailStudent.preferredBatch?.name
+                              ? [detailStudent.preferredBatch.name]
+                              : []),
+                          ])
+                        ).join(', ') || 'Not assigned'
                       }
                     />
                     <DetailField

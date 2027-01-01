@@ -221,14 +221,14 @@ model Course {
 // ============================================================
 
 model Enrollment {
-  id       String @id @default(cuid())
+  id       String  @id @default(cuid())
   userId   String
   batchId  String
-  courseId String
+  courseId String?
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  batch  Batch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batch  Batch   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  course Course? @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   enrolledAt DateTime @default(now())
   isActive   Boolean  @default(true)

@@ -74,8 +74,17 @@ interface UserRecord {
   pendingBatchRequests?: PendingBatchRequest[];
 }
 
-function getUserBatch(u: UserRecord): Batch | null {
-  return u.enrollments.find((e) => e.isActive !== false && e.batch)?.batch || u.preferredBatch || null;
+function getUserBatches(u: UserRecord): Batch[] {
+  const map = new Map<string, Batch>();
+  for (const e of u.enrollments) {
+    if (e.isActive !== false && e.batch) {
+      map.set(e.batch.id, e.batch);
+    }
+  }
+  if (u.preferredBatch) {
+    map.set(u.preferredBatch.id, u.preferredBatch);
+  }
+  return Array.from(map.values());
 }
 
 export function UsersClient({
@@ -101,18 +110,18 @@ export function UsersClient({
     setUsers(initialUsers);
   }, [initialUsers]);
 
-  const enrolledCount = users.filter((u) => Boolean(getUserBatch(u))).length;
+  const enrolledCount = users.filter((u) => getUserBatches(u).length > 0).length;
   const pendingApprovalCount = users.filter(
     (u) => (u.pendingBatchRequests?.length || 0) > 0
   ).length;
   const signedInOnlyCount = users.length - enrolledCount;
 
   const filteredUsers = users.filter((u) => {
-    const enrolledBatch = getUserBatch(u);
+    const enrolledBatches = getUserBatches(u);
     const hasPending = (u.pendingBatchRequests?.length || 0) > 0;
     if (filter === 'PENDING' && !hasPending) return false;
-    if (filter === 'ENROLLED' && !enrolledBatch) return false;
-    if (filter === 'NOT_ENROLLED' && enrolledBatch) return false;
+    if (filter === 'ENROLLED' && enrolledBatches.length === 0) return false;
+    if (filter === 'NOT_ENROLLED' && enrolledBatches.length > 0) return false;
 
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -141,27 +150,80 @@ export function UsersClient({
       }
 
       const matchedBatch = batches.find((b) => b.id === req.batchId) || req.batch || null;
-      setUsers((prev) =>
-        prev.map((item) =>
-          item.id === u.id
-            ? {
-                ...item,
-                isApproved: true,
-                preferredBatchId: req.batchId,
-                preferredBatch: matchedBatch,
-                pendingBatchRequests: (item.pendingBatchRequests || []).filter(
-                  (r) => r.batchId !== req.batchId
-                ),
-                enrollments: matchedBatch
-                  ? [{ batch: matchedBatch, isActive: true, enrolledAt: new Date().toISOString() }]
-                  : item.enrollments,
-              }
-            : item
-        )
-      );
+      const updateUser = (item: UserRecord): UserRecord => {
+        const alreadyHasEnrollment = item.enrollments.some(
+          (e) => e.isActive !== false && e.batch?.id === req.batchId
+        );
+        return {
+          ...item,
+          isApproved: true,
+          preferredBatchId: req.batchId,
+          preferredBatch: matchedBatch,
+          pendingBatchRequests: (item.pendingBatchRequests || []).filter(
+            (r) => r.batchId !== req.batchId
+          ),
+          enrollments:
+            matchedBatch && !alreadyHasEnrollment
+              ? [
+                  ...item.enrollments,
+                  { batch: matchedBatch, isActive: true, enrolledAt: new Date().toISOString() },
+                ]
+              : item.enrollments,
+        };
+      };
+      setUsers((prev) => prev.map((item) => (item.id === u.id ? updateUser(item) : item)));
+      setDetailUser((prev) => (prev && prev.id === u.id ? updateUser(prev) : prev));
       router.refresh();
     } catch {
       alert('Network error while approving batch request.');
+    } finally {
+      setActionUserId(null);
+    }
+  };
+
+  const handleApproveAllPending = async (u: UserRecord) => {
+    const requests = u.pendingBatchRequests || [];
+    if (requests.length === 0) return;
+    setActionUserId(u.id);
+    try {
+      const res = await fetch('/api/admin/students', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: u.id,
+          approveAllPending: true,
+          isApproved: true,
+        }),
+      });
+      if (!res.ok) {
+        alert('Failed to approve all batch requests.');
+        return;
+      }
+
+      const updateUser = (item: UserRecord): UserRecord => {
+        const existingIds = new Set(
+          item.enrollments.filter((e) => e.isActive !== false && e.batch).map((e) => e.batch!.id)
+        );
+        const addedEnrollments = requests
+          .map((r) => batches.find((b) => b.id === r.batchId) || r.batch)
+          .filter((b): b is Batch => Boolean(b && !existingIds.has(b.id)))
+          .map((b) => ({ batch: b, isActive: true, enrolledAt: new Date().toISOString() }));
+
+        const firstBatch = batches.find((b) => b.id === requests[0].batchId) || requests[0].batch || null;
+        return {
+          ...item,
+          isApproved: true,
+          preferredBatchId: requests[0].batchId,
+          preferredBatch: firstBatch,
+          pendingBatchRequests: [],
+          enrollments: [...item.enrollments, ...addedEnrollments],
+        };
+      };
+      setUsers((prev) => prev.map((item) => (item.id === u.id ? updateUser(item) : item)));
+      setDetailUser((prev) => (prev && prev.id === u.id ? updateUser(prev) : prev));
+      router.refresh();
+    } catch {
+      alert('Network error while approving batch requests.');
     } finally {
       setActionUserId(null);
     }
@@ -183,18 +245,14 @@ export function UsersClient({
         return;
       }
 
-      setUsers((prev) =>
-        prev.map((item) =>
-          item.id === u.id
-            ? {
-                ...item,
-                pendingBatchRequests: (item.pendingBatchRequests || []).filter(
-                  (r) => r.batchId !== req.batchId
-                ),
-              }
-            : item
-        )
-      );
+      const updateUser = (item: UserRecord): UserRecord => ({
+        ...item,
+        pendingBatchRequests: (item.pendingBatchRequests || []).filter(
+          (r) => r.batchId !== req.batchId
+        ),
+      });
+      setUsers((prev) => prev.map((item) => (item.id === u.id ? updateUser(item) : item)));
+      setDetailUser((prev) => (prev && prev.id === u.id ? updateUser(prev) : prev));
       router.refresh();
     } catch {
       alert('Network error while rejecting batch request.');
@@ -204,10 +262,10 @@ export function UsersClient({
   };
 
   const openEnrollModal = (u: UserRecord) => {
-    const currentBatch = getUserBatch(u);
+    const currentBatches = getUserBatches(u);
     const pendingBatch = u.pendingBatchRequests?.[0]?.batch || null;
     setEnrollTarget(u);
-    setSelectedBatchId(currentBatch?.id || pendingBatch?.id || batches[0]?.id || '');
+    setSelectedBatchId(currentBatches[0]?.id || pendingBatch?.id || batches[0]?.id || '');
   };
 
   const handleSaveBatch = async () => {
@@ -230,19 +288,28 @@ export function UsersClient({
 
       const matchedBatch = batches.find((b) => b.id === selectedBatchId) || null;
       setUsers((prev) =>
-        prev.map((u) =>
-          u.id === enrollTarget.id
-            ? {
-                ...u,
-                isApproved: true,
-                preferredBatchId: selectedBatchId,
-                preferredBatch: matchedBatch,
-                enrollments: matchedBatch
-                  ? [{ batch: matchedBatch, isActive: true, enrolledAt: new Date().toISOString() }]
-                  : u.enrollments,
-              }
-            : u
-        )
+        prev.map((u) => {
+          if (u.id !== enrollTarget.id) return u;
+          const hasBatch = u.enrollments.some(
+            (e) => e.isActive !== false && e.batch?.id === selectedBatchId
+          );
+          return {
+            ...u,
+            isApproved: true,
+            preferredBatchId: selectedBatchId,
+            preferredBatch: matchedBatch,
+            pendingBatchRequests: (u.pendingBatchRequests || []).filter(
+              (r) => r.batchId !== selectedBatchId
+            ),
+            enrollments:
+              matchedBatch && !hasBatch
+                ? [
+                    ...u.enrollments,
+                    { batch: matchedBatch, isActive: true, enrolledAt: new Date().toISOString() },
+                  ]
+                : u.enrollments,
+          };
+        })
       );
       setEnrollTarget(null);
       router.refresh();
@@ -422,8 +489,8 @@ export function UsersClient({
           </thead>
           <tbody className="divide-y divide-border/60">
             {filteredUsers.map((u) => {
-              const batch = getUserBatch(u);
-              const pendingReq = u.pendingBatchRequests?.[0] || null;
+              const enrolledBatches = getUserBatches(u);
+              const pendingRequests = u.pendingBatchRequests || [];
               const isBusy = actionUserId === u.id;
               return (
                 <tr key={u.id} className="hover:bg-primary-light/30 transition-colors">
@@ -462,52 +529,75 @@ export function UsersClient({
                   </td>
                   <td className="p-3 sm:p-4">
                     <div className="flex flex-col items-start gap-1.5">
-                      {batch ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-success-light text-success border-success/20">
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                          <span>{batch.name}</span>
-                        </span>
-                      ) : !pendingReq ? (
+                      {enrolledBatches.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {enrolledBatches.map((batch) => (
+                            <span
+                              key={batch.id}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-success-light text-success border-success/20"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                              <span>{batch.name}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : pendingRequests.length === 0 ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-muted text-muted-foreground border-border">
                           Not Enrolled
                         </span>
                       ) : null}
 
-                      {pendingReq && (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30">
-                          <Clock className="h-3.5 w-3.5 shrink-0" />
-                          <span>Requested: {pendingReq.batch?.name || 'Batch'}</span>
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="p-3 sm:p-4 text-right">
-                    <div className="inline-flex flex-wrap items-center justify-end gap-2">
-                      {pendingReq && (
-                        <>
+                      {pendingRequests.map((pendingReq) => (
+                        <div
+                          key={pendingReq.id || pendingReq.batchId}
+                          className="flex flex-wrap items-center gap-1.5"
+                        >
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30">
+                            <Clock className="h-3.5 w-3.5 shrink-0" />
+                            <span>Requested: {pendingReq.batch?.name || 'Batch'}</span>
+                          </span>
                           <Button
                             size="sm"
                             disabled={isBusy}
                             onClick={() => handleApprovePendingRequest(u, pendingReq)}
-                            className="text-xs bg-success hover:bg-success/90 text-white"
+                            className="h-7 px-2.5 text-[11px] bg-success hover:bg-success/90 text-white rounded-full"
                           >
                             {isBusy ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              <Loader2 className="h-3 w-3 animate-spin" />
                             ) : (
-                              <UserCheck className="h-3.5 w-3.5" />
+                              <UserCheck className="h-3 w-3" />
                             )}
-                            Approve Request
+                            Approve
                           </Button>
                           <Button
                             size="sm"
                             variant="outline"
                             disabled={isBusy}
                             onClick={() => handleRejectPendingRequest(u, pendingReq)}
-                            className="text-xs text-destructive border-destructive/30 hover:bg-destructive-light"
+                            className="h-7 px-2.5 text-[11px] text-destructive border-destructive/30 hover:bg-destructive-light rounded-full"
                           >
                             Reject
                           </Button>
-                        </>
+                        </div>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="p-3 sm:p-4 text-right">
+                    <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                      {pendingRequests.length > 1 && (
+                        <Button
+                          size="sm"
+                          disabled={isBusy}
+                          onClick={() => handleApproveAllPending(u)}
+                          className="text-xs bg-success hover:bg-success/90 text-white"
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <UserCheck className="h-3.5 w-3.5" />
+                          )}
+                          Approve All ({pendingRequests.length})
+                        </Button>
                       )}
                       <Button
                         size="sm"
@@ -520,12 +610,12 @@ export function UsersClient({
                       </Button>
                       <Button
                         size="sm"
-                        variant={batch || pendingReq ? 'outline' : 'default'}
+                        variant={enrolledBatches.length > 0 || pendingRequests.length > 0 ? 'outline' : 'default'}
                         onClick={() => openEnrollModal(u)}
                         className="text-xs"
                       >
                         <GraduationCap className="h-3.5 w-3.5" />
-                        {batch ? 'Change Batch' : 'Enroll in Batch'}
+                        {enrolledBatches.length > 0 ? 'Add / Manage Batch' : 'Enroll in Batch'}
                       </Button>
                     </div>
                   </td>
@@ -550,7 +640,7 @@ export function UsersClient({
             <>
               <DialogHeader>
                 <DialogTitle>
-                  {getUserBatch(enrollTarget) ? 'Manage Batch Enrollment' : 'Enroll User into Batch'}
+                  {getUserBatches(enrollTarget).length > 0 ? 'Add / Manage Batch Enrollment' : 'Enroll User into Batch'}
                 </DialogTitle>
                 <DialogDescription>
                   Assigning a batch adds{' '}
@@ -580,7 +670,7 @@ export function UsersClient({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                  {getUserBatch(enrollTarget) ? (
+                  {getUserBatches(enrollTarget).length > 0 ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -588,7 +678,7 @@ export function UsersClient({
                       onClick={handleRemoveBatch}
                       className="text-destructive border-destructive/30 hover:bg-destructive-light"
                     >
-                      Remove from Batch
+                      Remove All Batches
                     </Button>
                   ) : (
                     <div />
@@ -646,8 +736,12 @@ export function UsersClient({
                 />
                 <UserDetailItem
                   icon={<Users className="h-4 w-4" />}
-                  label="Enrolled Batch"
-                  value={getUserBatch(detailUser)?.name || 'Not Enrolled'}
+                  label="Enrolled Batch(es)"
+                  value={
+                    getUserBatches(detailUser).length > 0
+                      ? getUserBatches(detailUser).map((b) => b.name).join(', ')
+                      : 'Not Enrolled'
+                  }
                 />
                 <UserDetailItem
                   icon={<Calendar className="h-4 w-4" />}
@@ -660,6 +754,47 @@ export function UsersClient({
                   value={detailUser.address || 'Not provided'}
                 />
               </div>
+
+              {(detailUser.pendingBatchRequests?.length || 0) > 0 && (
+                <div className="space-y-2 pt-2 border-t border-border">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Pending Batch Applications ({detailUser.pendingBatchRequests!.length})
+                  </p>
+                  <div className="space-y-2">
+                    {detailUser.pendingBatchRequests!.map((req) => (
+                      <div
+                        key={req.id || req.batchId}
+                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10"
+                      >
+                        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-navy">
+                          <Clock className="h-4 w-4 text-amber-600 shrink-0" />
+                          <span>{req.batch?.name || 'Batch'}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            disabled={actionUserId === detailUser.id}
+                            onClick={() => handleApprovePendingRequest(detailUser, req)}
+                            className="h-7 px-3 text-xs bg-success hover:bg-success/90 text-white"
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={actionUserId === detailUser.id}
+                            onClick={() => handleRejectPendingRequest(detailUser, req)}
+                            className="h-7 px-3 text-xs text-destructive border-destructive/30 hover:bg-destructive-light"
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex justify-end gap-2 pt-3 border-t border-border">
                 <Button
                   type="button"
@@ -670,7 +805,7 @@ export function UsersClient({
                   }}
                 >
                   <GraduationCap className="h-4 w-4" />
-                  {getUserBatch(detailUser) ? 'Change Batch' : 'Enroll in Batch'}
+                  {getUserBatches(detailUser).length > 0 ? 'Add / Manage Batch' : 'Enroll in Batch'}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => setDetailUser(null)}>
                   Close
