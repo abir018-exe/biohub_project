@@ -206,7 +206,7 @@ export function StudentProfileProvider({
             <div>
               <p className="text-sm font-bold text-navy">Complete your student profile</p>
               <p className="text-xs text-muted-foreground">
-                You can browse freely, but you must complete your profile details before buying or joining any batch.
+                You can browse freely, but you must complete your profile details before joining any batch.
               </p>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function StudentProfileProvider({
               <DialogDescription className="text-white/80 text-xs sm:text-sm">
                 {isProfileComplete
                   ? 'Keep your personal and academic information up to date.'
-                  : 'Fill in these admission details now or skip for later. Required before buying or joining any batch.'}
+                  : 'Fill in these admission details now or skip for later. Required before joining any batch.'}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -392,7 +392,6 @@ export function StudentProfileProvider({
                     {batches.map((batch) => (
                       <SelectItem key={batch.id} value={batch.id}>
                         {batch.name} ({batch.mode})
-                        {batch.fee ? ` — ₹${batch.fee.toLocaleString('en-IN')}` : ''}
                       </SelectItem>
                     ))}
                   </SelectContent>

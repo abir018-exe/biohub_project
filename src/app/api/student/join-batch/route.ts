@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           code: 'PROFILE_INCOMPLETE',
-          message: 'Please complete your student profile before joining or buying a batch.',
+          message: 'Please complete your student profile before joining any batch.',
         },
         { status: 403 }
       );
@@ -100,7 +100,7 @@ export async function POST(req: Request) {
       success: true,
       batchName: batch.name,
       hasFee,
-      redirectTo: hasFee ? '/dashboard/student/fees' : '/dashboard/student/courses',
+      redirectTo: '/dashboard/student/courses',
     });
   } catch (error) {
     console.error('Join batch error:', error);

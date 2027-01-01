@@ -44,7 +44,6 @@ export default async function StudentDashboardLayout({
         name: true,
         code: true,
         mode: true,
-        fee: true,
       },
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
     }),
@@ -69,7 +68,7 @@ export default async function StudentDashboardLayout({
     name: b.name,
     code: b.code,
     mode: b.mode,
-    fee: b.fee ? Number(b.fee) : null,
+    fee: null,
   }));
 
   return (

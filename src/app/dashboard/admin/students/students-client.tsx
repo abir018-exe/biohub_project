@@ -426,6 +426,8 @@ export function StudentsClient({
                       <option value="NEET_FOUNDATION">NEET Foundation</option>
                       <option value="NEET_DROPPER">NEET Dropper</option>
                       <option value="NEET_TARGET">NEET Target</option>
+                      <option value="JENPAS_UG">JENPAS UG</option>
+                      <option value="BSC_ZOOLOGY">B. Sc. Zoology</option>
                     </select>
                   </div>
                   <div className="space-y-1.5">

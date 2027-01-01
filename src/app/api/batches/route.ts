@@ -13,18 +13,11 @@ export async function GET() {
         code: true,
         category: true,
         mode: true,
-        fee: true,
-        installments: true,
       },
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
     });
 
-    return NextResponse.json(
-      batches.map((b) => ({
-        ...b,
-        fee: b.fee ? Number(b.fee) : null,
-      }))
-    );
+    return NextResponse.json(batches);
   } catch (error) {
     console.error('Fetch batches error:', error);
     return NextResponse.json({ message: 'Failed to load batches' }, { status: 500 });

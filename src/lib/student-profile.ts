@@ -8,6 +8,8 @@ export const ACADEMIC_CATEGORIES = [
   { value: 'NEET_FOUNDATION', label: 'NEET Foundation' },
   { value: 'NEET_DROPPER', label: 'NEET Dropper' },
   { value: 'NEET_TARGET', label: 'NEET Target' },
+  { value: 'JENPAS_UG', label: 'JENPAS UG' },
+  { value: 'BSC_ZOOLOGY', label: 'B. Sc. Zoology' },
 ] as const;
 
 export const studentProfileSchema = z.object({
@@ -24,6 +26,8 @@ export const studentProfileSchema = z.object({
     'NEET_FOUNDATION',
     'NEET_DROPPER',
     'NEET_TARGET',
+    'JENPAS_UG',
+    'BSC_ZOOLOGY',
   ]),
   preferredMode: z.enum(['ONLINE', 'OFFLINE']),
   preferredBatchId: z.string().optional().nullable(),

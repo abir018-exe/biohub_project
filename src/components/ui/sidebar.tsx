@@ -77,7 +77,6 @@ const STUDENT_SIDEBAR_ITEMS: SidebarItem[] = [
   { label: 'Mock Tests', href: '/dashboard/student/mock-tests', icon: ClipboardList },
   { label: 'Results', href: '/dashboard/student/results', icon: BarChart3 },
   { label: 'Attendance', href: '/dashboard/student/attendance', icon: Activity },
-  { label: 'Fees', href: '/dashboard/student/fees', icon: CreditCard },
   { label: 'Notifications', href: '/dashboard/student/notifications', icon: Bell },
   { label: 'Calendar', href: '/dashboard/student/calendar', icon: Calendar },
   { label: 'Profile', href: '/dashboard/student/profile', icon: User },

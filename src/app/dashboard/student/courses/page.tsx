@@ -45,8 +45,6 @@ export default async function StudentCoursesPage() {
     mode: b.mode,
     description: b.description,
     location: b.location,
-    fee: b.fee ? Number(b.fee) : b.course?.price ? Number(b.course.price) : null,
-    installments: b.installments,
     courseName: b.course?.name || null,
   }));
 

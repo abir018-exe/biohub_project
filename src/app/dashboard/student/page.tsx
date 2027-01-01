@@ -2,13 +2,12 @@ import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
+import { formatDate, formatDateTime } from '@/lib/utils';
 import {
   Play,
   FileText,
   BookOpen,
   ClipboardList,
-  CreditCard,
   Bell,
   GraduationCap,
   Users,
@@ -20,7 +19,6 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { CellularLatticePattern } from '@/components/ui/bio-decorations';
-import { syncStudentBatchFees } from '@/lib/fees';
 import {
   getStudentAccessContext,
   getStudentAudienceContext,
@@ -33,10 +31,6 @@ export const dynamic = 'force-dynamic';
 export default async function StudentDashboardPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
-
-  if (user.id) {
-    await syncStudentBatchFees(user.id);
-  }
 
   const [access, contentWhere, audienceCtx] = user.id
     ? await Promise.all([
@@ -59,7 +53,6 @@ export default async function StudentDashboardPage() {
     recentNotifications,
     recentAnnouncements,
     upcomingTests,
-    feePayments,
     attendanceRows,
   ] = await Promise.all([
     prisma.enrollment.findMany({
@@ -96,10 +89,6 @@ export default async function StudentDashboardPage() {
       orderBy: { createdAt: 'desc' },
       take: 4,
     }),
-    prisma.feePayment.findMany({
-      where: { userId: user.id },
-      orderBy: [{ installmentNo: 'asc' }, { dueDate: 'asc' }],
-    }),
     user.id
       ? prisma.attendance.findMany({
           where: { userId: user.id },
@@ -108,11 +97,6 @@ export default async function StudentDashboardPage() {
       : Promise.resolve([]),
   ]);
 
-  const pendingBalance = feePayments.reduce(
-    (acc, f) => acc + (f.status === 'PAID' || f.status === 'REFUNDED' ? 0 : Number(f.amount || 0)),
-    0
-  );
-  const recentFeePayments = feePayments.slice(0, 3);
   const unreadCount = recentNotifications.filter(
     (n) => !n.isRead && (n.userId === user.id || n.userId === null)
   ).length;
@@ -170,10 +154,10 @@ export default async function StudentDashboardPage() {
           trend={totalAttendance > 0 ? `${presentAttendance}/${totalAttendance}` : undefined}
         />
         <StatCard
-          title="Pending Balance"
-          value={formatCurrency(pendingBalance)}
-          icon={<CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />}
-          iconBg={pendingBalance > 0 ? 'bg-destructive-light text-destructive' : 'bg-success-light text-success'}
+          title="Mock Tests"
+          value={upcomingTests.length}
+          icon={<ClipboardList className="h-4 w-4 sm:h-5 sm:w-5" />}
+          iconBg="bg-primary-light text-primary"
         />
         <StatCard
           title="Notifications"
@@ -337,35 +321,6 @@ export default async function StudentDashboardPage() {
                 ))}
                 {upcomingTests.length === 0 && (
                   <div className="text-center py-6 text-sm text-muted-foreground">No mock tests available</div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between border-b border-border/60 pb-4">
-              <CardTitle className="text-lg text-navy">Fee Payments</CardTitle>
-              <Link href="/dashboard/student/fees" prefetch={false} className="text-xs font-semibold text-primary hover:underline">
-                Pay / View all
-              </Link>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <div className="divide-y divide-border/60">
-                {recentFeePayments.map((fee) => (
-                  <div key={fee.id} className="flex items-center justify-between py-3.5 first:pt-1 last:pb-1 gap-3">
-                    <div>
-                      <div className="font-semibold text-navy text-sm">
-                        Installment {fee.installmentNo} • {formatCurrency(Number(fee.amount || 0))}
-                      </div>
-                      <div className="text-xs text-muted-foreground">{formatDate(fee.dueDate || new Date())}</div>
-                    </div>
-                    <Badge variant={fee.status === 'PAID' ? 'success' : 'default'}>
-                      {fee.status}
-                    </Badge>
-                  </div>
-                ))}
-                {recentFeePayments.length === 0 && (
-                  <div className="text-center py-6 text-sm text-muted-foreground">No fee records</div>
                 )}
               </div>
             </CardContent>

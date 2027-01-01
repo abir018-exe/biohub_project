@@ -43,6 +43,8 @@ const CATEGORIES = [
   { value: 'NEET_FOUNDATION', label: 'NEET Foundation' },
   { value: 'NEET_DROPPER', label: 'NEET Dropper' },
   { value: 'NEET_TARGET', label: 'NEET Target' },
+  { value: 'JENPAS_UG', label: 'JENPAS UG' },
+  { value: 'BSC_ZOOLOGY', label: 'B. Sc. Zoology' },
 ];
 
 const EMPTY_FORM = {

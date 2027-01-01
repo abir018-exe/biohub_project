@@ -26,6 +26,8 @@ const CATEGORY_LABELS: Record<string, string> = {
   NEET_FOUNDATION: 'NEET Foundation',
   NEET_DROPPER: 'NEET Dropper',
   NEET_TARGET: 'NEET Target',
+  JENPAS_UG: 'JENPAS UG',
+  BSC_ZOOLOGY: 'B. Sc. Zoology',
 };
 
 function formatClassLabel(category?: string | null): string {

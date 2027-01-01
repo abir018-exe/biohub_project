@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, CreditCard, GraduationCap, MapPin, Users, ArrowRight } from 'lucide-react';
+import { CheckCircle2, GraduationCap, MapPin, Users, ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useStudentProfile } from '@/components/student/profile-completion-provider';
-import { formatCurrency } from '@/lib/utils';
 
 export interface JoinableBatchItem {
   id: string;
@@ -16,8 +15,6 @@ export interface JoinableBatchItem {
   mode: string;
   description: string | null;
   location: string | null;
-  fee: number | null;
-  installments: number | null;
   courseName: string | null;
 }
 
@@ -40,9 +37,7 @@ export function AvailableBatches({
 
     if (!isProfileComplete) {
       openProfileModal(
-        `Please complete your student profile details before ${
-          batch.fee && batch.fee > 0 ? 'buying' : 'joining'
-        } "${batch.name}".`
+        `Please complete your student profile details before joining "${batch.name}".`
       );
       return;
     }
@@ -65,11 +60,7 @@ export function AvailableBatches({
         return;
       }
 
-      if (data.redirectTo && data.redirectTo !== '/dashboard/student/courses') {
-        router.push(data.redirectTo);
-      } else {
-        router.refresh();
-      }
+      router.refresh();
     } catch {
       setErrorMsg('Network error while joining batch.');
     } finally {
@@ -84,7 +75,7 @@ export function AvailableBatches({
           Available Batches
         </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Select a batch to join or complete fee payment. Completing your student profile is required first.
+          Select a batch to join. Completing your student profile is required first.
         </p>
       </div>
 
@@ -97,7 +88,6 @@ export function AvailableBatches({
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {batches.map((batch) => {
           const isJoined = joinedBatchIds.includes(batch.id);
-          const hasFee = Boolean(batch.fee && batch.fee > 0);
 
           return (
             <Card key={batch.id} className="p-6 flex flex-col justify-between gap-5">
@@ -138,16 +128,6 @@ export function AvailableBatches({
                       <span>{batch.location}</span>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 font-semibold text-navy">
-                    <CreditCard className="w-4 h-4 text-primary shrink-0" />
-                    <span>
-                      {hasFee
-                        ? `${formatCurrency(batch.fee!)} (${batch.installments || 1} ${
-                            (batch.installments || 1) > 1 ? 'Installments' : 'Payment'
-                          })`
-                        : 'Free / Assigned by Admin'}
-                    </span>
-                  </div>
                 </div>
               </div>
 
@@ -165,12 +145,6 @@ export function AvailableBatches({
                 >
                   {joiningId === batch.id ? (
                     'Joining Batch...'
-                  ) : hasFee ? (
-                    <>
-                      <GraduationCap className="w-4 h-4" />
-                      <span>Buy / Join Batch</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
                   ) : (
                     <>
                       <GraduationCap className="w-4 h-4" />

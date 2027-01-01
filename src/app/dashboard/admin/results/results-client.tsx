@@ -103,6 +103,8 @@ const CATEGORIES = [
   'NEET_FOUNDATION',
   'NEET_DROPPER',
   'NEET_TARGET',
+  'JENPAS_UG',
+  'BSC_ZOOLOGY',
 ];
 
 export function ResultsClient({
