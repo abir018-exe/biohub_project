@@ -4,7 +4,11 @@ import { UsersClient } from './users-client';
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({
+  searchParams,
+}: {
+  searchParams?: { filter?: string };
+}) {
   const [users, batches] = await Promise.all([
     prisma.user.findMany({
       where: { role: 'STUDENT' },
@@ -27,5 +31,11 @@ export default async function AdminUsersPage() {
     fee: b.fee ? Number(b.fee) : null,
   }));
 
-  return <UsersClient initialUsers={serializedUsers} batches={serializedBatches} />;
+  return (
+    <UsersClient
+      initialUsers={serializedUsers}
+      batches={serializedBatches}
+      initialFilter={searchParams?.filter === 'pending' ? 'PENDING' : 'ALL'}
+    />
+  );
 }

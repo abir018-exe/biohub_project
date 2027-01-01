@@ -12,6 +12,8 @@ function revalidateAdminUserPaths() {
   revalidatePath('/dashboard/admin/users');
   revalidatePath('/dashboard/admin/fees');
   revalidatePath('/dashboard/admin/attendance');
+  revalidatePath('/dashboard/student');
+  revalidatePath('/dashboard/student/courses');
   revalidatePath('/enrolled-students');
 }
 
@@ -78,10 +80,23 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const { studentId, isApproved, isActive, batchId, unenroll } = body;
+    const { studentId, isApproved, isActive, batchId, unenroll, rejectRequestBatchId } = body;
 
     if (!studentId) {
       return NextResponse.json({ message: 'Student ID is required' }, { status: 400 });
+    }
+
+    if (typeof rejectRequestBatchId === 'string' && rejectRequestBatchId.trim()) {
+      await prisma.batchJoinRequest.updateMany({
+        where: {
+          userId: studentId,
+          batchId: rejectRequestBatchId.trim(),
+          status: 'PENDING',
+        },
+        data: { status: 'REJECTED', updatedAt: new Date() },
+      });
+      revalidateAdminUserPaths();
+      return NextResponse.json({ success: true });
     }
 
     const dataToUpdate: any = {};
@@ -89,12 +104,26 @@ export async function PATCH(req: Request) {
     if (typeof isActive === 'boolean') dataToUpdate.isActive = isActive;
 
     const isUnenrolling = unenroll === true || batchId === null || batchId === '';
+    let resolvedRequestedBatchId: string | null = null;
+
     if (isUnenrolling && (unenroll === true || 'batchId' in body)) {
       dataToUpdate.preferredBatchId = null;
     } else if (typeof batchId === 'string' && batchId.trim()) {
       dataToUpdate.preferredBatchId = batchId.trim();
+      resolvedRequestedBatchId = batchId.trim();
       if (typeof isApproved !== 'boolean') {
         dataToUpdate.isApproved = true;
+      }
+    } else if (isApproved === true) {
+      // Automatically join the user's most recent pending requested batch on approval
+      const pendingRequest = await prisma.batchJoinRequest.findFirst({
+        where: { userId: studentId, status: 'PENDING' },
+        orderBy: { updatedAt: 'desc' },
+        select: { batchId: true },
+      });
+      if (pendingRequest?.batchId) {
+        dataToUpdate.preferredBatchId = pendingRequest.batchId;
+        resolvedRequestedBatchId = pendingRequest.batchId;
       }
     }
 
@@ -109,18 +138,19 @@ export async function PATCH(req: Request) {
         data: { isActive: false },
       });
     } else {
-      // Ensure an active Enrollment record exists when batchId or preferredBatchId is present and user is approved
       const effectiveApproved =
         typeof isApproved === 'boolean' ? isApproved : updatedUser.isApproved;
       const targetBatchId =
-        (typeof batchId === 'string' && batchId.trim()) || updatedUser.preferredBatchId;
+        resolvedRequestedBatchId ||
+        (typeof batchId === 'string' && batchId.trim()) ||
+        updatedUser.preferredBatchId;
+
       if (targetBatchId && effectiveApproved) {
-        if (typeof batchId === 'string' && batchId.trim()) {
-          await prisma.enrollment.updateMany({
-            where: { userId: studentId, batchId: { not: targetBatchId }, isActive: true },
-            data: { isActive: false },
-          });
-        }
+        await prisma.enrollment.updateMany({
+          where: { userId: studentId, batchId: { not: targetBatchId }, isActive: true },
+          data: { isActive: false },
+        });
+
         const batch = await prisma.batch.findUnique({ where: { id: targetBatchId } });
         if (batch?.courseId) {
           await prisma.enrollment.upsert({
@@ -139,6 +169,27 @@ export async function PATCH(req: Request) {
             },
           });
         }
+
+        const approvedRequests = await prisma.batchJoinRequest.updateMany({
+          where: {
+            userId: studentId,
+            batchId: targetBatchId,
+            status: 'PENDING',
+          },
+          data: { status: 'APPROVED', updatedAt: new Date() },
+        });
+
+        if (batch && (approvedRequests.count > 0 || resolvedRequestedBatchId)) {
+          await prisma.notification.create({
+            data: {
+              userId: studentId,
+              batchId: batch.id,
+              title: 'Batch Request Approved',
+              message: `Your request to join "${batch.name}" has been approved by Admin. Welcome to your batch!`,
+              type: 'SUCCESS',
+            },
+          });
+        }
       }
 
       if (targetBatchId || effectiveApproved) {
@@ -147,7 +198,7 @@ export async function PATCH(req: Request) {
     }
 
     revalidateAdminUserPaths();
-    return NextResponse.json({ success: true, user: updatedUser });
+    return NextResponse.json({ success: true, user: updatedUser, enrolledBatchId: resolvedRequestedBatchId || updatedUser.preferredBatchId });
   } catch (error) {
     console.error('Update student error:', error);
     return NextResponse.json({ message: 'Failed to update student' }, { status: 500 });

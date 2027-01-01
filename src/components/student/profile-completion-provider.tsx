@@ -382,13 +382,13 @@ export function StudentProfileProvider({
 
             {batches.length > 0 && (
               <div className="space-y-1.5">
-                <Label>Preferred Batch (Optional)</Label>
+                <Label>Request Batch (Optional — Admin Approval Required)</Label>
                 <Select value={preferredBatchId || 'NONE'} onValueChange={(v) => setPreferredBatchId(v === 'NONE' ? '' : v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Admin will assign a batch" />
+                    <SelectValue placeholder="Choose later" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="NONE">Choose later / Admin will assign</SelectItem>
+                    <SelectItem value="NONE">Choose later</SelectItem>
                     {batches.map((batch) => (
                       <SelectItem key={batch.id} value={batch.id}>
                         {batch.name} ({batch.mode})

@@ -3,7 +3,6 @@ import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
 import { isStudentProfileComplete } from '@/lib/student-profile';
-import { syncStudentBatchFees } from '@/lib/fees';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,8 +33,13 @@ export async function POST(req: Request) {
         guardianPhone: true,
         academicCategory: true,
         preferredMode: true,
+        preferredBatchId: true,
         address: true,
         isActive: true,
+        enrollments: {
+          where: { isActive: true },
+          select: { batchId: true },
+        },
       },
     });
 
@@ -47,7 +51,7 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           code: 'PROFILE_INCOMPLETE',
-          message: 'Please complete your student profile before joining any batch.',
+          message: 'Please complete your student profile before requesting to join any batch.',
         },
         { status: 403 }
       );
@@ -55,55 +59,60 @@ export async function POST(req: Request) {
 
     const batch = await prisma.batch.findUnique({
       where: { id: batchId },
-      include: { course: true },
+      select: { id: true, name: true, isActive: true },
     });
 
     if (!batch || !batch.isActive) {
       return NextResponse.json({ message: 'Selected batch is not available' }, { status: 404 });
     }
 
-    await prisma.user.update({
-      where: { id: dbUser.id },
-      data: { preferredBatchId: batch.id },
-    });
+    const alreadyJoined =
+      dbUser.preferredBatchId === batch.id ||
+      dbUser.enrollments.some((e) => e.batchId === batch.id);
 
-    if (batch.courseId) {
-      await prisma.enrollment.upsert({
-        where: {
-          userId_batchId: {
-            userId: dbUser.id,
-            batchId: batch.id,
-          },
-        },
-        update: {
-          courseId: batch.courseId,
-          isActive: true,
-        },
-        create: {
-          userId: dbUser.id,
-          batchId: batch.id,
-          courseId: batch.courseId,
-          isActive: true,
-        },
+    if (alreadyJoined) {
+      return NextResponse.json({
+        success: true,
+        alreadyJoined: true,
+        pendingApproval: false,
+        batchId: batch.id,
+        batchName: batch.name,
+        message: `You are already enrolled in "${batch.name}".`,
       });
     }
 
-    await syncStudentBatchFees(dbUser.id);
+    // Create or reopen a pending approval request — do NOT directly enroll the user
+    await prisma.batchJoinRequest.upsert({
+      where: {
+        userId_batchId: {
+          userId: dbUser.id,
+          batchId: batch.id,
+        },
+      },
+      update: {
+        status: 'PENDING',
+        updatedAt: new Date(),
+      },
+      create: {
+        userId: dbUser.id,
+        batchId: batch.id,
+        status: 'PENDING',
+      },
+    });
 
-    revalidatePath('/enrolled-students');
     revalidatePath('/dashboard/admin');
-    revalidatePath('/dashboard/admin/students');
     revalidatePath('/dashboard/admin/users');
-    const hasFee = Number(batch.fee ?? batch.course?.price ?? 0) > 0;
+    revalidatePath('/dashboard/student/courses');
 
     return NextResponse.json({
       success: true,
+      pendingApproval: true,
+      batchId: batch.id,
       batchName: batch.name,
-      hasFee,
-      redirectTo: '/dashboard/student/courses',
+      message: `Join request sent for "${batch.name}". You will automatically join once the Admin approves.`,
     });
   } catch (error) {
-    console.error('Join batch error:', error);
-    return NextResponse.json({ message: 'Failed to join batch' }, { status: 500 });
+    console.error('Join batch request error:', error);
+    return NextResponse.json({ message: 'Failed to submit batch join request' }, { status: 500 });
   }
 }

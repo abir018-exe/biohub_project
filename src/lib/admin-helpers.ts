@@ -117,6 +117,11 @@ export const ADMIN_USER_LIST_INCLUDE = {
     orderBy: { startedAt: 'desc' as const },
     take: 5,
   },
+  batchJoinRequests: {
+    where: { status: 'PENDING' as const },
+    include: { batch: true },
+    orderBy: { updatedAt: 'desc' as const },
+  },
   studentProfile: true,
   _count: { select: { attendances: true, feePayments: true, testAttempts: true } },
 };
@@ -190,6 +195,22 @@ export function serializeAdminStudent(s: any) {
           totalMarks: a.totalMarks,
           percentage: a.percentage != null ? Number(a.percentage) : null,
           submittedAt: a.submittedAt instanceof Date ? a.submittedAt.toISOString() : a.submittedAt,
+        }))
+      : [],
+    pendingBatchRequests: Array.isArray(s.batchJoinRequests)
+      ? s.batchJoinRequests.map((req: any) => ({
+          id: req.id,
+          batchId: req.batchId,
+          status: req.status,
+          createdAt: req.createdAt instanceof Date ? req.createdAt.toISOString() : req.createdAt,
+          batch: req.batch
+            ? {
+                id: req.batch.id,
+                name: req.batch.name,
+                code: req.batch.code,
+                mode: req.batch.mode,
+              }
+            : null,
         }))
       : [],
     studentProfile: s.studentProfile

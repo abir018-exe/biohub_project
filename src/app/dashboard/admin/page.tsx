@@ -24,13 +24,14 @@ export default async function AdminDashboardPage() {
   const session = await getPortalSession('admin');
   void session;
 
-  const [totalStudents, totalUsers, totalCourses, totalBatches, totalRevenue, recentStudents, upcomingClasses] =
+  const [totalStudents, totalUsers, totalCourses, totalBatches, totalRevenue, pendingBatchRequestsCount, recentStudents, upcomingClasses] =
     await Promise.all([
       prisma.user.count({ where: ENROLLED_STUDENT_WHERE }),
       prisma.user.count({ where: { role: 'STUDENT' } }),
       prisma.course.count(),
       prisma.batch.count(),
       prisma.feePayment.aggregate({ where: { status: 'PAID' }, _sum: { amount: true } }),
+      prisma.batchJoinRequest.count({ where: { status: 'PENDING' } }),
       prisma.user.findMany({
         where: ENROLLED_STUDENT_WHERE,
         orderBy: { createdAt: 'desc' },
@@ -69,6 +70,33 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Pending Batch Approval Banner */}
+      {pendingBatchRequestsCount > 0 && (
+        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-heading font-extrabold">
+              {pendingBatchRequestsCount}
+            </div>
+            <div>
+              <p className="font-heading font-bold text-navy text-sm sm:text-base">
+                Pending Batch Approval Request{pendingBatchRequestsCount > 1 ? 's' : ''}
+              </p>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Users are waiting for your approval to automatically join their requested batch.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/admin/users?filter=pending"
+            prefetch={false}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-navy text-lime text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity shrink-0"
+          >
+            Review Requests
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">

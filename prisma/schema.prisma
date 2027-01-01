@@ -58,6 +58,7 @@ model User {
   Announcement      Announcement[]
   studentReports    StudentReport[]
   generatedReports  StudentReport[] @relation("GeneratedReports")
+  batchJoinRequests BatchJoinRequest[]
 }
 
 enum Role {
@@ -157,10 +158,34 @@ model Batch {
   announcements    Announcement[]
   attendances      Attendance[]
   FeePayment       FeePayment[]
-  Notification     Notification[]
-  studentReports   StudentReport[]
+  Notification      Notification[]
+  studentReports    StudentReport[]
+  batchJoinRequests BatchJoinRequest[]
 
   @@index([category, mode])
+}
+
+enum BatchRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model BatchJoinRequest {
+  id        String             @id @default(cuid())
+  userId    String
+  batchId   String
+  status    BatchRequestStatus @default(PENDING)
+  note      String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  batch Batch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, batchId])
+  @@index([status])
+  @@index([userId])
 }
 
 model Course {

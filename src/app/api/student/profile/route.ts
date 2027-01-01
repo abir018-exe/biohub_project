@@ -99,6 +99,37 @@ export async function PUT(req: NextRequest) {
       },
     });
 
+    const requestedBatchId =
+      typeof data.preferredBatchId === 'string' && data.preferredBatchId.trim()
+        ? data.preferredBatchId.trim()
+        : null;
+
+    if (
+      requestedBatchId &&
+      updatedUser.preferredBatchId !== requestedBatchId
+    ) {
+      const targetBatch = await prisma.batch.findUnique({
+        where: { id: requestedBatchId },
+        select: { id: true, isActive: true },
+      });
+      if (targetBatch?.isActive) {
+        await prisma.batchJoinRequest.upsert({
+          where: {
+            userId_batchId: {
+              userId: updatedUser.id,
+              batchId: targetBatch.id,
+            },
+          },
+          update: { status: 'PENDING', updatedAt: new Date() },
+          create: {
+            userId: updatedUser.id,
+            batchId: targetBatch.id,
+            status: 'PENDING',
+          },
+        });
+      }
+    }
+
     const response = NextResponse.json({
       success: true,
       isProfileComplete: isStudentProfileComplete(updatedUser),

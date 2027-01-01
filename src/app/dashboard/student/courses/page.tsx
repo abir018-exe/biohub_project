@@ -11,7 +11,7 @@ export default async function StudentCoursesPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
-  const [enrollments, activeBatches, dbUser] = await Promise.all([
+  const [enrollments, activeBatches, dbUser, pendingRequests] = await Promise.all([
     prisma.enrollment.findMany({
       where: { userId: user.id, isActive: true },
       include: { batch: true, course: true },
@@ -28,6 +28,12 @@ export default async function StudentCoursesPage() {
           select: { preferredBatchId: true },
         })
       : Promise.resolve(null),
+    user.id
+      ? prisma.batchJoinRequest.findMany({
+          where: { userId: user.id, status: 'PENDING' },
+          select: { batchId: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   const joinedBatchIds = Array.from(
@@ -36,6 +42,9 @@ export default async function StudentCoursesPage() {
       ...(dbUser?.preferredBatchId ? [dbUser.preferredBatchId] : []),
     ])
   );
+  const pendingBatchIds = pendingRequests
+    .map((r) => r.batchId)
+    .filter((id) => !joinedBatchIds.includes(id));
 
   const joinableBatches = activeBatches.map((b) => ({
     id: b.id,
@@ -83,7 +92,11 @@ export default async function StudentCoursesPage() {
         )}
       </div>
 
-      <AvailableBatches batches={joinableBatches} joinedBatchIds={joinedBatchIds} />
+      <AvailableBatches
+        batches={joinableBatches}
+        joinedBatchIds={joinedBatchIds}
+        pendingBatchIds={pendingBatchIds}
+      />
     </div>
   );
 }

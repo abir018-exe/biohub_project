@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, GraduationCap, MapPin, Users, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Clock, GraduationCap, MapPin, Users, ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useStudentProfile } from '@/components/student/profile-completion-provider';
@@ -21,23 +21,32 @@ export interface JoinableBatchItem {
 export function AvailableBatches({
   batches,
   joinedBatchIds,
+  pendingBatchIds = [],
 }: {
   batches: JoinableBatchItem[];
   joinedBatchIds: string[];
+  pendingBatchIds?: string[];
 }) {
   const router = useRouter();
   const { isProfileComplete, openProfileModal } = useStudentProfile();
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [localPendingIds, setLocalPendingIds] = useState<string[]>(pendingBatchIds);
+
+  useEffect(() => {
+    setLocalPendingIds(pendingBatchIds);
+  }, [pendingBatchIds]);
 
   if (batches.length === 0) return null;
 
   const handleJoinBatch = async (batch: JoinableBatchItem) => {
     setErrorMsg(null);
+    setSuccessMsg(null);
 
     if (!isProfileComplete) {
       openProfileModal(
-        `Please complete your student profile details before joining "${batch.name}".`
+        `Please complete your student profile details before requesting to join "${batch.name}".`
       );
       return;
     }
@@ -56,17 +65,27 @@ export function AvailableBatches({
           openProfileModal(data.message);
           return;
         }
-        setErrorMsg(data.message || 'Could not join batch. Please try again.');
+        setErrorMsg(data.message || 'Could not submit join request. Please try again.');
         return;
+      }
+
+      if (data.pendingApproval) {
+        setLocalPendingIds((prev) => (prev.includes(batch.id) ? prev : [...prev, batch.id]));
+        setSuccessMsg(
+          data.message ||
+            `Join request sent for "${batch.name}". Waiting for admin approval.`
+        );
       }
 
       router.refresh();
     } catch {
-      setErrorMsg('Network error while joining batch.');
+      setErrorMsg('Network error while submitting batch request.');
     } finally {
       setJoiningId(null);
     }
   };
+
+  const activePendingCount = localPendingIds.filter((id) => !joinedBatchIds.includes(id)).length;
 
   return (
     <div className="space-y-4 pt-2">
@@ -75,9 +94,24 @@ export function AvailableBatches({
           Available Batches
         </h2>
         <p className="text-muted-foreground text-sm mt-1">
-          Select a batch to join. Completing your student profile is required first.
+          Request to join a batch below. Once the Admin approves your request, you will automatically be enrolled.
         </p>
       </div>
+
+      {activePendingCount > 0 && (
+        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+          <Clock className="w-4 h-4 shrink-0" />
+          <span>
+            Your batch request{activePendingCount > 1 ? 's are' : ' is'} waiting for Admin approval. Once approved, you will automatically join the requested batch.
+          </span>
+        </div>
+      )}
+
+      {successMsg && (
+        <div className="p-3.5 rounded-xl bg-success-light border border-success/25 text-success text-sm font-medium">
+          {successMsg}
+        </div>
+      )}
 
       {errorMsg && (
         <div className="p-3.5 rounded-xl bg-destructive-light border border-destructive/25 text-destructive text-sm font-medium">
@@ -88,6 +122,7 @@ export function AvailableBatches({
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {batches.map((batch) => {
           const isJoined = joinedBatchIds.includes(batch.id);
+          const isPending = !isJoined && localPendingIds.includes(batch.id);
 
           return (
             <Card key={batch.id} className="p-6 flex flex-col justify-between gap-5">
@@ -136,6 +171,11 @@ export function AvailableBatches({
                   <CheckCircle2 className="w-4 h-4" />
                   Joined Batch
                 </div>
+              ) : isPending ? (
+                <div className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-sm font-bold">
+                  <Clock className="w-4 h-4 shrink-0" />
+                  Pending Admin Approval
+                </div>
               ) : (
                 <Button
                   type="button"
@@ -144,7 +184,7 @@ export function AvailableBatches({
                   className="w-full rounded-xl font-bold"
                 >
                   {joiningId === batch.id ? (
-                    'Joining Batch...'
+                    'Submitting Request...'
                   ) : (
                     <>
                       <GraduationCap className="w-4 h-4" />
