@@ -205,6 +205,27 @@
     100% { background-position: 200% 0; }
   }
 
+  @keyframes biohub-marquee-ltr {
+    0% {
+      transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+      transform: translate3d(0%, 0, 0);
+    }
+  }
+
+  .biohub-marquee-track {
+    animation-name: biohub-marquee-ltr;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
+
+  .biohub-marquee-viewport:hover .biohub-marquee-track,
+  .biohub-marquee-viewport:focus-within .biohub-marquee-track {
+    animation-play-state: paused;
+  }
+
   .animate-bio-orbit {
     animation: bio-orbit 0.65s linear infinite;
   }

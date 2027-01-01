@@ -519,7 +519,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <PublicBatchesCatalog batches={publicBatches} />
+            <PublicBatchesCatalog batches={publicBatches} layout="marquee" />
           </div>
         </section>
 
