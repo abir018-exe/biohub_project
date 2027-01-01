@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+
+function revalidateBatchPaths() {
+  revalidatePath('/');
+  revalidatePath('/courses');
+  revalidatePath('/dashboard/student/courses');
+  revalidatePath('/dashboard/admin/batches');
+}
 
 async function checkAdmin() {
   const session = await getPortalSession('admin');
@@ -118,6 +126,7 @@ export async function POST(req: Request) {
       include: { _count: { select: { enrollments: true } }, course: true },
     });
 
+    revalidateBatchPaths();
     return NextResponse.json({ success: true, batch: serializeBatch(batch) }, { status: 201 });
   } catch (error) {
     console.error('Create batch error:', error);
@@ -187,6 +196,7 @@ export async function PATCH(req: Request) {
       include: { _count: { select: { enrollments: true } }, course: true },
     });
 
+    revalidateBatchPaths();
     return NextResponse.json({ success: true, batch: serializeBatch(updated) });
   } catch (error) {
     console.error('Update batch error:', error);
@@ -223,6 +233,7 @@ export async function DELETE(req: Request) {
     }
 
     await prisma.batch.delete({ where: { id } });
+    revalidateBatchPaths();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Delete batch error:', error);
