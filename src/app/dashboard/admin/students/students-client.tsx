@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { AnimatedPanel, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -515,37 +517,63 @@ export function StudentsClient({
       </div>
 
       {/* Batch Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-card/80 p-1.5 shadow-sm w-fit max-w-full">
+        <button
           type="button"
-          size="sm"
-          variant={selectedBatchId === 'ALL' ? 'secondary' : 'outline'}
           onClick={() => setSelectedBatchId('ALL')}
+          className={`relative px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+            selectedBatchId === 'ALL'
+              ? 'text-white'
+              : 'text-muted-foreground hover:text-navy hover:bg-background/70'
+          }`}
         >
-          All Batches ({filteredStudents.length})
-        </Button>
-        {batchGroups.map(({ batch, students: groupStudents }) => (
-          <Button
-            key={batch.id}
-            type="button"
-            size="sm"
-            variant={selectedBatchId === batch.id ? 'secondary' : 'outline'}
-            onClick={() => setSelectedBatchId(batch.id)}
-          >
-            {batch.name} ({groupStudents.length})
-          </Button>
-        ))}
+          {selectedBatchId === 'ALL' && (
+            <motion.span
+              layoutId="admin-students-batch-tab"
+              transition={SLIDING_SPRING}
+              className="absolute inset-0 rounded-xl bg-navy dark:bg-primary shadow-sm"
+            />
+          )}
+          <span className="relative z-10">All Batches ({filteredStudents.length})</span>
+        </button>
+        {batchGroups.map(({ batch, students: groupStudents }) => {
+          const active = selectedBatchId === batch.id;
+          return (
+            <button
+              key={batch.id}
+              type="button"
+              onClick={() => setSelectedBatchId(batch.id)}
+              className={`relative px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+                active
+                  ? 'text-white'
+                  : 'text-muted-foreground hover:text-navy hover:bg-background/70'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="admin-students-batch-tab"
+                  transition={SLIDING_SPRING}
+                  className="absolute inset-0 rounded-xl bg-navy dark:bg-primary shadow-sm"
+                />
+              )}
+              <span className="relative z-10">
+                {batch.name} ({groupStudents.length})
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Separated Batch Student Lists */}
-      {visibleBatchGroups.length === 0 ? (
-        <div className="table-shell p-10 text-center text-muted-foreground">
-          {selectedBatchId === 'ALL'
-            ? 'No students found matching your criteria.'
-            : 'No students enrolled in this batch yet.'}
-        </div>
-      ) : (
-        <div className="space-y-6">
+      <AnimatedPanel panelKey={selectedBatchId}>
+        {visibleBatchGroups.length === 0 ? (
+          <div className="table-shell p-10 text-center text-muted-foreground">
+            {selectedBatchId === 'ALL'
+              ? 'No students found matching your criteria.'
+              : 'No students enrolled in this batch yet.'}
+          </div>
+        ) : (
+          <div className="space-y-6">
           {visibleBatchGroups.map(({ batch, students: groupStudents }) => (
             <div key={batch.id} className="table-shell overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5 bg-primary-light/40 border-b border-border">
@@ -669,8 +697,9 @@ export function StudentsClient({
               </div>
             </div>
           ))}
-        </div>
-      )}
+          </div>
+        )}
+      </AnimatedPanel>
 
       {/* Full Student Details Modal */}
       <Dialog open={!!detailStudent} onOpenChange={(open) => !open && setDetailStudent(null)}>

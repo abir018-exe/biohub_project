@@ -25,9 +25,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { ThemeSwitch } from '@/components/theme/theme-switch';
+import { PANEL_EASE, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 import {
   Dialog,
   DialogContent,
@@ -101,7 +103,12 @@ function SidebarContent({
   dashboardHref,
   onRequestLogout,
   onNavigate,
-}: SidebarShellProps & { onRequestLogout: () => void; onNavigate?: () => void }) {
+  layoutPrefix,
+}: SidebarShellProps & {
+  onRequestLogout: () => void;
+  onNavigate?: () => void;
+  layoutPrefix: string;
+}) {
   const pathname = usePathname();
 
   return (
@@ -128,7 +135,13 @@ function SidebarContent({
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-hide" aria-label={portalTitle}>
         {items.map((item) => (
-          <SidebarLink key={item.label} item={item} pathname={pathname} onNavigate={onNavigate} />
+          <SidebarLink
+            key={item.label}
+            item={item}
+            pathname={pathname}
+            onNavigate={onNavigate}
+            layoutPrefix={layoutPrefix}
+          />
         ))}
       </nav>
 
@@ -181,7 +194,7 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
     <>
       {/* Desktop Sidebar */}
       <aside className="lg:w-[244px] xl:w-[264px] flex-shrink-0 h-[100dvh] hidden lg:block border-r border-navy/10 shadow-elevated z-20">
-        <SidebarContent {...props} onRequestLogout={handleRequestLogout} />
+        <SidebarContent {...props} onRequestLogout={handleRequestLogout} layoutPrefix="desktop" />
       </aside>
 
       {/* Mobile Top Bar + Slide-over Drawer */}
@@ -216,29 +229,42 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
         </div>
       </div>
 
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative w-64 sm:w-72 max-w-[85vw] h-[100dvh] shadow-elevated z-10">
-            <button
-              type="button"
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              className="fixed inset-0 bg-navy/60 backdrop-blur-sm"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-4 right-3 z-20 p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
-              aria-label="Close navigation menu"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <SidebarContent
-              {...props}
-              onRequestLogout={handleRequestLogout}
-              onNavigate={() => setMobileOpen(false)}
             />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.28, ease: PANEL_EASE }}
+              className="relative w-64 sm:w-72 max-w-[85vw] h-[100dvh] shadow-elevated z-10"
+            >
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="absolute top-4 right-3 z-20 p-2 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
+                aria-label="Close navigation menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <SidebarContent
+                {...props}
+                onRequestLogout={handleRequestLogout}
+                onNavigate={() => setMobileOpen(false)}
+                layoutPrefix="mobile"
+              />
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Logout Confirmation Dialog */}
       <Dialog
@@ -317,10 +343,12 @@ function SidebarLink({
   item,
   pathname,
   onNavigate,
+  layoutPrefix,
 }: {
   item: SidebarItem;
   pathname: string;
   onNavigate?: () => void;
+  layoutPrefix: string;
 }) {
   const hasChildren = item.items && item.items.length > 0;
   const isRootDashboard = item.href === '/dashboard/admin' || item.href === '/dashboard/student';
@@ -338,14 +366,22 @@ function SidebarLink({
               prefetch={false}
               onClick={onNavigate}
               className={cn(
-                'flex-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200',
+                'relative flex-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200 active:scale-[0.98]',
                 isActive
-                  ? 'bg-primary text-white font-semibold shadow-sm'
+                  ? 'text-white font-semibold'
                   : 'text-white/70 hover:bg-white/[0.08] hover:text-white'
               )}
             >
-              <item.icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-lime' : 'text-white/60')} />
-              <span>{item.label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId={`sidebar-pill-${layoutPrefix}`}
+                  transition={SLIDING_SPRING}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-xl bg-primary shadow-sm"
+                />
+              )}
+              <item.icon className={cn('relative z-10 h-4 w-4 shrink-0', isActive ? 'text-lime' : 'text-white/60')} />
+              <span className="relative z-10">{item.label}</span>
             </Link>
             <ChevronRight className="h-4 w-4 shrink-0 text-white/50" />
           </div>
@@ -375,13 +411,21 @@ function SidebarLink({
           prefetch={false}
           onClick={onNavigate}
           className={cn(
-            'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200 group',
+            'relative flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-colors duration-200 group active:scale-[0.98]',
             isActive
-              ? 'bg-primary text-white font-semibold shadow-sm'
+              ? 'text-white font-semibold'
               : 'text-white/75 font-medium hover:bg-white/[0.08] hover:text-white'
           )}
         >
-          <span className="flex items-center gap-3 min-w-0">
+          {isActive && (
+            <motion.span
+              layoutId={`sidebar-pill-${layoutPrefix}`}
+              transition={SLIDING_SPRING}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-xl bg-primary shadow-sm"
+            />
+          )}
+          <span className="relative z-10 flex items-center gap-3 min-w-0">
             <item.icon
               className={cn(
                 'h-4 w-4 shrink-0 transition-colors',
@@ -390,7 +434,7 @@ function SidebarLink({
             />
             <span className="truncate">{item.label}</span>
           </span>
-          {isActive && <span className="w-1.5 h-1.5 rounded-full bg-lime shrink-0" />}
+          {isActive && <span className="relative z-10 w-1.5 h-1.5 rounded-full bg-lime shrink-0" />}
         </Link>
       )}
     </div>

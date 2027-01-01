@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { Award, ClipboardList, Medal, Sparkles, TrendingUp, Trophy, Users } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { AnimatedPanel, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 
 export interface PublicAnnualTopper {
   id: string;
@@ -228,13 +230,21 @@ export function LeaderboardsSection({
                       key={tab.value}
                       type="button"
                       onClick={() => setSelectedClass(tab.value)}
-                      className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all ${
+                      className={`relative px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 active:scale-[0.96] ${
                         active
-                          ? 'bg-lime text-navy shadow-sm'
+                          ? 'text-navy'
                           : 'bg-white/10 text-white/80 hover:bg-white/20 hover:text-white'
                       }`}
                     >
-                      {tab.label}
+                      {active && (
+                        <motion.span
+                          layoutId="toppers-class-tab"
+                          transition={SLIDING_SPRING}
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-full bg-lime shadow-sm"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
                     </button>
                   );
                 })}
@@ -242,6 +252,7 @@ export function LeaderboardsSection({
             </div>
 
             <div className="p-3.5 sm:p-6">
+              <AnimatedPanel panelKey={selectedClass}>
               {visibleToppers.length === 0 ? (
                 <div className="py-7 sm:py-10 px-4 text-center rounded-2xl bg-background/70 border border-dashed border-border">
                   <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-primary-light text-primary flex items-center justify-center mx-auto mb-2.5 sm:mb-3">
@@ -302,6 +313,7 @@ export function LeaderboardsSection({
                   ))}
                 </div>
               )}
+              </AnimatedPanel>
             </div>
           </div>
 
@@ -336,13 +348,21 @@ export function LeaderboardsSection({
                       setSelectedBatchKey('ALL');
                       setSelectedTestId('');
                     }}
-                    className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all ${
+                    className={`relative px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 active:scale-[0.96] ${
                       selectedBatchKey === 'ALL'
-                        ? 'bg-lime text-navy shadow-sm'
+                        ? 'text-navy'
                         : 'bg-white/15 text-white/85 hover:bg-white/25 hover:text-white'
                     }`}
                   >
-                    All Batches
+                    {selectedBatchKey === 'ALL' && (
+                      <motion.span
+                        layoutId="mocktest-batch-tab"
+                        transition={SLIDING_SPRING}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-full bg-lime shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">All Batches</span>
                   </button>
                   {batchList.map((batch) => {
                     const active = selectedBatchKey === batch.key;
@@ -354,14 +374,22 @@ export function LeaderboardsSection({
                           setSelectedBatchKey(batch.key);
                           setSelectedTestId('');
                         }}
-                        className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all max-w-[160px] sm:max-w-[200px] truncate ${
+                        className={`relative px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 max-w-[160px] sm:max-w-[200px] truncate active:scale-[0.96] ${
                           active
-                            ? 'bg-lime text-navy shadow-sm'
+                            ? 'text-navy'
                             : 'bg-white/15 text-white/85 hover:bg-white/25 hover:text-white'
                         }`}
                         title={batch.name}
                       >
-                        {batch.name}
+                        {active && (
+                          <motion.span
+                            layoutId="mocktest-batch-tab"
+                            transition={SLIDING_SPRING}
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-full bg-lime shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10 truncate block">{batch.name}</span>
                       </button>
                     );
                   })}
@@ -370,6 +398,7 @@ export function LeaderboardsSection({
             </div>
 
             <div className="p-3.5 sm:p-6">
+              <AnimatedPanel panelKey={`${selectedBatchKey}-${activeBatchTest?.id || 'empty'}`}>
               {selectedBatchKey === 'ALL' ? (
                 latestByBatch.length === 0 ? (
                   <div className="py-7 sm:py-10 px-4 text-center rounded-2xl bg-background/70 border border-dashed border-border">
@@ -455,14 +484,22 @@ export function LeaderboardsSection({
                             key={test.id}
                             type="button"
                             onClick={() => setSelectedTestId(test.id)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-all max-w-[180px] truncate ${
+                            className={`relative px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold transition-colors duration-200 max-w-[180px] truncate active:scale-[0.96] ${
                               active
-                                ? 'bg-navy text-lime shadow-sm'
+                                ? 'text-lime'
                                 : 'bg-muted text-navy hover:bg-primary-light hover:text-primary'
                             }`}
                             title={test.title}
                           >
-                            {test.title}
+                            {active && (
+                              <motion.span
+                                layoutId="mocktest-test-tab"
+                                transition={SLIDING_SPRING}
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 rounded-full bg-navy shadow-sm"
+                              />
+                            )}
+                            <span className="relative z-10 truncate block">{test.title}</span>
                           </button>
                         );
                       })}
@@ -492,6 +529,7 @@ export function LeaderboardsSection({
                   </div>
                 </div>
               )}
+              </AnimatedPanel>
             </div>
           </div>
         </div>

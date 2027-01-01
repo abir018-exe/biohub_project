@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Phone, Mail, MapPin, Leaf, ArrowRight, LayoutDashboard } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ThemeSwitch } from '@/components/theme/theme-switch';
+import { PANEL_EASE, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 
 const NAV_LINKS = [
   { name: 'Home', href: '/' },
@@ -97,13 +99,21 @@ export function PublicNavbar() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`px-4 py-2 text-sm font-medium transition-all duration-200 rounded-xl ${
+                  className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-xl active:scale-[0.97] ${
                     isActive
-                      ? 'text-primary bg-primary-light font-semibold'
+                      ? 'text-primary font-semibold'
                       : 'text-muted-foreground hover:text-navy hover:bg-primary-light/50'
                   }`}
                 >
-                  {link.name}
+                  {isActive && (
+                    <motion.span
+                      layoutId="public-nav-pill"
+                      transition={SLIDING_SPRING}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-xl bg-primary-light"
+                    />
+                  )}
+                  <span className="relative z-10">{link.name}</span>
                 </Link>
               );
             })}
@@ -150,9 +160,17 @@ export function PublicNavbar() {
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-border bg-white shadow-elevated animate-in max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
-          <div className="section-container py-5 space-y-2">
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: PANEL_EASE }}
+            className="lg:hidden border-t border-border bg-white shadow-elevated overflow-hidden"
+          >
+            <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
+              <div className="section-container py-5 space-y-2">
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.href;
               return (
@@ -230,9 +248,11 @@ export function PublicNavbar() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

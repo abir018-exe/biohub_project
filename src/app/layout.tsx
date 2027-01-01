@@ -5,6 +5,7 @@ import '@/styles/globals.css';
 import { NavigationLoader } from '@/components/ui/navigation-loader';
 import { ThemeProvider, THEME_INIT_SCRIPT } from '@/components/theme/theme-provider';
 import { PwaInstallProvider, PWA_INIT_SCRIPT } from '@/components/pwa/pwa-install-provider';
+import { MotionProvider } from '@/components/ui/motion-primitives';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -57,14 +58,16 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PWA_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <ThemeProvider>
-          <PwaInstallProvider>
-            <Suspense fallback={null}>
-              <NavigationLoader />
-            </Suspense>
-            {children}
-          </PwaInstallProvider>
-        </ThemeProvider>
+        <MotionProvider>
+          <ThemeProvider>
+            <PwaInstallProvider>
+              <Suspense fallback={null}>
+                <NavigationLoader />
+              </Suspense>
+              {children}
+            </PwaInstallProvider>
+          </ThemeProvider>
+        </MotionProvider>
       </body>
     </html>
   );

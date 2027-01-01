@@ -22,6 +22,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CellularLatticePattern, DnaHelixIllustration } from '@/components/ui/bio-decorations';
 import { ThemeSwitch } from '@/components/theme/theme-switch';
+import { motion } from 'framer-motion';
+import { AnimatedPanel, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -190,20 +192,28 @@ export default function LoginPage() {
                   role="tab"
                   aria-selected={!isAdminPortal}
                   onClick={() => handlePortalSelect('student')}
-                  className={`flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 ${
+                  className={`relative flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-colors duration-200 active:scale-[0.98] ${
                     !isAdminPortal
-                      ? 'border-primary bg-primary-light/80 text-navy shadow-sm ring-2 ring-primary/15'
+                      ? 'border-primary text-navy shadow-sm ring-2 ring-primary/15'
                       : 'border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-navy'
                   }`}
                 >
+                  {!isAdminPortal && (
+                    <motion.span
+                      layoutId="login-portal-pill"
+                      transition={SLIDING_SPRING}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl bg-primary-light/80"
+                    />
+                  )}
                   <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    className={`relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       !isAdminPortal ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     <GraduationCap className="w-4 h-4" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="relative z-10 min-w-0">
                     <div className="font-heading font-bold text-xs sm:text-sm leading-tight">User Login</div>
                     <div className="text-[10px] sm:text-[11px] opacity-75 truncate">Learning Portal</div>
                   </div>
@@ -214,20 +224,28 @@ export default function LoginPage() {
                   role="tab"
                   aria-selected={isAdminPortal}
                   onClick={() => handlePortalSelect('admin')}
-                  className={`flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all duration-200 ${
+                  className={`relative flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-colors duration-200 active:scale-[0.98] ${
                     isAdminPortal
-                      ? 'border-navy bg-navy text-white shadow-sm ring-2 ring-navy/20'
+                      ? 'border-navy text-white shadow-sm ring-2 ring-navy/20'
                       : 'border-border bg-white text-muted-foreground hover:border-navy/40 hover:text-navy'
                   }`}
                 >
+                  {isAdminPortal && (
+                    <motion.span
+                      layoutId="login-portal-pill"
+                      transition={SLIDING_SPRING}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-xl sm:rounded-2xl bg-navy"
+                    />
+                  )}
                   <div
-                    className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                    className={`relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isAdminPortal ? 'bg-lime text-navy' : 'bg-muted text-muted-foreground'
                     }`}
                   >
                     <ShieldCheck className="w-4 h-4" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="relative z-10 min-w-0">
                     <div className="font-heading font-bold text-xs sm:text-sm leading-tight">Admin Login</div>
                     <div className="text-[10px] sm:text-[11px] opacity-75 truncate">Admin &amp; Teacher</div>
                   </div>
@@ -235,16 +253,17 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mb-4 sm:mb-6">
-              <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">
-                {isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                {isAdminPortal
-                  ? 'Sign in to your admin or faculty account'
-                  : 'Sign in with Google to access your student account'}
-              </p>
-            </div>
+            <AnimatedPanel panelKey={portal}>
+              <div className="mb-4 sm:mb-6">
+                <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-navy">
+                  {isAdminPortal ? 'Admin Sign In' : 'Welcome back'}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  {isAdminPortal
+                    ? 'Sign in to your admin or faculty account'
+                    : 'Sign in with Google to access your student account'}
+                </p>
+              </div>
 
             {isAdminPortal ? (
               <>
@@ -349,6 +368,7 @@ export default function LoginPage() {
                 </button>
               </p>
             )}
+            </AnimatedPanel>
           </div>
         </div>
       </div>

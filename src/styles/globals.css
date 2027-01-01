@@ -176,18 +176,42 @@
   }
 
   .animate-tab-in {
-    animation: animate-tab-in 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: animate-tab-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes animate-tab-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(8px) scale(0.992);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
+  }
+
+  @keyframes bio-overlay-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes bio-dialog-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -48%) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  .bio-overlay-animate[data-state='open'] {
+    animation: bio-overlay-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .bio-dialog-animate[data-state='open'] {
+    animation: bio-dialog-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes bio-orbit {

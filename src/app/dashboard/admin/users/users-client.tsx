@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { AnimatedPanel, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -434,49 +436,51 @@ export function UsersClient({
       </div>
 
       {/* Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant={filter === 'ALL' ? 'secondary' : 'outline'}
-          onClick={() => setFilter('ALL')}
-        >
-          All Users ({users.length})
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={filter === 'PENDING' ? 'secondary' : 'outline'}
-          onClick={() => setFilter('PENDING')}
-          className={
-            pendingApprovalCount > 0 && filter !== 'PENDING'
-              ? 'border-amber-500/40 text-amber-700 dark:text-amber-300'
-              : ''
-          }
-        >
-          <Clock className="h-3.5 w-3.5 mr-1" />
-          Pending Approvals ({pendingApprovalCount})
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={filter === 'NOT_ENROLLED' ? 'secondary' : 'outline'}
-          onClick={() => setFilter('NOT_ENROLLED')}
-        >
-          Not Enrolled ({signedInOnlyCount})
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={filter === 'ENROLLED' ? 'secondary' : 'outline'}
-          onClick={() => setFilter('ENROLLED')}
-        >
-          Enrolled in Batch ({enrolledCount})
-        </Button>
+      <div className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-border bg-card/80 p-1.5 shadow-sm">
+        {[
+          { key: 'ALL' as const, label: `All Users (${users.length})` },
+          {
+            key: 'PENDING' as const,
+            label: `Pending Approvals (${pendingApprovalCount})`,
+            hasClock: true,
+            highlight: pendingApprovalCount > 0,
+          },
+          { key: 'NOT_ENROLLED' as const, label: `Not Enrolled (${signedInOnlyCount})` },
+          { key: 'ENROLLED' as const, label: `Enrolled in Batch (${enrolledCount})` },
+        ].map((tab) => {
+          const active = filter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilter(tab.key)}
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-200 active:scale-[0.97] ${
+                active
+                  ? 'text-white'
+                  : tab.highlight
+                  ? 'text-amber-700 dark:text-amber-300 hover:bg-amber-500/10'
+                  : 'text-muted-foreground hover:text-navy hover:bg-background/70'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="admin-users-filter-tab"
+                  transition={SLIDING_SPRING}
+                  className="absolute inset-0 rounded-xl bg-navy dark:bg-primary shadow-sm"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-1.5">
+                {tab.hasClock && <Clock className="h-3.5 w-3.5" />}
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Users Table */}
-      <div className="table-shell">
+      <AnimatedPanel panelKey={filter}>
+        <div className="table-shell">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border bg-background/70 text-xs uppercase tracking-wider text-muted-foreground">
@@ -632,6 +636,7 @@ export function UsersClient({
           </tbody>
         </table>
       </div>
+      </AnimatedPanel>
 
       {/* Enroll / Assign Batch Modal */}
       <Dialog open={!!enrollTarget} onOpenChange={(open) => !open && setEnrollTarget(null)}>

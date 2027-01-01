@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { AnimatedPanel, SLIDING_SPRING } from '@/components/ui/motion-primitives';
 import {
   ArrowRight,
   BookOpen,
@@ -270,30 +272,39 @@ export function PublicBatchesCatalog({
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveFilter(tab.key)}
-                className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-all duration-200 ${
+                className={`relative px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-colors duration-200 active:scale-[0.97] ${
                   active
-                    ? 'bg-navy text-white border-navy shadow-sm'
+                    ? 'text-white border-transparent shadow-sm'
                     : 'bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-primary'
                 }`}
               >
-                {tab.label}
+                {active && (
+                  <motion.span
+                    layoutId="courses-filter-tab"
+                    transition={SLIDING_SPRING}
+                    className="absolute inset-0 rounded-xl bg-navy dark:bg-primary"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
         </div>
       )}
 
-      {visibleBatches.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          No batches found under this filter. Try selecting <strong className="text-navy">All Batches</strong>.
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
-          {visibleBatches.map((batch) => (
-            <BatchCard key={batch.id} batch={batch} />
-          ))}
-        </div>
-      )}
+      <AnimatedPanel panelKey={activeFilter}>
+        {visibleBatches.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+            No batches found under this filter. Try selecting <strong className="text-navy">All Batches</strong>.
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+            {visibleBatches.map((batch) => (
+              <BatchCard key={batch.id} batch={batch} />
+            ))}
+          </div>
+        )}
+      </AnimatedPanel>
     </div>
   );
 }
