@@ -22,6 +22,8 @@ import {
   X,
   Trophy,
   Sparkles,
+  Home,
+  ArrowUpRight,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -133,7 +135,22 @@ function SidebarContent({
         </Link>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 scrollbar-hide" aria-label={portalTitle}>
+      <div className="px-3 pt-3">
+        <Link
+          href="/"
+          prefetch={false}
+          onClick={onNavigate}
+          className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/[0.08] hover:bg-lime hover:text-[#101C36] text-white border border-white/10 transition-all duration-200 group active:scale-[0.98]"
+        >
+          <span className="flex items-center gap-2.5 text-xs font-bold tracking-wide">
+            <Home className="h-4 w-4 text-lime group-hover:text-[#101C36] transition-colors shrink-0" />
+            <span>Back to Home</span>
+          </span>
+          <ArrowUpRight className="h-3.5 w-3.5 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+        </Link>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1 scrollbar-hide" aria-label={portalTitle}>
         {items.map((item) => (
           <SidebarLink
             key={item.label}
@@ -216,7 +233,17 @@ function ResponsiveSidebarShell(props: SidebarShellProps) {
             </span>
           </div>
         </Link>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            href="/"
+            prefetch={false}
+            aria-label="Go to Home Page"
+            title="Go to Home Page"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-border bg-card text-navy hover:bg-primary-light hover:text-primary text-xs font-semibold transition-colors active:scale-[0.97] shrink-0"
+          >
+            <Home className="h-4 w-4 text-primary" />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
           <ThemeSwitch compact />
           <button
             type="button"

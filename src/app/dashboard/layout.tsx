@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { headers } from 'next/headers';
 import { getPortalSession, PortalType } from '@/lib/auth';
-import { Clock, Microscope } from 'lucide-react';
+import { Clock, Home, Microscope } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,12 +41,21 @@ export default async function DashboardLayout({
           <p className="text-xs text-muted-foreground mb-6">
             If you believe this is an error, please contact the administration.
           </p>
-          <a
-            href="/api/auth/portal-logout?portal=student"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light transition-colors"
-          >
-            Sign Out
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors"
+            >
+              <Home className="w-4 h-4" />
+              Back to Home
+            </Link>
+            <a
+              href="/api/auth/portal-logout?portal=student"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-border text-sm font-semibold text-navy hover:bg-primary-light transition-colors"
+            >
+              Sign Out
+            </a>
+          </div>
         </div>
       </div>
     );
