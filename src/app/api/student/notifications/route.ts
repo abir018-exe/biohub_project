@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { getStudentAudienceContext } from '@/lib/media';
+import { get24hCutoff, purgeExpiredChatsAndNotifications } from '@/lib/chat-cleanup';
 
 export async function GET(req: Request) {
   try {
@@ -14,10 +15,16 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const isSummary = searchParams.get('summary') === '1';
 
+    await purgeExpiredChatsAndNotifications();
+    const cutoff = get24hCutoff();
+
     const { notificationOr, announcementOr } = await getStudentAudienceContext(user.id);
 
     const notifications = await prisma.notification.findMany({
-      where: { OR: notificationOr },
+      where: {
+        OR: notificationOr,
+        createdAt: { gt: cutoff },
+      },
       orderBy: { createdAt: 'desc' },
       take: isSummary ? 25 : 100,
     });

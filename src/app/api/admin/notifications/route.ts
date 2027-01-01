@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPortalSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { recalculateRanksForTest } from '@/lib/admin-helpers';
+import { get24hCutoff, purgeExpiredChatsAndNotifications } from '@/lib/chat-cleanup';
 
 async function checkAdmin() {
   const session = await getPortalSession('admin');
@@ -16,8 +17,12 @@ export async function GET() {
   const admin = await checkAdmin();
   if (!admin) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
+  await purgeExpiredChatsAndNotifications();
+  const cutoff = get24hCutoff();
+
   const [notifications, announcements] = await Promise.all([
     prisma.notification.findMany({
+      where: { createdAt: { gt: cutoff } },
       include: {
         user: { select: { id: true, name: true, email: true } },
         batch: { select: { id: true, name: true } },

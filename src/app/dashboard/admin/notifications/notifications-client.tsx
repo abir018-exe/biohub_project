@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/dialog';
 import { Plus, Bell, Trophy, Trash2, Send, Megaphone } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
+import { BatchChatPanel } from '@/components/chat/batch-chat-panel';
+import type { ChatMessageDTO, ChatRoomSummary } from '@/lib/chat-cleanup';
 
 interface NotificationItem {
   id: string;
@@ -72,12 +74,20 @@ export function NotificationsClient({
   tests,
   batches,
   students,
+  chatRooms,
+  initialChatRoomId,
+  initialChatMessages,
+  currentUserId,
 }: {
   initialNotifications: NotificationItem[];
   initialAnnouncements: AnnouncementItem[];
   tests: TestWithAttempts[];
   batches: Array<{ id: string; name: string }>;
   students: Array<{ id: string; name: string | null; email: string | null }>;
+  chatRooms: ChatRoomSummary[];
+  initialChatRoomId: string;
+  initialChatMessages: ChatMessageDTO[];
+  currentUserId: string;
 }) {
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(initialAnnouncements);
@@ -189,10 +199,10 @@ export function NotificationsClient({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">
-            Notification & Rank Board Management
+            Batch Chat, Notices &amp; Rank Boards
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base mt-1">
-            Send alerts to students and publish official Result Rank Board leaderboards visible to all students
+            Post batch-wise notices, chat with students across every batch, and publish rank boards (chats &amp; notifications auto-delete after 24h)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -221,11 +231,22 @@ export function NotificationsClient({
         />
       </div>
 
-      <Tabs defaultValue="boards" className="space-y-6">
-        <TabsList>
+      <Tabs defaultValue="chat" className="space-y-6">
+        <TabsList className="flex flex-wrap h-auto">
+          <TabsTrigger value="chat">Batch Chat &amp; Notices ({chatRooms.filter((r) => !r.isGeneral).length} Batches)</TabsTrigger>
           <TabsTrigger value="boards">Rank Board Announcements ({announcements.length})</TabsTrigger>
-          <TabsTrigger value="notifications">Direct & Batch Notifications ({notifications.length})</TabsTrigger>
+          <TabsTrigger value="notifications">24h Alerts ({notifications.length})</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="chat">
+          <BatchChatPanel
+            portal="admin"
+            initialRooms={chatRooms}
+            initialRoomId={initialChatRoomId}
+            initialMessages={initialChatMessages}
+            currentUserId={currentUserId}
+          />
+        </TabsContent>
 
         <TabsContent value="boards" className="space-y-6">
           {announcements.map((a) => (

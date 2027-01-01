@@ -2,6 +2,11 @@ import { prisma } from '@/lib/db';
 import { getPortalSession } from '@/lib/auth';
 import { getStudentAudienceContext } from '@/lib/media';
 import {
+  get24hCutoff,
+  loadChatWorkspaceData,
+  purgeExpiredChatsAndNotifications,
+} from '@/lib/chat-cleanup';
+import {
   StudentNotificationsLiveView,
   SerializedAnnouncement,
   SerializedNotification,
@@ -13,6 +18,9 @@ export default async function StudentNotificationsPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
 
+  await purgeExpiredChatsAndNotifications();
+  const cutoff24h = get24hCutoff();
+
   const { notificationOr, announcementOr } = user.id
     ? await getStudentAudienceContext(user.id)
     : {
@@ -20,9 +28,12 @@ export default async function StudentNotificationsPage() {
         announcementOr: [{ batchId: null }],
       };
 
-  const [notifications, announcements] = await Promise.all([
+  const [notifications, announcements, chatData] = await Promise.all([
     prisma.notification.findMany({
-      where: { OR: notificationOr },
+      where: {
+        OR: notificationOr,
+        createdAt: { gt: cutoff24h },
+      },
       orderBy: { createdAt: 'desc' },
       take: 100,
     }),
@@ -56,6 +67,10 @@ export default async function StudentNotificationsPage() {
       },
       orderBy: { createdAt: 'desc' },
       take: 30,
+    }),
+    loadChatWorkspaceData({
+      userId: user.id || '',
+      isAdmin: false,
     }),
   ]);
 
@@ -104,6 +119,9 @@ export default async function StudentNotificationsPage() {
       initialNotifications={initialNotifications}
       initialAnnouncements={initialAnnouncements}
       userId={user.id || ''}
+      chatRooms={chatData.rooms}
+      initialChatRoomId={chatData.activeRoomId}
+      initialChatMessages={chatData.messages}
     />
   );
 }

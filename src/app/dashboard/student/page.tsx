@@ -25,12 +25,18 @@ import {
   getStudentContentWhere,
 } from '@/lib/media';
 import { BatchAccessRequiredCard } from '@/components/student/batch-access-banner';
+import { get24hCutoff, purgeExpiredChatsAndNotifications } from '@/lib/chat-cleanup';
 
 export const dynamic = 'force-dynamic';
 
 export default async function StudentDashboardPage() {
   const session = await getPortalSession('student');
   const user = (session?.user as any) || {};
+
+  if (user.id) {
+    await purgeExpiredChatsAndNotifications();
+  }
+  const cutoff24h = get24hCutoff();
 
   const [access, contentWhere, audienceCtx] = user.id
     ? await Promise.all([
@@ -74,7 +80,7 @@ export default async function StudentDashboardPage() {
       take: 4,
     }),
     prisma.notification.findMany({
-      where: { OR: audienceCtx.notificationOr },
+      where: { OR: audienceCtx.notificationOr, createdAt: { gt: cutoff24h } },
       orderBy: { createdAt: 'desc' },
       take: 6,
     }),

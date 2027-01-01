@@ -1,18 +1,31 @@
 import { prisma } from '@/lib/db';
+import { getPortalSession } from '@/lib/auth';
+import {
+  get24hCutoff,
+  loadChatWorkspaceData,
+  purgeExpiredChatsAndNotifications,
+} from '@/lib/chat-cleanup';
 import { NotificationsClient } from './notifications-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminNotificationsPage() {
-  const [notificationsRaw, announcementsRaw, testsRaw, batchesRaw, studentsRaw] = await Promise.all([
-    prisma.notification.findMany({
-      include: {
-        user: { select: { id: true, name: true, email: true } },
-        batch: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 150,
-    }),
+  const session = await getPortalSession('admin');
+  const adminUser = (session?.user as any) || {};
+  await purgeExpiredChatsAndNotifications();
+  const cutoff24h = get24hCutoff();
+
+  const [notificationsRaw, announcementsRaw, testsRaw, batchesRaw, studentsRaw, chatData] =
+    await Promise.all([
+      prisma.notification.findMany({
+        where: { createdAt: { gt: cutoff24h } },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          batch: { select: { id: true, name: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 150,
+      }),
     prisma.announcement.findMany({
       include: {
         batch: { select: { id: true, name: true } },
@@ -66,6 +79,10 @@ export default async function AdminNotificationsPage() {
       where: { role: 'STUDENT' },
       select: { id: true, name: true, email: true },
       orderBy: { name: 'asc' },
+    }),
+    loadChatWorkspaceData({
+      userId: adminUser.id || '',
+      isAdmin: true,
     }),
   ]);
 
@@ -134,6 +151,10 @@ export default async function AdminNotificationsPage() {
       tests={tests}
       batches={batchesRaw}
       students={studentsRaw}
+      chatRooms={chatData.rooms}
+      initialChatRoomId={chatData.activeRoomId}
+      initialChatMessages={chatData.messages}
+      currentUserId={adminUser.id || ''}
     />
   );
 }

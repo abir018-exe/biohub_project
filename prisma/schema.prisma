@@ -59,6 +59,7 @@ model User {
   studentReports    StudentReport[]
   generatedReports  StudentReport[] @relation("GeneratedReports")
   batchJoinRequests BatchJoinRequest[]
+  batchChatMessages BatchChatMessage[]
 }
 
 enum Role {
@@ -161,6 +162,7 @@ model Batch {
   Notification      Notification[]
   studentReports    StudentReport[]
   batchJoinRequests BatchJoinRequest[]
+  chatMessages      BatchChatMessage[]
 
   @@index([category, mode])
 }
@@ -619,6 +621,25 @@ model Notification {
 
   @@index([userId, isRead])
   @@index([batchId])
+  @@index([createdAt])
+}
+
+model BatchChatMessage {
+  id        String   @id @default(cuid())
+  batchId   String?
+  batch     Batch?   @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  message   String   @db.Text
+  isNotice  Boolean  @default(false)
+  replyToId String?
+  replyTo   BatchChatMessage?  @relation("ChatReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   BatchChatMessage[] @relation("ChatReplies")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([batchId, createdAt])
+  @@index([expiresAt])
 }
 
 enum NotificationType {

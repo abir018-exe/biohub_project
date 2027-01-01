@@ -18,6 +18,8 @@ import {
   BIOHUB_NOTIF_PERMISSION_EVENT,
   BIOHUB_NOTIF_SUMMARY_EVENT,
 } from '@/components/student/live-notifications';
+import { BatchChatPanel } from '@/components/chat/batch-chat-panel';
+import type { ChatMessageDTO, ChatRoomSummary } from '@/lib/chat-cleanup';
 
 export interface SerializedNotification {
   id: string;
@@ -92,10 +94,16 @@ export function StudentNotificationsLiveView({
   initialNotifications,
   initialAnnouncements,
   userId,
+  chatRooms,
+  initialChatRoomId,
+  initialChatMessages,
 }: {
   initialNotifications: SerializedNotification[];
   initialAnnouncements: SerializedAnnouncement[];
   userId: string;
+  chatRooms: ChatRoomSummary[];
+  initialChatRoomId: string;
+  initialChatMessages: ChatMessageDTO[];
 }) {
   const [notifications, setNotifications] = useState<SerializedNotification[]>(initialNotifications);
   const [announcements, setAnnouncements] = useState<SerializedAnnouncement[]>(initialAnnouncements);
@@ -193,10 +201,10 @@ export function StudentNotificationsLiveView({
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-navy">
-            Notifications &amp; Result Rank Board
+            Batch Chat, Notices &amp; Rank Board
           </h1>
           <p className="text-muted-foreground text-sm sm:text-base mt-1">
-            View alerts from your instructors and official merit rank board announcements
+            Chat and reply inside your batch room, view Admin notices, and check rank boards (messages &amp; alerts auto-delete after 24h)
           </p>
         </div>
 
@@ -250,6 +258,15 @@ export function StudentNotificationsLiveView({
           </Button>
         </div>
       </div>
+
+      {/* Separated Batch Chat & Notices Section */}
+      <BatchChatPanel
+        portal="student"
+        initialRooms={chatRooms}
+        initialRoomId={initialChatRoomId}
+        initialMessages={initialChatMessages}
+        currentUserId={userId}
+      />
 
       {/* Published Result Rank Boards & Announcements */}
       {announcements.length > 0 && (
@@ -377,9 +394,12 @@ export function StudentNotificationsLiveView({
         </div>
       )}
 
-      {/* Individual & Broadcast Notifications */}
+      {/* Individual & Broadcast Notifications (Last 24h) */}
       <div className="space-y-3.5">
-        <h2 className="font-heading text-xl font-bold text-navy">Recent Alerts</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-heading text-xl font-bold text-navy">Recent Alerts (Last 24h)</h2>
+          <span className="text-xs text-muted-foreground">Auto-clears after 24 hours</span>
+        </div>
         {notifications.map((n) => (
           <Card key={n.id} className="p-4 sm:p-5 hover:bg-primary-light/30 transition-colors">
             <div className="flex items-start gap-3.5 sm:gap-4">
