@@ -108,6 +108,19 @@ interface Student {
   };
 }
 
+function getStudentBatches(s: Student): Batch[] {
+  const map = new Map<string, Batch>();
+  for (const e of s.enrollments) {
+    if (e.isActive !== false && e.batch) {
+      map.set(e.batch.id, e.batch);
+    }
+  }
+  if (s.preferredBatch) {
+    map.set(s.preferredBatch.id, s.preferredBatch);
+  }
+  return Array.from(map.values());
+}
+
 export function StudentsClient({
   initialStudents,
   batches,
@@ -120,6 +133,7 @@ export function StudentsClient({
   const router = useRouter();
   const [students, setStudents] = useState<Student[]>(initialStudents);
   const [search, setSearch] = useState('');
+  const [selectedBatchId, setSelectedBatchId] = useState<string>('ALL');
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [detailStudent, setDetailStudent] = useState<Student | null>(() =>
@@ -166,6 +180,34 @@ export function StudentsClient({
       (s.guardianName && s.guardianName.toLowerCase().includes(q))
     );
   });
+
+  // Group filtered students by batch so every batch has its own separated student list
+  const batchGroups = (() => {
+    const allBatchesList: Batch[] = [...batches];
+    const knownIds = new Set(allBatchesList.map((b) => b.id));
+    for (const s of filteredStudents) {
+      for (const b of getStudentBatches(s)) {
+        if (!knownIds.has(b.id)) {
+          knownIds.add(b.id);
+          allBatchesList.push(b);
+        }
+      }
+    }
+
+    const groups = allBatchesList.map((batch) => ({
+      batch,
+      students: filteredStudents.filter((s) =>
+        getStudentBatches(s).some((sb) => sb.id === batch.id)
+      ),
+    }));
+
+    return groups;
+  })();
+
+  const visibleBatchGroups =
+    selectedBatchId === 'ALL'
+      ? batchGroups.filter((g) => g.students.length > 0)
+      : batchGroups.filter((g) => g.batch.id === selectedBatchId);
 
   const toggleApproval = async (studentId: string, currentApproved: boolean) => {
     setLoadingId(studentId);
@@ -472,108 +514,163 @@ export function StudentsClient({
         </div>
       </div>
 
-      <div className="table-shell">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-background/70 text-xs uppercase tracking-wider text-muted-foreground">
-              <th className="text-left p-4 font-semibold">Student</th>
-              <th className="text-left p-4 font-semibold">Email / Phone</th>
-              <th className="text-left p-4 font-semibold">Category</th>
-              <th className="text-left p-4 font-semibold">Batch</th>
-              <th className="text-left p-4 font-semibold">Approval Status</th>
-              <th className="text-right p-4 font-semibold">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
-            {filteredStudents.map((s) => (
-              <tr key={s.id} className="hover:bg-primary-light/30 transition-colors">
-                <td className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-navy flex items-center justify-center text-lime text-xs font-extrabold shrink-0">
-                      {s.name ? s.name.split(' ').map((n) => n[0]).join('').toUpperCase() : '?'}
-                    </div>
-                    <div>
-                      <div className="font-semibold text-navy">{s.name || 'Unnamed'}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Joined {new Date(s.createdAt).toLocaleDateString()}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-                <td className="p-4 text-muted-foreground">
-                  <div className="text-foreground font-medium">{s.email}</div>
-                  <div className="text-xs">{s.phone || 'No phone'}</div>
-                </td>
-                <td className="p-4">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-primary-light text-primary border-primary/15">
-                    {s.academicCategory ? s.academicCategory.replace(/_/g, ' ') : '—'}
-                  </span>
-                </td>
-                <td className="p-4 text-muted-foreground">
-                  {Array.from(
-                    new Set([
-                      ...s.enrollments.filter((e) => e.isActive !== false && e.batch?.name).map((e) => e.batch!.name),
-                      ...(s.preferredBatch?.name ? [s.preferredBatch.name] : []),
-                    ])
-                  ).join(', ') || 'Not assigned'}
-                </td>
-                <td className="p-4">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
-                      s.isApproved
-                        ? 'bg-success-light text-success border-success/20'
-                        : 'bg-destructive-light text-destructive border-destructive/20'
-                    }`}
-                  >
-                    {s.isApproved ? (
-                      <>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Approved
-                      </>
-                    ) : (
-                      <>
-                        <ShieldAlert className="h-3.5 w-3.5" /> Pending
-                      </>
-                    )}
-                  </span>
-                </td>
-                <td className="p-4 text-right">
-                  <div className="inline-flex items-center justify-end gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => openDetails(s)}
-                      className="text-xs"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      Student Details
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={s.isApproved ? 'outline' : 'default'}
-                      disabled={loadingId === s.id}
-                      onClick={() => toggleApproval(s.id, s.isApproved)}
-                      className="text-xs"
-                    >
-                      {loadingId === s.id
-                        ? 'Saving...'
-                        : s.isApproved
-                        ? 'Revoke'
-                        : 'Approve Admission'}
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {filteredStudents.length === 0 && (
-              <tr>
-                <td colSpan={6} className="text-center py-10 text-muted-foreground">
-                  No students found matching your criteria.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      {/* Batch Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          variant={selectedBatchId === 'ALL' ? 'secondary' : 'outline'}
+          onClick={() => setSelectedBatchId('ALL')}
+        >
+          All Batches ({filteredStudents.length})
+        </Button>
+        {batchGroups.map(({ batch, students: groupStudents }) => (
+          <Button
+            key={batch.id}
+            type="button"
+            size="sm"
+            variant={selectedBatchId === batch.id ? 'secondary' : 'outline'}
+            onClick={() => setSelectedBatchId(batch.id)}
+          >
+            {batch.name} ({groupStudents.length})
+          </Button>
+        ))}
       </div>
+
+      {/* Separated Batch Student Lists */}
+      {visibleBatchGroups.length === 0 ? (
+        <div className="table-shell p-10 text-center text-muted-foreground">
+          {selectedBatchId === 'ALL'
+            ? 'No students found matching your criteria.'
+            : 'No students enrolled in this batch yet.'}
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {visibleBatchGroups.map(({ batch, students: groupStudents }) => (
+            <div key={batch.id} className="table-shell overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5 bg-primary-light/40 border-b border-border">
+                <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-navy text-lime flex items-center justify-center shrink-0">
+                    <GraduationCap className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-heading font-bold text-navy text-sm sm:text-base truncate">
+                      {batch.name}
+                    </h2>
+                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                      <span>Code: {batch.code}</span>
+                      {batch.mode && (
+                        <span className="px-1.5 py-0.5 rounded bg-muted text-navy font-semibold">
+                          {batch.mode}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy text-lime text-xs font-bold shrink-0">
+                  <Users className="h-3.5 w-3.5" />
+                  {groupStudents.length} Student{groupStudents.length === 1 ? '' : 's'}
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-background/70 text-xs uppercase tracking-wider text-muted-foreground">
+                    <th className="text-left p-4 font-semibold">Student</th>
+                    <th className="text-left p-4 font-semibold">Email / Phone</th>
+                    <th className="text-left p-4 font-semibold">Category</th>
+                    <th className="text-left p-4 font-semibold">Approval Status</th>
+                    <th className="text-right p-4 font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {groupStudents.map((s) => (
+                    <tr key={`${batch.id}-${s.id}`} className="hover:bg-primary-light/30 transition-colors">
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-navy flex items-center justify-center text-lime text-xs font-extrabold shrink-0">
+                            {s.name ? s.name.split(' ').map((n) => n[0]).join('').toUpperCase() : '?'}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-navy">{s.name || 'Unnamed'}</div>
+                            <div className="text-xs text-muted-foreground">
+                              Joined {new Date(s.createdAt).toLocaleDateString()}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-4 text-muted-foreground">
+                        <div className="text-foreground font-medium">{s.email}</div>
+                        <div className="text-xs">{s.phone || 'No phone'}</div>
+                      </td>
+                      <td className="p-4">
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-primary-light text-primary border-primary/15">
+                          {s.academicCategory ? s.academicCategory.replace(/_/g, ' ') : '—'}
+                        </span>
+                      </td>
+                      <td className="p-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+                            s.isApproved
+                              ? 'bg-success-light text-success border-success/20'
+                              : 'bg-destructive-light text-destructive border-destructive/20'
+                          }`}
+                        >
+                          {s.isApproved ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Approved
+                            </>
+                          ) : (
+                            <>
+                              <ShieldAlert className="h-3.5 w-3.5" /> Pending
+                            </>
+                          )}
+                        </span>
+                      </td>
+                      <td className="p-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => openDetails(s)}
+                            className="text-xs"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Student Details
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant={s.isApproved ? 'outline' : 'default'}
+                            disabled={loadingId === s.id}
+                            onClick={() => toggleApproval(s.id, s.isApproved)}
+                            className="text-xs"
+                          >
+                            {loadingId === s.id
+                              ? 'Saving...'
+                              : s.isApproved
+                              ? 'Revoke'
+                              : 'Approve Admission'}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {groupStudents.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="text-center py-8 text-muted-foreground">
+                        No students enrolled in {batch.name} yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Full Student Details Modal */}
       <Dialog open={!!detailStudent} onOpenChange={(open) => !open && setDetailStudent(null)}>
