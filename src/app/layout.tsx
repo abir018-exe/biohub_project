@@ -1,9 +1,10 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import { Inter, Manrope } from 'next/font/google';
 import '@/styles/globals.css';
 import { NavigationLoader } from '@/components/ui/navigation-loader';
 import { ThemeProvider, THEME_INIT_SCRIPT } from '@/components/theme/theme-provider';
+import { PwaInstallProvider } from '@/components/pwa/pwa-install-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -19,14 +20,24 @@ const manrope = Manrope({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#101C36',
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://biologyhub.in'),
   title: 'BioHub | Premium Biology Learning Management System',
   description:
     'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online and offline batches.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'BioHub',
+    statusBarStyle: 'black-translucent',
+  },
   icons: {
-    icon: '/images/biohub-logo.jpg?v=2',
-    apple: '/images/biohub-logo.jpg?v=2',
+    icon: '/icons/icon-192.png',
+    apple: '/icons/icon-192.png',
   },
 };
 
@@ -46,10 +57,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <ThemeProvider>
-          <Suspense fallback={null}>
-            <NavigationLoader />
-          </Suspense>
-          {children}
+          <PwaInstallProvider>
+            <Suspense fallback={null}>
+              <NavigationLoader />
+            </Suspense>
+            {children}
+          </PwaInstallProvider>
         </ThemeProvider>
       </body>
     </html>

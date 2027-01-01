@@ -20,10 +20,13 @@ import {
   Medal,
   Video,
   Globe,
+  Smartphone,
+  Bell,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PublicNavbar, ContactInfoBar } from '@/components/public/navbar';
 import { Footer } from '@/components/public/footer';
+import { DownloadAppButton } from '@/components/pwa/download-app-button';
 import {
   LeaderboardsSection,
   type PublicAnnualTopper,
@@ -350,6 +353,9 @@ export default async function HomePage() {
                           <span className="truncate">Enrolled Students</span>
                         </Button>
                       </Link>
+                      <div className="col-span-2 sm:col-auto">
+                        <DownloadAppButton variant="hero" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -639,6 +645,58 @@ export default async function HomePage() {
                   <p className="text-[11px] sm:text-sm text-muted-foreground">{badge.desc}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Download Web App Banner Section */}
+        <section className="pb-6 sm:pb-10">
+          <div className="section-container">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card shadow-card p-5 sm:p-8 lg:p-10 animate-in">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div className="flex items-start sm:items-center gap-4 sm:gap-5">
+                  <div className="biohub-logo-frame w-14 h-14 sm:w-18 sm:h-18 rounded-2xl bg-white border border-border/80 p-1.5 shadow-card shrink-0 overflow-hidden">
+                    <img
+                      src="/icons/icon-192.png"
+                      alt="BioHub Web App Icon"
+                      className="w-full h-full object-contain rounded-xl"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-light text-primary text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                      <Smartphone className="w-3.5 h-3.5" />
+                      Installable Web App
+                    </div>
+                    <h2 className="font-heading text-lg sm:text-2xl font-extrabold text-navy">
+                      Get the BioHub Web App
+                    </h2>
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-xl leading-relaxed">
+                      Install BioHub on your Android phone, iPhone, or desktop for instant one-tap portal access, live class alerts, and a clean full-screen study experience.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-[11px] sm:text-xs font-medium text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Zap className="w-3.5 h-3.5 text-primary" />
+                        One-tap launch
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Bell className="w-3.5 h-3.5 text-primary" />
+                        Live test &amp; class alerts
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Globe className="w-3.5 h-3.5 text-primary" />
+                        Android · iOS · Windows · Mac
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:items-end gap-2 shrink-0">
+                  <DownloadAppButton variant="card" />
+                  <span className="text-[11px] text-muted-foreground">
+                    Free · No Play Store needed · Safe HTTPS install
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
