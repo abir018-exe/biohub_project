@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BioHub — Offline</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #101c36;
+        color: #f8fafc;
+        text-align: center;
+      }
+      .card {
+        max-width: 380px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        padding: 28px 24px;
+      }
+      img {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #fff;
+        padding: 4px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+      p {
+        margin: 0 0 20px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: rgba(248, 250, 252, 0.78);
+      }
+      button {
+        background: #d5f45b;
+        color: #101c36;
+        border: 0;
+        border-radius: 12px;
+        padding: 11px 22px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="/icons/icon-192.png" alt="BioHub" />
+      <h1>You are currently offline</h1>
+      <p>Please check your internet connection and reload to access BioHub classes, notes, and mock tests.</p>
+      <button onclick="window.location.reload()">Try Again</button>
+    </div>
+  </body>
+</html>

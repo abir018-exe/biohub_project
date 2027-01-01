@@ -4,7 +4,7 @@ import { Inter, Manrope } from 'next/font/google';
 import '@/styles/globals.css';
 import { NavigationLoader } from '@/components/ui/navigation-loader';
 import { ThemeProvider, THEME_INIT_SCRIPT } from '@/components/theme/theme-provider';
-import { PwaInstallProvider } from '@/components/pwa/pwa-install-provider';
+import { PwaInstallProvider, PWA_INIT_SCRIPT } from '@/components/pwa/pwa-install-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -29,7 +29,6 @@ export const metadata: Metadata = {
   title: 'BioHub | Premium Biology Learning Management System',
   description:
     'Premium Biology coaching for Classes 9-12 and Competitive Exams Preparation(JENPUS,NEET,CUET), Graduation with Zoology. Online and offline batches.',
-  manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     title: 'BioHub',
@@ -53,7 +52,9 @@ export default function RootLayout({
       className={`${inter.variable} ${manrope.variable} font-sans`}
     >
       <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PWA_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <ThemeProvider>

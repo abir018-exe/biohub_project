@@ -9,6 +9,7 @@
   "orientation": "portrait-primary",
   "background_color": "#101C36",
   "theme_color": "#101C36",
+  "prefer_related_applications": false,
   "categories": ["education"],
   "icons": [
     {
